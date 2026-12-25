@@ -1,0 +1,61 @@
+# Kanji demo script (3 to 5 minutes)
+
+Order follows the brief: problem, sign in and pledge, read and discuss and
+get money back, missed goal to charity, then the stack with the package ID.
+Record one continuous session. Show every claim on screen, not only in
+narration. Captions clear of the terminal. If the frontend is not wired yet,
+record the API demo cycle and explorer pages and say so in the first minute.
+Do not call practice mode an AI grade, and do not call the charity
+placeholder the Lofi address.
+
+## 0:00 to 0:30 Problem
+
+Screen: title card or repo README top.
+Say: "We want to read and we do not. Kanji makes finishing a book worth
+money you already pledged, and makes faking harder than reading."
+
+## 0:30 to 1:15 Sign in, pick a book, pledge
+
+Screen: demo sign-in through the API or frontend, library list from
+/api/books, goal creation response showing the on-chain leg and explorer
+link. Open the create transaction on Suiscan.
+Say: "Sign-in is Google through Enoki, with no account mechanics shown. The
+pledge locks on Sui testnet and splits equally across milestones. Test
+money is fake."
+
+## 1:15 to 2:30 Read, discuss, get money back
+
+Screen: page fetch showing the Walrus source label, heartbeat responses with
+active seconds reaching the threshold, a skimmed page rejected, check-in
+questions and answers, pass result, record_pass transaction on Suiscan,
+dashboard locked and returned totals changing.
+Say: "The server times each page. Scrolling to the end is not enough, and
+rapid flipping does not count. The discussion is scored on accuracy, detail
+and consistency, and a pass returns that share at once."
+
+## 2:30 to 3:15 Missed goal goes to charity
+
+Screen: settle transaction after a one-minute demo deadline, charity
+placeholder balance change, evidence table in chain/CHAIN.md.
+Say: "After the final deadline anyone can settle. Only unpassed shares move.
+In our evidence run the reader earned one share back and exactly the two
+unpassed shares settled. The charity address here is a labelled placeholder
+until the organisers provide the real one."
+
+## 3:15 to 4:15 The stack, with proof
+
+Screen: package ID in README, Move tests passing, Walrus blob id and
+endEpoch in docs/WALRUS-BOOKS.md, Seal transcript blob and denied wrong
+signer note in chain/SPIKES.md, DeepBook swap transaction and the plain
+no-bids quote error for SUI_DBUSDC.
+Say: "Sui holds the pledge rules. Walrus holds the books and encrypted
+transcripts. Seal gates who can read a transcript. DeepBook is the swap
+route into a test stablecoin, and right now that test pool has no bids, so
+the app refuses the pledge and takes no money instead of faking a fill."
+
+## 4:15 to 4:45 Close
+
+Screen: live health endpoint, repo link, frontend brief.
+Say: "The backend and contracts are live and proven. The frontend design
+wires to a typed client and a written contract, so what you saw is the real
+system underneath it."

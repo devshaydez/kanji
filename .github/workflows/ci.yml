@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # Move unit tests with the pinned Sui CLI release. The asset name was
+  # verified against the MystenLabs/sui testnet-v1.86.1 release, so this
+  # job is strict: a failure here fails CI.
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Sui CLI testnet-v1.86.1
+        run: |
+          curl -fsSL -o /tmp/sui.tgz https://github.com/MystenLabs/sui/releases/download/testnet-v1.86.1/sui-testnet-v1.86.1-ubuntu-x86_64.tgz
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf /tmp/sui.tgz -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Move tests
+        working-directory: move
+        run: sui move test </dev/null
