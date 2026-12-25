@@ -1,0 +1,488 @@
+import { SuiGrpcClient } from "@mysten/sui/grpc";
+import { Transaction, coinWithBalance } from "@mysten/sui/transactions";
+import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
+import { deepbook } from "@mysten/deepbook-v3";
+import {
+  CHAIN_DEFAULTS,
+  CLOCK_ID,
+  SUI_TYPE,
+  configId,
+  dbusdcType,
+  deepbookPackageId,
+  env,
+  packageId,
+  pledgeCoinType,
+  verifierCapId,
+} from "./config";
+
+/**
+ * Deployed Move interface (chain/CHAIN.md is ground truth).
+ * Package kanji, module kanji::pledge, generic over coin type T.
+ *   create_pledge<T>(config, coin, book_id: String, milestone_count: u64,
+ *     final_deadline_ms: u64, clock, ctx)
+ *   record_pass<T>(cap, pledge, milestone_index: u64,
+ *     transcript_hash: vector<u8>, clock, ctx)
+ *   cancel<T>(pledge, clock, ctx)
+ *   extend_deadline<T>(cap, pledge, new_deadline_ms: u64, ctx)
+ *   settle<T>(config, pledge, clock, ctx)
+ *   mint_badge<T>(pledge, ctx)
+ *   seal_approve_transcript<T>(id: vector<u8>, config, pledge, ctx)
+ * Equal split with remainder to the last milestone is enforced on-chain,
+ * so shares and per-milestone deadlines are not sent. The charity address
+ * lives in the on-chain Config, not in create_pledge. Seal identity is
+ * the pledge object id hex without 0x, threshold 2.
+ * Public ids default from lib/config.ts; env overrides. Testnet only.
+ */
+export const pkg = packageId;
+export const explorerTx = (digest: string) =>
+  `https://suiscan.xyz/testnet/tx/${digest}`;
+export const explorerObject = (id: string) =>
+  `https://suiscan.xyz/testnet/object/${id}`;
+
+export function suiClient() {
+  return new SuiGrpcClient({
+    network: "testnet",
+    baseUrl: env("SUI_GRPC_URL") || "https://fullnode.testnet.sui.io:443",
+  });
+}
+export function deepbookClient(address: string) {
+  return suiClient().$extend(deepbook({ address }));
+}
+
+export async function getBalances(address: string) {
+  const client = suiClient();
+  const sui = await client.getBalance({ owner: address });
+  const out: Record<string, string> = { sui: sui.balance.balance };
+  const d = await client.getBalance({ owner: address, coinType: dbusdcType() });
+  out.dbusdc = d.balance.balance;
+  return out;
+}
+
+export interface SwapQuote {
+  /** SUI in, human units. */
+  baseQuantity: number;
+  /** DBUSDC the pool would pay out, human units. 0 when there are no bids. */
+  quoteOut: number;
+  /** SUI returned unfilled, human units. */
+  baseOut: number;
+  /** DEEP needed for the pool fee, human units. */
+  deepRequired: number;
+}
+
+/**
+ * Quote selling SUI for DBUSDC. DeepBook SDK amounts are human units:
+ * getQuantityOut(poolKey, baseQuantity, quoteQuantity) with 1 meaning
+ * 1 SUI, and quoteOut in DBUSDC human units (chain/scripts/02-deepbook.ts).
+ */
+export async function quoteSuiForDbusdc(
+  address: string,
+  suiAmount: number,
+): Promise<SwapQuote> {
+  const client = deepbookClient(address);
+  const q = await client.deepbook.getQuantityOut("SUI_DBUSDC", suiAmount, 0);
+  return {
+    baseQuantity: q.baseQuantity,
+    quoteOut: q.quoteOut,
+    baseOut: q.baseOut,
+    deepRequired: q.deepRequired,
+  };
+}
+
+export async function readPledge(pledgeId: string) {
+  const client = suiClient();
+  return client.getObject({
+    objectId: pledgeId,
+    include: { json: true },
+  } as never);
+}
+
+/** Find one coin object of at least minRaw, paging through the account. */
+async function pickCoin(
+  address: string,
+  coinType: string,
+  minRaw: bigint,
+): Promise<string | null> {
+  const client = suiClient();
+  let cursor: string | null = null;
+  for (let page = 0; page < 20; page++) {
+    const coins = await client.listCoins({
+      owner: address,
+      coinType,
+      limit: 50,
+      cursor,
+    });
+    const found = coins.objects.find((c) => BigInt(c.balance) >= minRaw);
+    if (found) return found.objectId;
+    if (!coins.hasNextPage || !coins.cursor) return null;
+    cursor = coins.cursor;
+  }
+  return null;
+}
+
+export interface PledgeTxInput {
+  sender: string;
+  bookId: string;
+  milestoneCount: number;
+  finalDeadlineMs: number;
+  /** SUI to sell, human units. Pool minimum is 1 SUI. */
+  suiAmount: number;
+  /** Least DBUSDC, human units, the swap may return. Defaults to 98 percent of the quote. */
+  minQuoteOut?: number;
+}
+export interface BuiltPledgeTx {
+  tx: Transaction;
+  quote: SwapQuote;
+  minQuoteOut: number;
+}
+
+/**
+ * One PTB for a signed-in reader: quote first, then DeepBook
+ * swapExactBaseForQuote (SUI_DBUSDC), then create_pledge with the swapped
+ * coin, leftovers back to the sender. Pledge funds come from an explicit
+ * coin owned by the sender, never from the sponsored fee coin. When the
+ * pool has no bids the quote is 0 and this throws a plain error before
+ * anything is built, so no money is taken and no swap is faked.
+ */
+export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx> {
+  if (pledgeCoinType() !== dbusdcType()) {
+    throw new Error(
+      "This deployment places pledges in test SUI for the demo, so the swap pledge path is off. No money was taken.",
+    );
+  }
+  if (!Number.isFinite(input.suiAmount) || input.suiAmount < 1) {
+    throw new Error(
+      "The smallest pledge swap is 1 SUI. Increase the amount and try again. No money was taken.",
+    );
+  }
+  const quote = await quoteSuiForDbusdc(input.sender, input.suiAmount);
+  if (!(quote.quoteOut > 0)) {
+    throw new Error(
+      "There are no buyers for SUI in the test pool right now, so this pledge cannot be placed. No money was taken. Try the demo, or try again later.",
+    );
+  }
+  const minQuoteOut = input.minQuoteOut ?? quote.quoteOut * 0.98;
+  if (quote.quoteOut < minQuoteOut) {
+    throw new Error(
+      `${input.suiAmount} SUI currently buys about ${quote.quoteOut.toFixed(2)} test dollars, below the ${minQuoteOut.toFixed(2)} needed for this pledge. Increase the amount or choose a smaller pledge. No money was taken.`,
+    );
+  }
+
+  const tx = new Transaction();
+  tx.setSender(input.sender);
+  const client = deepbookClient(input.sender);
+
+  const suiMist = BigInt(Math.round(input.suiAmount * 1e9));
+  const baseCoinId = await pickCoin(input.sender, SUI_TYPE, suiMist);
+  let baseCoin;
+  if (baseCoinId) {
+    [baseCoin] = tx.splitCoins(tx.object(baseCoinId), [tx.pure.u64(suiMist)]);
+  } else {
+    const bal = await suiClient().getBalance({ owner: input.sender });
+    if (BigInt(bal.balance.balance) < suiMist) {
+      throw new Error(
+        "Not enough test SUI for this pledge. Top up from the faucet and try again. No money was taken.",
+      );
+    }
+    // Balance is held without one large coin object. Resolve the exact
+    // amount from the sender's own balance at build time.
+    baseCoin = tx.add(coinWithBalance({ type: SUI_TYPE, balance: suiMist }));
+  }
+
+  let deepCoin;
+  if (quote.deepRequired > 0) {
+    const deepRaw = BigInt(Math.ceil(quote.deepRequired * 1e6));
+    const deepCoinId = await pickCoin(input.sender, CHAIN_DEFAULTS.deepType, deepRaw);
+    if (!deepCoinId) {
+      throw new Error(
+        "This swap needs a small DEEP balance for the pool fee, and this account has none. No money was taken.",
+      );
+    }
+    [deepCoin] = tx.splitCoins(tx.object(deepCoinId), [tx.pure.u64(deepRaw)]);
+  }
+
+  const [baseOut, quoteOutCoin, deepOut] = tx.add(
+    client.deepbook.deepBook.swapExactBaseForQuote({
+      poolKey: "SUI_DBUSDC",
+      amount: input.suiAmount,
+      deepAmount: quote.deepRequired,
+      minOut: minQuoteOut,
+      baseCoin,
+      ...(deepCoin ? { deepCoin } : {}),
+    }),
+  );
+  tx.moveCall({
+    target: `${packageId()}::pledge::create_pledge`,
+    typeArguments: [dbusdcType()],
+    arguments: [
+      tx.object(configId()),
+      quoteOutCoin,
+      tx.pure.string(input.bookId),
+      tx.pure.u64(BigInt(input.milestoneCount)),
+      tx.pure.u64(BigInt(input.finalDeadlineMs)),
+      tx.object(CLOCK_ID),
+    ],
+  });
+  tx.transferObjects([baseOut, deepOut], input.sender);
+  return { tx, quote, minQuoteOut };
+}
+
+export interface DemoPledgeTxInput {
+  sender: string;
+  bookId: string;
+  milestoneCount: number;
+  finalDeadlineMs: number;
+  /** Pledge size in mist of test SUI, split from the demo account balance. */
+  amountMist: bigint;
+}
+/**
+ * Demo pledge, placed directly in test SUI from the demo account. No swap
+ * is claimed: the test pool cannot sell SUI for DBUSDC right now, and the
+ * amount is small demo test money, labelled as such in API responses.
+ */
+export function buildDemoPledgeTx(input: DemoPledgeTxInput): Transaction {
+  const tx = new Transaction();
+  tx.setSender(input.sender);
+  const coin = tx.add(
+    coinWithBalance({ type: SUI_TYPE, balance: input.amountMist }),
+  );
+  tx.moveCall({
+    target: `${packageId()}::pledge::create_pledge`,
+    typeArguments: [SUI_TYPE],
+    arguments: [
+      tx.object(configId()),
+      coin,
+      tx.pure.string(input.bookId),
+      tx.pure.u64(BigInt(input.milestoneCount)),
+      tx.pure.u64(BigInt(input.finalDeadlineMs)),
+      tx.object(CLOCK_ID),
+    ],
+  });
+  return tx;
+}
+
+function pledgeTx(
+  sender: string,
+  fn: string,
+  coinType: string | undefined,
+  args: (tx: Transaction) => unknown[],
+) {
+  const tx = new Transaction();
+  tx.setSender(sender);
+  tx.moveCall({
+    target: `${packageId()}::pledge::${fn}`,
+    typeArguments: [coinType || pledgeCoinType()],
+    arguments: args(tx) as never[],
+  });
+  return tx;
+}
+
+/** Settle after the final deadline. Anyone may sign. Needs the Config. */
+export const buildSettleTx = (sender: string, pledgeId: string, coinType?: string) =>
+  pledgeTx(sender, "settle", coinType, (tx) => [
+    tx.object(configId()),
+    tx.object(pledgeId),
+    tx.object(CLOCK_ID),
+  ]);
+/** Cancel in full. Reader only, within 24 hours, nothing passed yet. */
+export const buildCancelTx = (sender: string, pledgeId: string, coinType?: string) =>
+  pledgeTx(sender, "cancel", coinType, (tx) => [
+    tx.object(pledgeId),
+    tx.object(CLOCK_ID),
+  ]);
+/** Mint the completion badge. Reader only, all milestones passed. No clock. */
+export const buildMintBadgeTx = (sender: string, pledgeId: string, coinType?: string) =>
+  pledgeTx(sender, "mint_badge", coinType, (tx) => [tx.object(pledgeId)]);
+/**
+ * Record a passed milestone and release its share. Signed by the verifier
+ * holding the VerifierCap. Only the transcript hash goes on-chain; the
+ * encrypted transcript blob id is stored in the database.
+ */
+export function buildRecordPassTx(
+  sender: string,
+  pledgeId: string,
+  milestoneIndex: number,
+  transcriptHashHex: string,
+  coinType?: string,
+) {
+  return pledgeTx(sender, "record_pass", coinType, (tx) => [
+    tx.object(verifierCapId()),
+    tx.object(pledgeId),
+    tx.pure.u64(BigInt(milestoneIndex)),
+    tx.pure.vector("u8", [...Buffer.from(transcriptHashHex, "hex")]),
+    tx.object(CLOCK_ID),
+  ]);
+}
+/** Push the final deadline later. Verifier only, later-only on-chain. */
+export function buildExtendDeadlineTx(
+  sender: string,
+  pledgeId: string,
+  newDeadlineMs: number,
+  coinType?: string,
+) {
+  return pledgeTx(sender, "extend_deadline", coinType, (tx) => [
+    tx.object(verifierCapId()),
+    tx.object(pledgeId),
+    tx.pure.u64(BigInt(newDeadlineMs)),
+  ]);
+}
+/** Seal approval call for transcript decrypt. Identity is the pledge id. */
+export function buildSealApproveTx(
+  sender: string,
+  pledgeId: string,
+  coinType?: string,
+) {
+  const idHex = pledgeId.replace(/^0x/, "");
+  return pledgeTx(sender, "seal_approve_transcript", coinType, (tx) => [
+    tx.pure.vector("u8", [...Buffer.from(idHex, "hex")]),
+    tx.object(configId()),
+    tx.object(pledgeId),
+  ]);
+}
+
+export function keypairFromEnv(name: string): Ed25519Keypair | null {
+  const secret = env(name);
+  if (!secret) return null;
+  try {
+    return Ed25519Keypair.fromSecretKey(secret);
+  } catch {
+    return Ed25519Keypair.fromSecretKey(
+      Uint8Array.from(Buffer.from(secret.replace(/^0x/, ""), "hex")),
+    );
+  }
+}
+
+export interface ExecutedTx {
+  digest: string;
+  explorer: string;
+  created: { objectId: string; type?: string }[];
+  pledgeId?: string;
+  badgeId?: string;
+}
+
+/** Sign, execute, wait, and parse created pledge and badge objects. */
+export async function signAndExecute(
+  tx: Transaction,
+  keypair: Ed25519Keypair,
+): Promise<ExecutedTx> {
+  const client = suiClient();
+  const result = (await client.signAndExecuteTransaction({
+    transaction: tx,
+    signer: keypair,
+    include: { effects: true, objectTypes: true, events: true, balanceChanges: true },
+  })) as unknown as {
+    Transaction?: Record<string, unknown>;
+    FailedTransaction?: Record<string, unknown>;
+  };
+  const txr = (result.Transaction ?? result.FailedTransaction) as
+    | {
+        digest?: string;
+        status?: { success?: boolean; error?: unknown };
+        effects?: { changedObjects?: Record<string, unknown>[] };
+        objectTypes?: Record<string, string>;
+      }
+    | undefined;
+  const digest = txr?.digest;
+  if (!digest) throw new Error("Transaction executed but no digest was returned");
+  await client.waitForTransaction({ digest });
+  if (txr?.status?.success !== true) {
+    throw new Error(
+      `Transaction ${digest} failed on testnet: ${JSON.stringify(txr?.status?.error ?? txr?.status ?? "unknown")}`,
+    );
+  }
+  const types = txr.objectTypes ?? {};
+  const created = (txr.effects?.changedObjects ?? [])
+    .filter(
+      (o) => o.inputState === "DoesNotExist" && o.outputState !== "DoesNotExist",
+    )
+    .map((o) => ({
+      objectId: String(o.objectId),
+      type: types[String(o.objectId)],
+    }));
+  return {
+    digest,
+    explorer: explorerTx(digest),
+    created,
+    pledgeId: created.find((o) => o.type?.includes("::pledge::Pledge<"))?.objectId,
+    badgeId: created.find((o) => o.type?.endsWith("::pledge::Badge"))?.objectId,
+  };
+}
+
+export const demoAddress = () =>
+  keypairFromEnv("DEMO_ACCOUNT_SECRET_KEY")?.toSuiAddress() ?? null;
+export const verifierAddress = () =>
+  keypairFromEnv("VERIFIER_SECRET_KEY")?.toSuiAddress() ?? null;
+
+/**
+ * Default Seal testnet servers (chain/scripts/06-seal.ts): the Mysten
+ * committee aggregator plus two independent servers, threshold 2.
+ * SEAL_KEY_SERVER_IDS (comma separated object ids) overrides them.
+ */
+export const DEFAULT_SEAL_SERVERS = [
+  {
+    objectId:
+      "0xb012378c9f3799fb5b1a7083da74a4069e3c3f1c93de0b27212a5799ce1e1e98",
+    aggregatorUrl: "https://seal-aggregator-testnet.mystenlabs.com",
+    weight: 1,
+  },
+  {
+    objectId:
+      "0x73d05d62c18d9374e3ea529e8e0ed6161da1a141a94d3f76ae3fe4e99356db75",
+    weight: 1,
+  },
+  {
+    objectId:
+      "0xf5d14a81a982144ae441cd7d64b09027f116a468bd36e7eca494f750591623c8",
+    weight: 1,
+  },
+];
+
+export function sealServerConfigs() {
+  const ids = env("SEAL_KEY_SERVER_IDS")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (ids.length) return ids.map((objectId) => ({ objectId, weight: 1 }));
+  return DEFAULT_SEAL_SERVERS;
+}
+
+/**
+ * Seal-encrypt a transcript under the pledge identity (pledge object id
+ * hex without 0x). A fresh client per call: the client caches derived
+ * keys, so reusing one across readers would leak decrypt ability.
+ */
+export async function sealEncryptTranscript(
+  pledgeId: string,
+  plaintext: string,
+): Promise<Uint8Array> {
+  const serverConfigs = sealServerConfigs();
+  const { SealClient } = await import("@mysten/seal");
+  const client = new SealClient({
+    suiClient: suiClient() as never,
+    serverConfigs,
+    verifyKeyServers: false,
+    timeout: 90_000,
+  } as never);
+  const idHex = pledgeId.replace(/^0x/, "");
+  const { encryptedObject } = await client.encrypt({
+    threshold: Math.min(2, serverConfigs.length),
+    packageId: packageId(),
+    id: idHex,
+    data: new TextEncoder().encode(plaintext),
+  });
+  return encryptedObject;
+}
+
+/** Move call targets the sponsor route may pay for. */
+export function allowedMoveCallTargets(): string[] {
+  const targets = [
+    "create_pledge",
+    "record_pass",
+    "settle",
+    "cancel",
+    "mint_badge",
+    "extend_deadline",
+    "seal_approve_transcript",
+  ].map((fn) => `${packageId()}::pledge::${fn}`);
+  targets.push(`${deepbookPackageId()}::pool::swap_exact_base_for_quote`);
+  return targets;
+}

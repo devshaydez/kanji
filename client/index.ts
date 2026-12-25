@@ -1,0 +1,94 @@
+/**
+ * Kanji client SDK. Types and fetch wrappers for every API endpoint.
+ * No UI. Wire any design against this.
+ * Usage: const kanji = createKanjiClient({ baseUrl: "" });
+ */
+export interface ConfigStatus { enokiPublic: boolean; googleClient: boolean; enokiPrivate: boolean; gemini: boolean; database: boolean; charityAddress: boolean; charityIsPlaceholder: boolean; packageId: boolean; configId: boolean; dbusdcType: boolean; pledgeCoinType: boolean; pledgeCoinIsSui: boolean; deepbookPool: boolean; chain: boolean; verifierCap: boolean; verifier: boolean; demoAccount: boolean; seal: boolean; sealCustomServers: boolean; sessionSecret: boolean; cronSecret: boolean; walrusBooks: boolean }
+/** Public testnet ids. charityIsPlaceholder is true until the real Lofi address is configured. */
+export interface ChainInfo { configured?: boolean; network: string; packageId: string; configId: string; verifierCapId: string; pledgeCoinType: string; dbusdcType: string; suiDbusdcPoolId: string; charityAddress: string; charityIsPlaceholder: boolean }
+export interface Health { ok: boolean; network: string; configured: ConfigStatus; chain: ChainInfo; charityIsPlaceholder: boolean; store: string; sessionSecretDevFallback: boolean }
+/** One on-chain leg, labelled honestly. onChain is true only when it landed on testnet. */
+export interface OnChainLeg { onChain: boolean; pledgeId: string | null; digest: string | null; explorer: string | null; note: string }
+export interface Book { id: string; gutenbergId: number; title: string; author: string; category: string; approxWords: number; approxPages: number; approxMinutes: number; blurb: string; wordCountLabel: string }
+export interface BookPage { page: number; text: string; words: number }
+export interface BooksResponse { books: Book[]; categories: string[]; licenceNote: string }
+export interface PagesResponse { book: Book; totalPages: number; source: string; licence: string; pages: BookPage[] }
+export interface UserSettings { reminders: boolean; leaderboardOptIn: boolean; longerCheckinTime: boolean; darkReader: boolean; fontSize: number }
+export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; badges: string[]; settings: UserSettings }
+export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: string; passedAt?: string }
+export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: { onChain?: boolean; pledgeId?: string; digest?: string; explorer?: string; coinType?: string; amountRaw?: string; cancelDigest?: string; settleDigest?: string; badgeId?: string; badgeDigest?: string; note: string }; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number }
+export interface CreateGoalInput { bookId: string; pledgeDollars: 5 | 10 | 20; milestoneCount?: number; days?: number; demo?: boolean; demoMinutes?: number; demoGraceMinutes?: number; suiForSwap?: number }
+/**
+ * Demo goals may already be on testnet (onChain.onChain true, with pledge
+ * id and digest). Signed-in goals return txKindBytes to sponsor and sign.
+ * When the test pool cannot fill the swap, createGoal throws KanjiApiError
+ * with a plain message, no goal is created and no money is taken.
+ */
+export interface CreateGoalResponse { goal: Goal; txKindBytes: string | null; quote: { quoteOut: number; deepRequired: number } | null; onChain: OnChainLeg & { coinType: string | null; amountRaw: string | null }; configured: ConfigStatus; rules: { cancelWindowHours: number; finalDeadlineDaysAfterGoalEnd: number; demoGraceMinutes: number | null; testMoneyIsFake: boolean } }
+export interface HeartbeatInput { goalId: string; page: number; words: number; scrollEnd?: boolean; hidden?: boolean; idleSeconds?: number; action?: "complete" }
+export interface HeartbeatResponse { activeSeconds: number; scrollEnd: boolean; result: { counted: boolean; reason: string; threshold: number } | null; pagesRead: number; skimmedPages: number[]; streak: number }
+export interface StartCheckinResponse { checkin: { id: string; mode: "ai" | "practice"; demo: boolean; questions: string[]; totalQuestions: number }; aiConfigured: boolean; note: string }
+export type AnswerResponse =
+  | { hint: string }
+  | { nextQuestion: string; answered: number; totalQuestions: number; borderline?: boolean; note?: string }
+  | { checkinId: string; passed: boolean; percent: number; reasons: string[]; mode: "ai" | "practice"; demo: boolean; retryAt: string | null; retryNote: string | null; shareMicro: number; legs: Record<string, string> | null; goal: Goal; onChain: { onChain: boolean; digest: string | null; explorer: string | null; pledgeId: string | null; transcriptBlobId: string | null }; practiceNote: string | null };
+export interface DashboardResponse { user: { id: string; name: string; demo: boolean; streak: number; badges: string[] }; totals: { lockedMicro: number; returnedMicro: number; charityMicro: number }; goals: (Goal & { progress: { pagesCounted: number; totalPages: number; percent: number }; nextDeadline: string | null })[] }
+export interface Club { id: string; name: string; bookId: string; bookTitle?: string; members: string[]; memberCount: number; note: string }
+export class KanjiApiError extends Error { constructor(message: string, public status: number, public data: unknown) { super(message); } }
+export interface KanjiClientOptions { baseUrl?: string; fetchImpl?: typeof fetch }
+export function createKanjiClient(opts: KanjiClientOptions = {}) {
+  const base = (opts.baseUrl ?? "").replace(/\/$/, "");
+  const doFetch = opts.fetchImpl ?? fetch;
+  async function call<T>(path: string, init?: RequestInit): Promise<T> {
+    const r = await doFetch(`${base}${path}`, { credentials: "include", headers: { "content-type": "application/json" }, ...init });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new KanjiApiError((data as { error?: string }).error || `Request failed (${r.status})`, r.status, data);
+    return data as T;
+  }
+  const post = <T>(path: string, bodyObj: unknown) => call<T>(path, { method: "POST", body: JSON.stringify(bodyObj) });
+  return {
+    health: () => call<Health>("/api/health"),
+    root: () => call<Record<string, unknown>>("/"),
+    books: (q?: string, category?: string) => {
+      const p = new URLSearchParams(); if (q) p.set("q", q); if (category) p.set("category", category);
+      return call<BooksResponse>(`/api/books?${p}`);
+    },
+    bookPages: (bookId: string, from = 1, count = 1) => call<PagesResponse>(`/api/books/${bookId}/pages?from=${from}&count=${count}`),
+    uploadBookToWalrus: (bookId: string) => post<{ bookId: string; blobId: string; endEpoch: number | null; note: string }>(`/api/books/${bookId}/walrus`, {}),
+    demoSignIn: (name?: string) => post<{ user: User; demo: boolean; onChainReady: boolean; store: string; note: string }>("/api/auth/demo", { name }),
+    authChallenge: () => post<{ message: string }>("/api/auth/challenge", {}),
+    enokiSignIn: (address: string, signature: string) => post<{ user: User }>("/api/auth/enoki", { address, signature }),
+    logout: () => post<{ ok: boolean }>("/api/auth/logout", {}),
+    me: () => call<{ user: User; goals: Goal[]; store: string }>("/api/me"),
+    updateMe: (patch: { name?: string; settings?: Partial<UserSettings> }) => call<{ user: User }>("/api/me", { method: "PATCH", body: JSON.stringify(patch) }),
+    deleteMyData: () => call<{ deleted: boolean; note: string }>("/api/me", { method: "DELETE" }),
+    dashboard: () => call<DashboardResponse>("/api/dashboard"),
+    history: () => call<Record<string, unknown>>("/api/history"),
+    badges: () => call<{ earned: string[]; catalog: { id: string; how: string; earned: boolean }[]; streak: number }>("/api/badges"),
+    settings: () => call<{ name: string; settings: UserSettings; demo: boolean }>("/api/settings"),
+    updateSettings: (patch: { name?: string; settings?: Partial<UserSettings> }) => call<{ name: string; settings: UserSettings }>("/api/settings", { method: "PATCH", body: JSON.stringify(patch) }),
+    goals: () => call<{ goals: Goal[] }>("/api/goals"),
+    createGoal: (input: CreateGoalInput) => post<CreateGoalResponse>("/api/goals", input),
+    goal: (goalId: string) => call<{ goal: Goal; skimmedPages: number[] }>(`/api/goals/${goalId}`),
+    updateGoal: (goalId: string, patch: { currentPage?: number; bookmark?: number; pledgeId?: string; digest?: string }) => call<{ goal: Goal }>(`/api/goals/${goalId}`, { method: "PATCH", body: JSON.stringify(patch) }),
+    cancelGoal: (goalId: string) => post<{ goal: Goal; note: string; refundMicro: number; txKindBytes: string | null; onChain: OnChainLeg }>(`/api/goals/${goalId}/cancel`, {}),
+    settleGoal: (goalId: string) => post<{ goal: Goal; charityMicro: number; note: string; txKindBytes: string | null; onChain: OnChainLeg }>(`/api/goals/${goalId}/settle`, {}),
+    mintBadge: (goalId: string) => post<{ goal: Goal; note: string; txKindBytes: string | null; onChain: OnChainLeg & { badgeId: string | null } }>(`/api/goals/${goalId}/badge`, {}),
+    shareCard: (goalId: string) => call<{ card: Record<string, unknown> }>(`/api/goals/${goalId}/share`),
+    heartbeat: (input: HeartbeatInput) => post<HeartbeatResponse>("/api/sessions/heartbeat", input),
+    startCheckin: (goalId: string, milestoneIndex: number) => post<StartCheckinResponse>("/api/checkins", { goalId, milestoneIndex }),
+    checkin: (checkinId: string) => call<{ checkin: Record<string, unknown> }>(`/api/checkins/${checkinId}`),
+    answerCheckin: (checkinId: string, answer: string) => post<AnswerResponse>(`/api/checkins/${checkinId}/answer`, { answer }),
+    checkinHint: (checkinId: string) => post<{ hint: string }>(`/api/checkins/${checkinId}/answer`, { hint: true }),
+    appeal: (checkinId: string, note: string) => post<{ appeal: Record<string, unknown>; note: string }>("/api/appeals", { checkinId, note }),
+    faucet: (address?: string) => post<Record<string, unknown>>("/api/faucet", { address }),
+    sponsorTx: (txKindBytes: string, sender?: string) => post<{ bytes: string; digest: string }>("/api/tx/sponsor", { txKindBytes, sender }),
+    executeTx: (digest: string, signature: string) => post<{ digest: string; explorer: string }>("/api/tx/execute", { digest, signature }),
+    clubs: () => call<{ clubs: Club[] }>("/api/clubs"),
+    joinClub: (clubId: string) => post<{ club: Club }>(`/api/clubs/${clubId}/join`, {}),
+    leaderboard: () => call<{ rows: { name: string; streak: number; badges: number }[]; note: string }>("/api/leaderboard"),
+  };
+}
+export type KanjiClient = ReturnType<typeof createKanjiClient>;
+/** Micro units to a plain test-money label. 1 test dollar = 1,000,000 micro. */
+export const formatTestMoney = (micro: number) => `${(micro / 1_000_000).toFixed(2)} test dollars`;

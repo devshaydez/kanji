@@ -1,0 +1,62 @@
+import { readFile } from "fs/promises";
+import path from "path";
+import { bookById, type BookMeta } from "./books-data";
+import { WORDS_PER_PAGE } from "./rules";
+export interface BookText { pages: string[]; source: string; licence: string }
+const cache = new Map<string, BookText>();
+export function stripGutenberg(raw: string): string {
+  let text = raw.replace(/\r\n/g, "\n");
+  const start = text.search(/\*\*\* START OF (THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\*\*\*/i);
+  if (start >= 0) text = text.slice(text.indexOf("\n", start) + 1);
+  const end = text.search(/\*\*\* END OF (THE|THIS) PROJECT GUTENBERG EBOOK/i);
+  if (end >= 0) text = text.slice(0, end);
+  return text.trim();
+}
+export function paginate(text: string, wordsPerPage = WORDS_PER_PAGE): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const pages: string[] = [];
+  for (let i = 0; i < words.length; i += wordsPerPage) pages.push(words.slice(i, i + wordsPerPage).join(" "));
+  return pages.length ? pages : [""];
+}
+export async function walrusMap(): Promise<Record<string, { blobId: string; endEpoch?: number }>> {
+  if (process.env.BOOKS_WALRUS_JSON) { try { return JSON.parse(process.env.BOOKS_WALRUS_JSON); } catch { return {}; } }
+  for (const rel of ["books-walrus.json", path.join("data", "books-walrus.json")]) {
+    try { return JSON.parse(await readFile(path.join(process.cwd(), rel), "utf8")); } catch { /* try next */ }
+  }
+  return {};
+}
+export async function fetchBookText(book: BookMeta): Promise<BookText> {
+  const hit = cache.get(book.id);
+  if (hit) return hit;
+  const map = await walrusMap();
+  const entry = map[book.id];
+  let raw = ""; let source = "";
+  if (entry?.blobId) {
+    const agg = process.env.WALRUS_AGGREGATOR_URL || "https://aggregator.walrus-testnet.walrus.space";
+    const r = await fetch(`${agg}/v1/blobs/${entry.blobId}`, { signal: AbortSignal.timeout(20000) });
+    if (r.ok) { raw = await r.text(); source = `walrus:${entry.blobId}`; }
+  }
+  if (!raw) {
+    const url = `https://www.gutenberg.org/files/${book.gutenbergId}/${book.gutenbergId}-0.txt`;
+    const r = await fetch(url, { headers: { "user-agent": "Kanji reading app (public domain texts)" }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`Could not fetch the book text (status ${r.status}). Try again shortly.`);
+    raw = await r.text();
+    source = entry?.blobId ? "gutenberg (stored copy was unavailable)" : "gutenberg";
+  }
+  const licence = "Public domain. Source text: Project Gutenberg, licence header kept in the stored copy.";
+  const result = { pages: paginate(stripGutenberg(raw)), source, licence };
+  cache.set(book.id, result);
+  return result;
+}
+export async function uploadToWalrus(bytes: Uint8Array | string): Promise<{ blobId: string; endEpoch?: number; raw: unknown }> {
+  const pub = process.env.WALRUS_PUBLISHER_URL || "https://publisher.walrus-testnet.walrus.space";
+  const r = await fetch(`${pub}/v1/blobs?epochs=53`, { method: "PUT", body: bytes as BodyInit, signal: AbortSignal.timeout(120000) });
+  const data = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!r.ok) throw new Error(`Storage upload failed with status ${r.status}`);
+  const created = (data.newlyCreated ?? data.alreadyCertified) as Record<string, unknown> | undefined;
+  const blobObject = (created?.blobObject ?? created) as Record<string, unknown> | undefined;
+  const blobId = String(blobObject?.blobId ?? created?.blobId ?? "");
+  if (!blobId) throw new Error("Storage upload returned no blob id");
+  return { blobId, endEpoch: typeof blobObject?.storage === "object" ? Number((blobObject.storage as Record<string, unknown>).endEpoch) || undefined : undefined, raw: data };
+}
+export { bookById };
