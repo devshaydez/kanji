@@ -1,0 +1,8 @@
+[package]
+name = "kanji"
+edition = "2024"
+
+[dependencies]
+
+[addresses]
+kanji = "0x0"

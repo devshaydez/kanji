@@ -1,0 +1,157 @@
+{
+  "network": "testnet",
+  "at": "2026-12-25T04:39:18.460676Z",
+  "how": "Local production server (next start) with NEXT_PUBLIC_PLEDGE_COIN_TYPE=0x2::sui::SUI, demo account = reader, verifier key holding VerifierCap, then BASE_URL=http://localhost:3217 npm run demo-cycle. Demo pledges are 3000000 mist of demo test SUI placed directly with no swap, because the DeepBook SUI_DBUSDC test pool has no bids. Test money is fake.",
+  "packageId": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf",
+  "configId": "0xdeace207b05da8395ba483a5807211b0131c81b79e4408fd43593150d62376ee",
+  "health": {
+    "chainConfigured": true,
+    "charityIsPlaceholder": true,
+    "demoAccount": true,
+    "verifier": true,
+    "pledgeCoinIsSui": true,
+    "walrusBooks": true,
+    "store": "memory"
+  },
+  "demoOnChainReady": true,
+  "bookSource": "walrus:mQNwIbl06Lh7jIr-sKwyzGoTbuf3y1bum7lLKgFotcg",
+  "goalCreate": {
+    "id": "e3129f2b-31eb-4a44-bc60-e461725f7cd5",
+    "onChain": {
+      "onChain": true,
+      "pledgeId": "0x4149bd7d938fff43af5750c11080f66f355ff14afa20bd7c8866ef21a5bb3023",
+      "digest": "6fceEL6t3B1UaNs43h5B5diNJhzBZkVE4HeABy2Ar4qN",
+      "explorer": "https://suiscan.xyz/testnet/tx/6fceEL6t3B1UaNs43h5B5diNJhzBZkVE4HeABy2Ar4qN",
+      "coinType": "0x2::sui::SUI",
+      "amountRaw": "3000000",
+      "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
+    }
+  },
+  "timedPage": {
+    "page": 14,
+    "words": 277,
+    "result": {
+      "counted": true,
+      "reason": "counted",
+      "threshold": 28.90434782608696
+    },
+    "pagesRead": 1
+  },
+  "checkinPass": {
+    "passed": true,
+    "mode": "practice",
+    "percent": 100,
+    "legs": {
+      "transcriptHash": "d47a8c42b1ae39780748cd6e00bccdc83afa8c89c4af8bebed98421d6ec5a727",
+      "onChain": "true",
+      "seal": "transcript encrypted",
+      "walrus": "encrypted transcript stored, blob nDUYmKFKS8s98qPaGH3do_Tx5w3P616k_gT5xrHhbHk",
+      "recordPass": "recorded on testnet, transaction FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK",
+      "recordPassDigest": "FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK",
+      "recordPassExplorer": "https://suiscan.xyz/testnet/tx/FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK"
+    },
+    "onChain": {
+      "onChain": true,
+      "digest": "FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK",
+      "explorer": "https://suiscan.xyz/testnet/tx/FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK",
+      "pledgeId": "0x4149bd7d938fff43af5750c11080f66f355ff14afa20bd7c8866ef21a5bb3023",
+      "transcriptBlobId": "nDUYmKFKS8s98qPaGH3do_Tx5w3P616k_gT5xrHhbHk"
+    }
+  },
+  "dashboardTotals": {
+    "lockedMicro": 2500000,
+    "returnedMicro": 2500000,
+    "charityMicro": 0
+  },
+  "cancel": {
+    "goalId": "aaef8112-1dc5-4328-9507-0c16e7595897",
+    "create": {
+      "onChain": true,
+      "pledgeId": "0xef0c7594744d6daa732492db94bde7e6dbb1661bd13960d5e675d211983bcf3d",
+      "digest": "H7p7U1Z54NLaDVT73GWTDnDRUGBQW5sp7ntMdvWMeZJj",
+      "explorer": "https://suiscan.xyz/testnet/tx/H7p7U1Z54NLaDVT73GWTDnDRUGBQW5sp7ntMdvWMeZJj",
+      "coinType": "0x2::sui::SUI",
+      "amountRaw": "3000000",
+      "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
+    },
+    "onChain": {
+      "onChain": true,
+      "digest": "CquViZWNvdmn3M2u1dQNxk69CVvRBsbpEW29nFwDqrSa",
+      "explorer": "https://suiscan.xyz/testnet/tx/CquViZWNvdmn3M2u1dQNxk69CVvRBsbpEW29nFwDqrSa",
+      "pledgeId": "0xef0c7594744d6daa732492db94bde7e6dbb1661bd13960d5e675d211983bcf3d",
+      "note": "Cancelled on testnet. Transaction CquViZWNvdmn3M2u1dQNxk69CVvRBsbpEW29nFwDqrSa"
+    }
+  },
+  "badge": {
+    "goalId": "e3aad837-4b60-4471-bb53-c6f43efb1294",
+    "create": {
+      "onChain": true,
+      "pledgeId": "0xbc639c82aadd4852ca2d02b47b56b3f87fa8b2cb4d9aa02c414adaa2bb6ad18f",
+      "digest": "FypRQdT6NwLDzbE2FzU9V3sYdVrkALnA6UL5mxKrTQUY",
+      "explorer": "https://suiscan.xyz/testnet/tx/FypRQdT6NwLDzbE2FzU9V3sYdVrkALnA6UL5mxKrTQUY",
+      "coinType": "0x2::sui::SUI",
+      "amountRaw": "3000000",
+      "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
+    },
+    "passOnChain": {
+      "onChain": true,
+      "digest": "WCsjQyDoETxXuCE2EhKXoG8iEh2CogWCVkfrfY8Api9",
+      "explorer": "https://suiscan.xyz/testnet/tx/WCsjQyDoETxXuCE2EhKXoG8iEh2CogWCVkfrfY8Api9",
+      "pledgeId": "0xbc639c82aadd4852ca2d02b47b56b3f87fa8b2cb4d9aa02c414adaa2bb6ad18f",
+      "transcriptBlobId": "Ij6XPN1vvobQpgm9VAKBjxtoAu7WF2wqgHlvMjj2Tkk"
+    },
+    "onChain": {
+      "onChain": true,
+      "badgeId": "0x92c42c1a38beb64e94c4208fe0c7f6aea9ce56ad9a9ca05f58af01e2d3e244f1",
+      "digest": "CQJHCeJnMsTfQNN6Z1aPVoczfGwv4wjJoXLPvD8NQuPW",
+      "explorer": "https://suiscan.xyz/testnet/tx/CQJHCeJnMsTfQNN6Z1aPVoczfGwv4wjJoXLPvD8NQuPW",
+      "pledgeId": "0xbc639c82aadd4852ca2d02b47b56b3f87fa8b2cb4d9aa02c414adaa2bb6ad18f",
+      "note": "Badge minted on testnet. Transaction CQJHCeJnMsTfQNN6Z1aPVoczfGwv4wjJoXLPvD8NQuPW"
+    }
+  },
+  "settle": {
+    "goalId": "9224a3ff-38fc-4313-ada2-cb28abf0a406",
+    "create": {
+      "onChain": true,
+      "pledgeId": "0x9606fa227193d34e0d54aa656702f85ca25fd65ee6e1df1d60fc59b94c56ffd9",
+      "digest": "GMsYfg889Y2WmURmYbUYwTfo9E9cx8ydP3zULYu6RH1V",
+      "explorer": "https://suiscan.xyz/testnet/tx/GMsYfg889Y2WmURmYbUYwTfo9E9cx8ydP3zULYu6RH1V",
+      "coinType": "0x2::sui::SUI",
+      "amountRaw": "3000000",
+      "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
+    },
+    "onChain": {
+      "onChain": true,
+      "digest": "DTkyynSBUVSxkQDtbdNHBnPnS2Ym1KFrWiXbCWo3L3Qs",
+      "explorer": "https://suiscan.xyz/testnet/tx/DTkyynSBUVSxkQDtbdNHBnPnS2Ym1KFrWiXbCWo3L3Qs",
+      "pledgeId": "0x9606fa227193d34e0d54aa656702f85ca25fd65ee6e1df1d60fc59b94c56ffd9",
+      "note": "Settled on testnet. Unpassed shares went to charity. Transaction DTkyynSBUVSxkQDtbdNHBnPnS2Ym1KFrWiXbCWo3L3Qs"
+    },
+    "charityMicro": 5000000
+  },
+  "swapQuoteCheck": {
+    "pool": "SUI_DBUSDC",
+    "quote1Sui": {
+      "baseQuantity": 1,
+      "quoteOut": 0,
+      "baseOut": 1,
+      "deepRequired": 0
+    },
+    "builderError": "There are no buyers for SUI in the test pool right now, so this pledge cannot be placed. No money was taken. Try the demo, or try again later.",
+    "belowMinimumError": "The smallest pledge swap is 1 SUI. Increase the amount and try again. No money was taken."
+  },
+  "walrusBooks": {
+    "uploaded": 18,
+    "total": 18,
+    "endEpoch": [
+      673
+    ],
+    "readbackSpotCheck": "pride-and-prejudice aggregator readback 738179 bytes, sha256 matched uploaded bytes",
+    "detail": "docs/WALRUS-BOOKS.md and books-walrus.json"
+  },
+  "verification": {
+    "tests": "36 passed, 3 files (vitest)",
+    "typecheck": "tsc --noEmit clean",
+    "build": "NEXT_TEST_WASM=1 npx next build --webpack clean, 30 routes including /api/goals/[id]/badge"
+  }
+}

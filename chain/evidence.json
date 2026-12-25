@@ -1,0 +1,876 @@
+{
+  "network": "testnet",
+  "grpcBaseUrl": "https://fullnode.testnet.sui.io:443",
+  "addresses": {
+    "deployer": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+    "verifier": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+    "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+    "charityPlaceholder": "0xdfb880272cdc0f37d6a718a83fb9a214601353f854aa62377048aaf8329b0cf5",
+    "charityNote": "PLACEHOLDER generated for testnet evidence only. NOT the Lofi Foundation address. Set the real address via set_charity before any real use."
+  },
+  "faucet": {
+    "deployer": {
+      "address": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+      "balanceMist": "2000000000",
+      "requests": [
+        {
+          "status": "success",
+          "digest": "Edad5LbxQj7VC2TpSnxu7FpvJ9xKsTaWxDefTexs6u6p",
+          "recipient": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+          "amountMist": "1000000000",
+          "difficulty": "9000",
+          "explorer": "https://suiscan.xyz/testnet/tx/Edad5LbxQj7VC2TpSnxu7FpvJ9xKsTaWxDefTexs6u6p",
+          "at": "2026-12-25T04:07:25.871Z"
+        },
+        {
+          "error": "The operation was aborted due to timeout",
+          "code": 23,
+          "at": "2026-12-25T04:10:26.892Z"
+        },
+        {
+          "status": "success",
+          "digest": "5YoKf5pdeAx5WoZSCTedQmJEhuDX41NYbaGhwkqAhGzc",
+          "recipient": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+          "amountMist": "1000000000",
+          "difficulty": "9000",
+          "explorer": "https://suiscan.xyz/testnet/tx/5YoKf5pdeAx5WoZSCTedQmJEhuDX41NYbaGhwkqAhGzc",
+          "at": "2026-12-25T04:11:23.161Z"
+        }
+      ]
+    },
+    "reader": {
+      "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+      "balanceMist": "1000000000",
+      "requests": [
+        {
+          "status": "success",
+          "digest": "6kA5hu4gwHVaxBgGXDpfZhCAf1SCbUjCuMCrxV4CHPvM",
+          "recipient": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+          "amountMist": "1000000000",
+          "difficulty": "9000",
+          "explorer": "https://suiscan.xyz/testnet/tx/6kA5hu4gwHVaxBgGXDpfZhCAf1SCbUjCuMCrxV4CHPvM",
+          "at": "2026-12-25T04:12:26.089Z"
+        }
+      ]
+    },
+    "verifier": {
+      "address": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+      "balanceMist": "1000000000",
+      "requests": [
+        {
+          "status": "success",
+          "digest": "2R2PrsLZwsCjXUgxQhq2GfS3MzSY8q84jWcEwjFBAcmL",
+          "recipient": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+          "amountMist": "1000000000",
+          "difficulty": "9000",
+          "explorer": "https://suiscan.xyz/testnet/tx/2R2PrsLZwsCjXUgxQhq2GfS3MzSY8q84jWcEwjFBAcmL",
+          "at": "2026-12-25T04:14:43.355Z"
+        }
+      ]
+    }
+  },
+  "walrus": {
+    "publisher": "https://publisher.walrus-testnet.walrus.space",
+    "aggregator": "https://aggregator.walrus-testnet.walrus.space",
+    "putUrl": "https://publisher.walrus-testnet.walrus.space/v1/blobs?epochs=53",
+    "getUrl": "https://aggregator.walrus-testnet.walrus.space/v1/blobs/eVT5eovP5nFYjVO67X0FIt7t40ddECFE2iVD_aU7_r8",
+    "epochsRequested": 53,
+    "blobId": "eVT5eovP5nFYjVO67X0FIt7t40ddECFE2iVD_aU7_r8",
+    "blobObjectId": "0xaf32a9cb5d23d3f39ac75774c24aecb768e77afd2364f6c1e61cde916497a1b1",
+    "endEpoch": 673,
+    "publisherResponse": {
+      "newlyCreated": {
+        "blobObject": {
+          "id": "0xaf32a9cb5d23d3f39ac75774c24aecb768e77afd2364f6c1e61cde916497a1b1",
+          "registeredEpoch": 620,
+          "blobId": "eVT5eovP5nFYjVO67X0FIt7t40ddECFE2iVD_aU7_r8",
+          "size": 476,
+          "encodingType": "RS2",
+          "certifiedEpoch": null,
+          "storage": {
+            "id": "0xf8edb3bf4538aad9c0d18278bfc57afe9ffff477c9e44ab5a32104ffcd9340dc",
+            "startEpoch": 620,
+            "endEpoch": 673,
+            "storageSize": 66034000
+          },
+          "deletable": true
+        },
+        "resourceOperation": {
+          "registerFromScratch": {
+            "encodedLength": 66034000,
+            "epochsAhead": 53
+          }
+        },
+        "cost": 18146205
+      }
+    },
+    "sampleBytes": 476,
+    "sampleSha256": "08bad412faeb829a2eba4fc6e18d943b402e98ec7560582d79be48ede8abe40f",
+    "readbackBytes": 476,
+    "readbackSha256": "08bad412faeb829a2eba4fc6e18d943b402e98ec7560582d79be48ede8abe40f",
+    "readbackMatches": true,
+    "at": "2026-12-25T04:17:29.797Z"
+  },
+  "deepbook": {
+    "pools": {
+      "SUI_DBUSDC": {
+        "address": "0x1c19362ca52b8ffd7a33cee805a67d40f31e6ba303753fd3a4cfdfacea7163a5",
+        "baseCoin": "SUI",
+        "quoteCoin": "DBUSDC"
+      },
+      "DEEP_SUI": {
+        "address": "0x48c95963e9eac37a316b7ae04a0deb761bcdcc2b67912374d6036e7f0e9bae9f",
+        "baseCoin": "DEEP",
+        "quoteCoin": "SUI"
+      },
+      "DEEP_DBUSDC": {
+        "address": "0xe86b991f8632217505fd859445f9803967ac84a9d4a1219065bf191fcb74b622",
+        "baseCoin": "DEEP",
+        "quoteCoin": "DBUSDC"
+      },
+      "WAL_DBUSDC": {
+        "address": "0xeb524b6aea0ec4b494878582e0b78924208339d360b62aec4a8ecd4031520dbb",
+        "baseCoin": "WAL",
+        "quoteCoin": "DBUSDC"
+      }
+    },
+    "dbusdcCoinType": "0xf7152c05930480cd740d7311b5b8b45c6f488e3a53a11c3f74a6fac36a52e0d7::DBUSDC::DBUSDC",
+    "deepCoinType": "0x36dbef866a1d62bf7328989a10fb2f07d769f4ee587c0de4a0a256e57e0a58a8::deep::DEEP",
+    "amountUnits": "SDK human units (0.5 = 0.5 SUI; quoteOut in DBUSDC human; deepRequired in DEEP human)",
+    "at": "2026-12-25T04:19:30.807Z",
+    "SUI_DBUSDC": {
+      "bookParams": {
+        "tickSize": 0.00001,
+        "lotSize": 0.1,
+        "minSize": 1
+      },
+      "tradeParams": {
+        "takerFee": 0.001,
+        "makerFee": 0.0005,
+        "stakeRequired": 100
+      },
+      "whitelisted": false,
+      "vaultBalances": {
+        "base": 4265.2710625,
+        "quote": 2659.026782,
+        "deep": 367.723469
+      },
+      "level2TicksFromMid10": {
+        "bid_prices": [],
+        "bid_quantities": [],
+        "ask_prices": [
+          2,
+          2.01,
+          2.04,
+          3,
+          3.76,
+          4.2,
+          5,
+          100,
+          500.748,
+          1000
+        ],
+        "ask_quantities": [
+          2.4,
+          1,
+          1,
+          3.7,
+          1,
+          1,
+          3,
+          1,
+          16.3,
+          2.1
+        ]
+      }
+    },
+    "DEEP_SUI": {
+      "bookParams": {
+        "tickSize": 0.00001,
+        "lotSize": 1,
+        "minSize": 10
+      },
+      "tradeParams": {
+        "takerFee": 0,
+        "makerFee": 0,
+        "stakeRequired": 0
+      },
+      "whitelisted": true,
+      "vaultBalances": {
+        "base": 87792,
+        "quote": 1885.86348,
+        "deep": 7
+      },
+      "level2TicksFromMid10": {
+        "bid_prices": [
+          0.02461,
+          0.02454,
+          0.02448,
+          0.02442,
+          0.02435,
+          0.02432,
+          0.0243,
+          0.02429,
+          0.02422,
+          0.02416
+        ],
+        "bid_quantities": [
+          229,
+          814,
+          816,
+          819,
+          821,
+          40,
+          10,
+          823,
+          825,
+          827
+        ],
+        "ask_prices": [
+          0.02652,
+          0.02658,
+          0.02665,
+          0.02671,
+          0.02678,
+          0.02684,
+          0.0269,
+          0.02697,
+          0.027,
+          0.02703
+        ],
+        "ask_quantities": [
+          1837,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          2000,
+          262,
+          2000
+        ]
+      }
+    },
+    "DEEP_DBUSDC": {
+      "bookParams": {
+        "tickSize": 0.00001,
+        "lotSize": 1,
+        "minSize": 10
+      },
+      "tradeParams": {
+        "takerFee": 0,
+        "makerFee": 0,
+        "stakeRequired": 0
+      },
+      "whitelisted": true,
+      "vaultBalances": {
+        "base": 203,
+        "quote": 105.39678,
+        "deep": 0
+      },
+      "level2TicksFromMid10": {
+        "bid_prices": [],
+        "bid_quantities": [],
+        "ask_prices": [],
+        "ask_quantities": []
+      }
+    },
+    "suiDbusdcQuotes": {
+      "getQuantityOut(0.5 SUI)": {
+        "baseQuantity": 0.5,
+        "quoteQuantity": 0,
+        "baseOut": 0.5,
+        "quoteOut": 0,
+        "deepRequired": 0
+      },
+      "getQuantityOutInputFee(0.5 SUI)": {
+        "baseQuantity": 0.5,
+        "quoteQuantity": 0,
+        "baseOut": 0.5,
+        "quoteOut": 0,
+        "deepRequired": 0
+      },
+      "getQuantityOut(1 SUI)": {
+        "baseQuantity": 1,
+        "quoteQuantity": 0,
+        "baseOut": 1,
+        "quoteOut": 0,
+        "deepRequired": 0
+      },
+      "getQuantityOut(0 quote, 5 DBUSDC in)": {
+        "baseQuantity": 0,
+        "quoteQuantity": 5,
+        "baseOut": 2.4,
+        "quoteOut": 0.2,
+        "deepRequired": 0.148111
+      }
+    },
+    "deepSuiQuote05": {
+      "baseQuantity": 0,
+      "quoteQuantity": 0.5,
+      "baseOut": 18,
+      "quoteOut": 0.02264,
+      "deepRequired": 0
+    },
+    "deepSwap": {
+      "poolKey": "DEEP_SUI",
+      "amountSuiIn": 0.5,
+      "deepAmount": 0,
+      "minOutDeep": 17,
+      "quote": {
+        "baseQuantity": 0,
+        "quoteQuantity": 0.5,
+        "baseOut": 18,
+        "quoteOut": 0.02264,
+        "deepRequired": 0
+      },
+      "digest": "26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4",
+      "explorer": "https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4",
+      "balanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+          "amount": "-485282235"
+        },
+        {
+          "coinType": "0x36dbef866a1d62bf7328989a10fb2f07d769f4ee587c0de4a0a256e57e0a58a8::deep::DEEP",
+          "address": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+          "amount": "18000000"
+        }
+      ]
+    },
+    "deepBalanceRawAfterDeepSwap": "18000000",
+    "suiDbusdcSwapAttempt": {
+      "poolKey": "SUI_DBUSDC",
+      "amountSui": 1,
+      "minOutDbusdc": 1.5,
+      "deepAmount": 1,
+      "ok": false,
+      "error": "Transaction resolution failed: MoveAbort in 6th command, abort code: 12, in '0x4b1c2a827983d8fa73f6dc366cfab23636ae52e81e499d8724b71408fe6a00a4::pool::swap_exact_quantity' (instruction 173)"
+    },
+    "dbusdcBalanceRawAfter": "0",
+    "suiBalanceMistAfter": "1514717765",
+    "conclusion": "SUI_DBUSDC testnet pool has asks but zero bids (see level2), minSize 1 SUI, so SUI->DBUSDC cannot fill; quoteOut=0 at 0.5/1/2/5/10/50/100 SUI. DEEP_DBUSDC book empty. WAL_DBUSDC has a 10 WAL bid at 0.01 but Walrus exchange WAL type 0x8270feb7375eee355e64fdb69c50abb6b5f9393a722883c1cf45f8e26048810a::wal::WAL (simulated exchange_all_for_wal) != DeepBook pool WAL type 0x9ef7676a9f81937a52ae4b2af8d511a28a0b080477c0c2db40b0ab8882240d76::wal::WAL, so that route cannot fill either. Reliable DBUSDC source per DeepBook docs is the testnet token-request form (not submitted here per task instructions) or operator-seeded bid liquidity. Product must handle quoteOut=0 / no-bid failure and minSize."
+  },
+  "deployment": {
+    "packageId": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf",
+    "packageExplorer": "https://suiscan.xyz/testnet/object/0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf",
+    "configId": "0xdeace207b05da8395ba483a5807211b0131c81b79e4408fd43593150d62376ee",
+    "verifierCapId": "0xee0aecf6b3a7730dbf1d53cc3366b39b58e12c4077b8238ba419d75d68b1d53a",
+    "adminCapId": "0x843afe2c1da05374f20595d4d6df0c0dbb32b9cd5c49c080cefa0dcf601a6778",
+    "upgradeCapId": "0xa843b7d816a565933196138f5fc17fd6c8461e4a11b1b9ed49ab606fb788ac02",
+    "publishDigest": "FXuqFeYaRbpcEZsN1NpjvRvDqMiSHZ4EFocuPTWWCaQN",
+    "publishExplorer": "https://suiscan.xyz/testnet/tx/FXuqFeYaRbpcEZsN1NpjvRvDqMiSHZ4EFocuPTWWCaQN",
+    "publishMethod": "TS SDK tx.publish of sui move build bytecode (pledge.mv), dependencies [0x1, 0x2]",
+    "charityPlaceholder": "0xdfb880272cdc0f37d6a718a83fb9a214601353f854aa62377048aaf8329b0cf5",
+    "verifier": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+    "setupTxs": [
+      {
+        "label": "set_charity(placeholder)+set_verifier+transfer VerifierCap to verifier",
+        "digest": "AYFjVfaNuAdzAnobwtsYPcFSG4ZnMNDJcQF1fQo73HSZ",
+        "explorer": "https://suiscan.xyz/testnet/tx/AYFjVfaNuAdzAnobwtsYPcFSG4ZnMNDJcQF1fQo73HSZ"
+      }
+    ],
+    "setupDone": true,
+    "at": "2026-12-25T04:22:25.836Z"
+  },
+  "scenarios": {
+    "coinTypeT": "0x2::sui::SUI",
+    "coinLabel": "SUI fallback (swap produced no usable DBUSDC)",
+    "pledgeAmountRaw": "3000000",
+    "pledge1": "0xb21e57efee7242c32c9de0219b19d745e2126b4a42079c9e178d666fd0fa8832",
+    "pledge1Explorer": "https://suiscan.xyz/testnet/object/0xb21e57efee7242c32c9de0219b19d745e2126b4a42079c9e178d666fd0fa8832",
+    "pledge2": "0x42bd4eaf3e5796f81d156cce72a6a07b0957497b8ede3dd5ec355e919bcb5562",
+    "pledge3": "0x730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+    "badgeId": "0xdd05fa1751cc9517a0d441864c300453fb0403d84c3f0179370fdc1522d745e8",
+    "charityBalanceBeforeRaw": "0",
+    "charityBalanceAfterRaw": "2000000",
+    "charityDeltaRaw": "2000000",
+    "expectedCharityDeltaRaw": "2000000",
+    "charityDeltaMatches": true,
+    "readerBalanceBeforeRaw": "1009000000",
+    "readerBalanceAfterRaw": "991709067",
+    "steps": [
+      {
+        "label": "fund reader with 9000000 raw SUI",
+        "digest": "GebjBZaNKPAv4uQDpzV8xsont3s9tFCWmNkAUtbwxb4W",
+        "explorer": "https://suiscan.xyz/testnet/tx/GebjBZaNKPAv4uQDpzV8xsont3s9tFCWmNkAUtbwxb4W",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "9000000"
+          },
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+            "amount": "-10988000"
+          }
+        ],
+        "events": [],
+        "created": [
+          {
+            "objectId": "0xbb088193cad15335df1e1b39f3d380bec85ae8b85d23c08f9c3e588b9b197a6f",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          },
+          {
+            "objectId": "0xeb0dd6df7d4640046b56d68ef8377baa39f1603435dd9c8beac55412faf80431",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "scenario1 create_pledge 3 milestones, deadline +90s",
+        "digest": "A4Qw4qp6DVpr72HuvtSka93ex1kyC77VGF1MuzdvdwUv",
+        "explorer": "https://suiscan.xyz/testnet/tx/A4Qw4qp6DVpr72HuvtSka93ex1kyC77VGF1MuzdvdwUv",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "-6508000"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::PledgeCreated",
+            "json": {
+              "book_id": "pride-and-prejudice",
+              "final_deadline_ms": "1798172642754",
+              "milestones": "3",
+              "pledge_id": "0xb21e57efee7242c32c9de0219b19d745e2126b4a42079c9e178d666fd0fa8832",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "total_amount": "3000000"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          },
+          {
+            "objectId": "0xb21e57efee7242c32c9de0219b19d745e2126b4a42079c9e178d666fd0fa8832",
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::Pledge<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "1141227630"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "scenario1 record_pass milestone 0 (verifier)",
+        "digest": "5Akxc8smZq8KpsYKgURvFSBvk4zbZz634MFtSGaHGuXK",
+        "explorer": "https://suiscan.xyz/testnet/tx/5Akxc8smZq8KpsYKgURvFSBvk4zbZz634MFtSGaHGuXK",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+            "amount": "-2231583"
+          },
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "1000000"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::MilestonePassed",
+            "json": {
+              "amount_paid": "1000000",
+              "milestone_index": "0",
+              "pledge_id": "0xb21e57efee7242c32c9de0219b19d745e2126b4a42079c9e178d666fd0fa8832",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "transcript_hash": "x79rrCYEN96QMGCh5lKgLt/+Rpdkh8sBpS7pUznL0w0="
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          },
+          {
+            "objectId": "0x7b863f60addd9b8903af2b199cc499a8935b3784736475808dd2f9ae188b2be1",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          }
+        ]
+      },
+      {
+        "label": "scenario1 extend_deadline +30s (verifier)",
+        "digest": "DXzigCkdX9tgxG3RDrTvcwKcBnJZL3mqz2hh2VCkacgt",
+        "explorer": "https://suiscan.xyz/testnet/tx/DXzigCkdX9tgxG3RDrTvcwKcBnJZL3mqz2hh2VCkacgt",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+            "amount": "-1000407"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::DeadlineExtended",
+            "json": {
+              "new_deadline_ms": "1798172672754",
+              "old_deadline_ms": "1798172642754",
+              "pledge_id": "0xb21e57efee7242c32c9de0219b19d745e2126b4a42079c9e178d666fd0fa8832"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "scenario2 create_pledge 2 milestones",
+        "digest": "2PUvtUatKxSsopCUtCyG6wQuYFuPtiMa4WNsdfBgk7Rc",
+        "explorer": "https://suiscan.xyz/testnet/tx/2PUvtUatKxSsopCUtCyG6wQuYFuPtiMa4WNsdfBgk7Rc",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "-6432000"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::PledgeCreated",
+            "json": {
+              "book_id": "alice-in-wonderland",
+              "final_deadline_ms": "1798777355569",
+              "milestones": "2",
+              "pledge_id": "0x42bd4eaf3e5796f81d156cce72a6a07b0957497b8ede3dd5ec355e919bcb5562",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "total_amount": "3000000"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x42bd4eaf3e5796f81d156cce72a6a07b0957497b8ede3dd5ec355e919bcb5562",
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::Pledge<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "1141227670"
+              }
+            }
+          },
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "scenario2 cancel within 24h (reader)",
+        "digest": "Ad7fAmGHK3YNGrXG32wyHADAHHCeVHAQ2t8yd5iQGUBA",
+        "explorer": "https://suiscan.xyz/testnet/tx/Ad7fAmGHK3YNGrXG32wyHADAHHCeVHAQ2t8yd5iQGUBA",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "1011757"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::PledgeCancelled",
+            "json": {
+              "amount_refunded": "3000000",
+              "pledge_id": "0x42bd4eaf3e5796f81d156cce72a6a07b0957497b8ede3dd5ec355e919bcb5562",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x612d5db51125f8d0260b773094a401f46462894f74ef515ba1e6d8471244496a",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          },
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "scenario3 create_pledge 2 milestones",
+        "digest": "CL9WjSg7CKAWa4bi2PEr1K9HbZhxdKdQz5aFbphp9fJ7",
+        "explorer": "https://suiscan.xyz/testnet/tx/CL9WjSg7CKAWa4bi2PEr1K9HbZhxdKdQz5aFbphp9fJ7",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "-6409200"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::PledgeCreated",
+            "json": {
+              "book_id": "the-time-machine",
+              "final_deadline_ms": "1798777357430",
+              "milestones": "2",
+              "pledge_id": "0x730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "total_amount": "3000000"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          },
+          {
+            "objectId": "0x730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::Pledge<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "1141227697"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "scenario3 record_pass milestone 0 (verifier)",
+        "digest": "9rb7ih5qDaugNiuAbJV72ECEKFNRBVVWzddJp2idsECq",
+        "explorer": "https://suiscan.xyz/testnet/tx/9rb7ih5qDaugNiuAbJV72ECEKFNRBVVWzddJp2idsECq",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+            "amount": "-2231573"
+          },
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "1500000"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::MilestonePassed",
+            "json": {
+              "amount_paid": "1500000",
+              "milestone_index": "0",
+              "pledge_id": "0x730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "transcript_hash": "CDbekuYJY3H7DQq1aKfzyaqfK6l/xJ1CzzfFTQVmd7c="
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          },
+          {
+            "objectId": "0xf37595fe7af0b0d7b9235c8724cb6d67c4bd5b8b5b50c43915b3b92a134fa023",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          }
+        ]
+      },
+      {
+        "label": "scenario3 record_pass milestone 1 (verifier)",
+        "digest": "By6RTerGQxZEPi792Y18qFfFxfLzK78cmWbKfsLkMUhr",
+        "explorer": "https://suiscan.xyz/testnet/tx/By6RTerGQxZEPi792Y18qFfFxfLzK78cmWbKfsLkMUhr",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+            "amount": "-2231597"
+          },
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "1500000"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::MilestonePassed",
+            "json": {
+              "amount_paid": "1500000",
+              "milestone_index": "1",
+              "pledge_id": "0x730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "transcript_hash": "h2tjLZ4kymjbtUBM9uYTJv3ABnSbV3LuRSc9+kl0rM0="
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x2602e6d5a549203bc534f9f32f2dbd618d30295b225c78b1803a433e471361f5",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          },
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "scenario3 mint_badge (reader)",
+        "digest": "873J8McnirFaQitX55rQVnydP2oKiYiSvvbeDkgCeNie",
+        "explorer": "https://suiscan.xyz/testnet/tx/873J8McnirFaQitX55rQVnydP2oKiYiSvvbeDkgCeNie",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+            "amount": "-2953490"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::BadgeMinted",
+            "json": {
+              "badge_id": "0xdd05fa1751cc9517a0d441864c300453fb0403d84c3f0179370fdc1522d745e8",
+              "book_id": "the-time-machine",
+              "pledge_id": "0x730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          },
+          {
+            "objectId": "0xdd05fa1751cc9517a0d441864c300453fb0403d84c3f0179370fdc1522d745e8",
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::Badge",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          }
+        ]
+      },
+      {
+        "label": "scenario1 settle after deadline (anyone: deployer)",
+        "digest": "EHhAaNGgk62KSmYm8gPJzSnqKJ2VxYYfFqQ88UhU8oM3",
+        "explorer": "https://suiscan.xyz/testnet/tx/EHhAaNGgk62KSmYm8gPJzSnqKJ2VxYYfFqQ88UhU8oM3",
+        "balanceChanges": [
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0xdfb880272cdc0f37d6a718a83fb9a214601353f854aa62377048aaf8329b0cf5",
+            "amount": "2000000"
+          },
+          {
+            "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+            "address": "0xf85723c689743bfa3905073c56d5bd8ff2d918ec3f0d3a201f8e7a3894f0a45f",
+            "amount": "-1988275"
+          }
+        ],
+        "events": [
+          {
+            "type": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf::pledge::PledgeSettled",
+            "json": {
+              "amount_to_charity": "2000000",
+              "charity": "0xdfb880272cdc0f37d6a718a83fb9a214601353f854aa62377048aaf8329b0cf5",
+              "pledge_id": "0xb21e57efee7242c32c9de0219b19d745e2126b4a42079c9e178d666fd0fa8832",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0xad18707cce977231448559988b51b147a8b55ae2c0edfb24d6333a38ad6db483",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0xdfb880272cdc0f37d6a718a83fb9a214601353f854aa62377048aaf8329b0cf5",
+              "$kind": "AddressOwner"
+            }
+          },
+          {
+            "objectId": "0xeb0dd6df7d4640046b56d68ef8377baa39f1603435dd9c8beac55412faf80431",
+            "owner": null
+          }
+        ]
+      }
+    ],
+    "at": "2026-12-25T04:24:37.853Z"
+  },
+  "seal": {
+    "packageId": "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf",
+    "configId": "0xdeace207b05da8395ba483a5807211b0131c81b79e4408fd43593150d62376ee",
+    "pledgeId": "0x730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+    "coinTypeT": "0x2::sui::SUI",
+    "identityFormat": "Seal id = pledge object ID raw 32 bytes, hex without 0x (pledgeId.slice(2)); Seal prefixes packageId internally",
+    "identityHex": "730e3e7e5816ec830fcffb94506eec49a6faf30af794b107b4fd6d102c55d880",
+    "threshold": 2,
+    "serverConfigs": [
+      {
+        "objectId": "0xb012378c9f3799fb5b1a7083da74a4069e3c3f1c93de0b27212a5799ce1e1e98",
+        "aggregatorUrl": "https://seal-aggregator-testnet.mystenlabs.com",
+        "weight": 1
+      },
+      {
+        "objectId": "0x73d05d62c18d9374e3ea529e8e0ed6161da1a141a94d3f76ae3fe4e99356db75",
+        "weight": 1
+      },
+      {
+        "objectId": "0xf5d14a81a982144ae441cd7d64b09027f116a468bd36e7eca494f750591623c8",
+        "weight": 1
+      }
+    ],
+    "plaintext": "Kanji AI check-in transcript (test): reader discussed chapter 1; score pass.",
+    "encryptedBytesLength": 489,
+    "note": "No transaction hash exists for Seal decrypt: key servers dry-run the seal_approve_transcript PTB and return key shares off-chain.",
+    "at": "2026-12-25T04:26:38.843Z",
+    "readerDecrypt": "Kanji AI check-in transcript (test): reader discussed chapter 1; score pass.",
+    "readerDecryptMatches": true,
+    "verifierDecryptMatches": true,
+    "wrongSignerFailed": true,
+    "wrongSignerError": "User does not have access to one or more of the requested keys"
+  },
+  "toolchain": {
+    "suiCli": "sui 1.86.1-a303423c9359",
+    "suiRelease": "testnet-v1.86.1 ubuntu-x86_64 official MystenLabs GitHub release",
+    "node": "v24.22.1",
+    "packages": {
+      "@mysten/sui": "3.2.0",
+      "@mysten/deepbook-v3": "3.5.0",
+      "@mysten/walrus": "2.0.6",
+      "@mysten/seal": "2.0.6",
+      "@mysten/enoki": "2.0.6"
+    }
+  },
+  "moveTests": {
+    "command": "sui move test (stdin </dev/null)",
+    "total": 18,
+    "passed": 18,
+    "failed": 0
+  }
+}

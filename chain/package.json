@@ -1,0 +1,26 @@
+{
+  "name": "kanji-chain-work",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spike:faucet": "tsx scripts/01-faucet.ts",
+    "spike:deepbook": "tsx scripts/02-deepbook.ts",
+    "spike:walrus": "tsx scripts/03-walrus.ts",
+    "deploy": "tsx scripts/04-deploy.ts",
+    "scenarios": "tsx scripts/05-scenarios.ts",
+    "spike:seal": "tsx scripts/06-seal.ts"
+  },
+  "dependencies": {
+    "@mysten/deepbook-v3": "3.5.0",
+    "@mysten/enoki": "2.0.6",
+    "@mysten/seal": "2.0.6",
+    "@mysten/sui": "3.2.0",
+    "@mysten/walrus": "2.0.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}
