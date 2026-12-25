@@ -19,11 +19,15 @@ export interface GoalOnChain {
   badgeDigest?: string;
   note: string;
 }
-export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: GoalOnChain; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; createdIp?: string }
+export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: GoalOnChain; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; createdIp?: string; expeditionId?: string }
 export interface ReadingSession { userId: string; goalId: string; page: number; words: number; startedAt: number; lastHeartbeat: number; activeSeconds: number; scrollEnd: boolean; pageChanges: number[] }
-export interface Checkin { id: string; userId: string; goalId: string; milestoneIndex: number; mode: "ai" | "practice"; demo: boolean; questions: { q: string; hint: string }[]; answers: string[]; hintsUsed: number[]; status: string; scorePercent?: number; reasons?: string[]; createdAt: string; retryAt?: string; transcriptHash?: string; transcriptBlobId?: string; recordPassDigest?: string; payoutAttempts?: number; payoutError?: string; legs?: Record<string, string>; extraAsked?: boolean }
-export interface State { users: User[]; goals: Goal[]; sessions: ReadingSession[]; pageReads: { userId: string; goalId: string; page: number; activeSeconds: number; counted: boolean; at: string }[]; checkins: Checkin[]; appeals: { id: string; userId: string; checkinId: string; note: string; at: string; status: string }[]; clubs: { id: string; name: string; bookId: string; members: string[]; note: string }[]; remindersSent: string[]; outageExtendedFor: string[] }
-const seed = (): State => ({ users: [], goals: [], sessions: [], pageReads: [], checkins: [], appeals: [], remindersSent: [], outageExtendedFor: [], clubs: [
+export interface Checkin { id: string; userId: string; goalId: string; milestoneIndex: number; mode: "ai" | "practice"; demo: boolean; questions: { q: string; hint: string; followUp?: boolean }[]; answers: string[]; answerModes?: ("text" | "voice")[]; hintsUsed: number[]; status: string; scorePercent?: number; reasons?: string[]; createdAt: string; retryAt?: string; transcriptHash?: string; transcriptBlobId?: string; recordPassDigest?: string; payoutAttempts?: number; payoutError?: string; legs?: Record<string, string>; extraAsked?: boolean }
+export interface Dispute { id: string; userId: string; goalId: string; milestoneIndex: number; checkinId?: string; reason: string; status: "open" | "under-review" | "resolved-upheld" | "resolved-rejected"; createdAt: string; resolvedAt?: string; resolutionNote?: string; onChain: { onChain: boolean; digest?: string; explorer?: string; resolveDigest?: string; resolveExplorer?: string; note: string } }
+export interface Vouch { id: string; expeditionId: string; fromUserId: string; toUserId: string; goalId: string; milestoneIndex: number; checkinId?: string; note?: string; at: string }
+export interface JournalNote { id: string; userId: string; title: string; blobId: string; endEpoch?: number; readerAddress: string; createdAt: string; updatedAt: string }
+export interface Club { id: string; name: string; bookId: string; members: string[]; note: string; ownerId?: string; inviteCode?: string; cap?: number; createdAt?: string }
+export interface State { users: User[]; goals: Goal[]; sessions: ReadingSession[]; pageReads: { userId: string; goalId: string; page: number; activeSeconds: number; counted: boolean; at: string }[]; checkins: Checkin[]; appeals: { id: string; userId: string; checkinId: string; note: string; at: string; status: string }[]; clubs: Club[]; disputes: Dispute[]; vouches: Vouch[]; journal: JournalNote[]; remindersSent: string[]; outageExtendedFor: string[] }
+const seed = (): State => ({ users: [], goals: [], sessions: [], pageReads: [], checkins: [], appeals: [], disputes: [], vouches: [], journal: [], remindersSent: [], outageExtendedFor: [], clubs: [
   { id: "club-alice", name: "Wonderland Yeti expedition", bookId: "alice", members: [], note: "Short book, daily check-ins, gentle pace." },
   { id: "club-austen", name: "Austen Yeti expedition", bookId: "pride-and-prejudice", members: [], note: "Four milestones, one discussion each." },
   { id: "club-short", name: "Short books Yeti expedition", bookId: "yellow-wallpaper", members: [], note: "For a first finished book this month." },
@@ -53,7 +57,14 @@ export async function getState(): Promise<State> {
       const { pool, store } = await pgStore();
       try {
         const loaded = await store.load();
-        if (loaded) g.__kanjiState = loaded;
+        if (loaded) {
+          // Back-fill arrays added after the snapshot was first written.
+          loaded.disputes ??= [];
+          loaded.vouches ??= [];
+          loaded.journal ??= [];
+          loaded.clubs ??= seed().clubs;
+          g.__kanjiState = loaded;
+        }
         g.__kanjiStoreOk = true;
       } finally { await pool.end(); }
     })().catch((e) => { g.__kanjiLoaded = undefined; g.__kanjiStoreOk = false; throw e; });

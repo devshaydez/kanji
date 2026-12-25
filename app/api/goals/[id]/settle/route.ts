@@ -2,6 +2,8 @@ import { json, err } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { getState, saveState } from "@/lib/store";
 import { buildSettleTx, keypairFromEnv, signAndExecute, suiClient } from "@/lib/chain";
+import { graceState, settleTimeReached } from "@/lib/grace";
+import { hasOpenDispute } from "@/lib/disputes";
 export const dynamic = "force-dynamic";
 /**
  * Settle after the final deadline: unpassed shares go to charity.
@@ -26,16 +28,25 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       pendingMilestones: goal.milestones.filter((m) => m.status === "pending-payout").map((m) => ({ index: m.index, checkinId: m.payoutCheckinId ?? null, retryPayoutPath: m.payoutCheckinId ? `/api/checkins/${m.payoutCheckinId}/retry-payout` : null })),
     }, 409);
   }
+  if (hasOpenDispute(state, goal.id)) {
+    return json({
+      error: "A dispute is open on this goal. Settlement is held until a person reviews it. Lofi is holding your place at camp.",
+      code: "dispute-hold",
+      grace: graceState(goal),
+    }, 409);
+  }
   const unpassed = goal.milestones.filter((m) => m.status !== "passed");
   if (!unpassed.length)
     return err("Every milestone passed, so there is nothing to settle. Mint the completion badge instead.", 409);
-  if (Date.now() < Date.parse(goal.finalDeadline) && (goal.onChain.pledgeId || !goal.demo))
-    return err(
-      goal.demo
-        ? `The final deadline has not passed yet. Settle opens at ${goal.finalDeadline}.`
-        : "The final deadline (goal end plus 3 days) has not passed yet",
-      409,
-    );
+  // Fair payouts: settle opens only after the final deadline plus the
+  // 48-hour grace period, on-chain and here. Demo goals keep the same
+  // rule; their final deadline is minutes away, grace still applies.
+  if (!settleTimeReached(goal) && (goal.onChain.pledgeId || !goal.demo))
+    return json({
+      error: `Settlement is held during the 48-hour grace period. It opens at ${graceState(goal).settleOpensAt}. Dispute a result before then if it looks wrong.`,
+      code: "grace-period",
+      grace: graceState(goal),
+    }, 409);
   const charityMicro = unpassed.reduce((s, m) => s + m.shareMicro, 0);
   let note = "Settled locally. This goal was not on-chain, so no test money moved.";
   let onChain = false;

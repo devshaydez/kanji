@@ -14,6 +14,7 @@ export const CHAIN_DEFAULTS = {
   packageId: "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf",
   configId: "0xdeace207b05da8395ba483a5807211b0131c81b79e4408fd43593150d62376ee",
   verifierCapId: "0xee0aecf6b3a7730dbf1d53cc3366b39b58e12c4077b8238ba419d75d68b1d53a",
+  reviewerCapId: "", 
   dbusdcType:
     "0xf7152c05930480cd740d7311b5b8b45c6f488e3a53a11c3f74a6fac36a52e0d7::DBUSDC::DBUSDC",
   deepType:
@@ -37,6 +38,8 @@ export const configId = () =>
   env("NEXT_PUBLIC_KANJI_CONFIG_ID") || CHAIN_DEFAULTS.configId;
 export const verifierCapId = () =>
   env("VERIFIER_CAP_ID") || CHAIN_DEFAULTS.verifierCapId;
+export const reviewerCapId = () =>
+  env("REVIEWER_CAP_ID") || CHAIN_DEFAULTS.reviewerCapId;
 export const dbusdcType = () =>
   env("NEXT_PUBLIC_DBUSDC_TYPE") || CHAIN_DEFAULTS.dbusdcType;
 /**
@@ -86,6 +89,7 @@ export function configStatus() {
     deepbookPool: true,
     chain: true,
     verifierCap: true,
+    reviewerCap: Boolean(env("REVIEWER_CAP_ID") || CHAIN_DEFAULTS.reviewerCapId),
     verifier: !!env("VERIFIER_SECRET_KEY"),
     demoAccount: !!env("DEMO_ACCOUNT_SECRET_KEY"),
     // Seal testnet server configs are baked in as defaults (lib/chain.ts);
@@ -105,6 +109,7 @@ export function publicChainInfo() {
     packageId: packageId(),
     configId: configId(),
     verifierCapId: verifierCapId(),
+    reviewerCapId: reviewerCapId(),
     pledgeCoinType: pledgeCoinType(),
     dbusdcType: dbusdcType(),
     suiDbusdcPoolId: suiDbusdcPoolId(),

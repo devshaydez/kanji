@@ -5,8 +5,11 @@
 /// The amount is split equally across milestones, remainder to the last.
 /// The server holding `VerifierCap` records a pass after a successful AI
 /// check-in, which pays that milestone's share back to the reader at once.
-/// After the final deadline anyone may settle: whatever remains (exactly
-/// the unpassed shares) goes to the charity address in `Config`.
+/// After the final deadline a 48-hour grace period runs. During grace
+/// the reader may dispute a milestone result, which holds settlement
+/// on-chain until a reviewer resolves it. Only after grace, with no
+/// open dispute, may anyone settle: whatever remains (exactly the
+/// unpassed shares) goes to the charity address in `Config`.
 /// Testnet only. No real money.
 module kanji::pledge;
 
@@ -40,8 +43,16 @@ const EBadgeAlreadyMinted: u64 = 15;
 const EDeadlinePassed: u64 = 16;
 const ESealNotAuthorized: u64 = 17;
 const ESealBadIdentity: u64 = 18;
+const EDisputeAlreadyOpen: u64 = 19;
+const ENoOpenDispute: u64 = 20;
+const EDisputeHold: u64 = 21;
+const EDisputeWindowClosed: u64 = 22;
+const EMilestoneAlreadyPassed: u64 = 23;
 
 const CANCEL_WINDOW_MS: u64 = 86_400_000; // 24h
+/// Fair-payout grace: settlement cannot run until 48 hours after the
+/// final deadline, and an open dispute holds it beyond that.
+const GRACE_MS: u64 = 172_800_000; // 48h
 
 // === Objects ===
 
@@ -53,6 +64,7 @@ public struct Config has key {
     id: UID,
     charity: address,
     verifier: address,
+    reviewer: address,
     admin: address,
     paused: bool,
 }
@@ -68,6 +80,13 @@ public struct AdminCap has key, store {
     id: UID,
 }
 
+/// Held by the human reviewer (server operator on testnet). Authority
+/// to resolve a reader dispute: uphold pays the milestone share,
+/// reject clears the settlement hold without paying.
+public struct ReviewerCap has key, store {
+    id: UID,
+}
+
 public struct Pledge<phantom T> has key {
     id: UID,
     reader: address,
@@ -76,6 +95,7 @@ public struct Pledge<phantom T> has key {
     total_amount: u64,
     milestone_amounts: vector<u64>,
     passed: vector<bool>,
+    disputed: vector<bool>,
     transcript_hashes: vector<vector<u8>>,
     created_ms: u64,
     final_deadline_ms: u64,
@@ -138,6 +158,20 @@ public struct BadgeMinted has copy, drop {
     book_id: String,
 }
 
+public struct DisputeOpened has copy, drop {
+    pledge_id: ID,
+    reader: address,
+    milestone_index: u64,
+}
+
+public struct DisputeResolved has copy, drop {
+    pledge_id: ID,
+    reader: address,
+    milestone_index: u64,
+    upheld: bool,
+    amount_paid: u64,
+}
+
 public struct CharitySet has copy, drop {
     old_charity: address,
     new_charity: address,
@@ -161,12 +195,14 @@ fun init(ctx: &mut TxContext) {
         // Placeholder until set_charity points at the real charity.
         charity: sender,
         verifier: sender,
+        reviewer: sender,
         admin: sender,
         paused: false,
     };
     transfer::share_object(config);
     transfer::public_transfer(VerifierCap { id: object::new(ctx) }, sender);
     transfer::public_transfer(AdminCap { id: object::new(ctx) }, sender);
+    transfer::public_transfer(ReviewerCap { id: object::new(ctx) }, sender);
 }
 
 #[test_only]
@@ -200,12 +236,14 @@ public fun create_pledge<T>(
     let remainder = total % milestone_count;
     let mut milestone_amounts = vector[];
     let mut passed = vector[];
+    let mut disputed = vector[];
     let mut transcript_hashes = vector[];
     let mut i = 0;
     while (i < milestone_count) {
         let amt = if (i == milestone_count - 1) { share + remainder } else { share };
         vector::push_back(&mut milestone_amounts, amt);
         vector::push_back(&mut passed, false);
+        vector::push_back(&mut disputed, false);
         vector::push_back(&mut transcript_hashes, vector[]);
         i = i + 1;
     };
@@ -219,6 +257,7 @@ public fun create_pledge<T>(
         total_amount: total,
         milestone_amounts,
         passed,
+        disputed,
         transcript_hashes,
         created_ms: now,
         final_deadline_ms,
@@ -237,8 +276,10 @@ public fun create_pledge<T>(
 }
 
 /// Server records a passed AI check-in. Pays that milestone's share to
-/// the reader immediately. Each milestone can pass exactly once, and
-/// only up to the final deadline (extend first if the server was down).
+/// the reader immediately. Each milestone can pass exactly once. A pass
+/// may land up to the end of the 48-hour grace period, and while a
+/// dispute on that milestone is open it may land at any time before
+/// settlement, so an earned share is never lost to a slow payout.
 public fun record_pass<T>(
     _cap: &VerifierCap,
     pledge: &mut Pledge<T>,
@@ -248,12 +289,18 @@ public fun record_pass<T>(
     ctx: &mut TxContext,
 ) {
     assert!(pledge.status == STATUS_ACTIVE, ENotActive);
-    assert!(clock::timestamp_ms(clock) <= pledge.final_deadline_ms, EDeadlinePassed);
     let n = vector::length(&pledge.passed);
     assert!(milestone_index < n, EBadMilestoneIndex);
+    let dispute_open = *vector::borrow(&pledge.disputed, milestone_index);
+    assert!(
+        dispute_open
+            || clock::timestamp_ms(clock) <= pledge.final_deadline_ms + GRACE_MS,
+        EDeadlinePassed,
+    );
     assert!(!*vector::borrow(&pledge.passed, milestone_index), EDoublePass);
 
     *vector::borrow_mut(&mut pledge.passed, milestone_index) = true;
+    *vector::borrow_mut(&mut pledge.disputed, milestone_index) = false;
     *vector::borrow_mut(&mut pledge.transcript_hashes, milestone_index) = transcript_hash;
 
     let amount = *vector::borrow(&pledge.milestone_amounts, milestone_index);
@@ -282,6 +329,7 @@ public fun cancel<T>(pledge: &mut Pledge<T>, clock: &Clock, ctx: &mut TxContext)
     let mut i = 0;
     while (i < vector::length(&pledge.passed)) {
         assert!(!*vector::borrow(&pledge.passed, i), EAlreadyPassedSome);
+        assert!(!*vector::borrow(&pledge.disputed, i), EDisputeHold);
         i = i + 1;
     };
     pledge.status = STATUS_CANCELLED;
@@ -315,7 +363,8 @@ public fun extend_deadline<T>(
     });
 }
 
-/// Anyone may settle after the final deadline. The remaining balance is
+/// Anyone may settle after the final deadline plus the 48-hour grace
+/// period, and only with no open dispute. The remaining balance is
 /// exactly the unpassed shares and goes to the configured charity.
 /// Aborts if fully passed (zero remainder): nothing to settle.
 public fun settle<T>(
@@ -325,7 +374,15 @@ public fun settle<T>(
     ctx: &mut TxContext,
 ) {
     assert!(pledge.status == STATUS_ACTIVE, ENotActive);
-    assert!(clock::timestamp_ms(clock) > pledge.final_deadline_ms, ESettleTooEarly);
+    assert!(
+        clock::timestamp_ms(clock) > pledge.final_deadline_ms + GRACE_MS,
+        ESettleTooEarly,
+    );
+    let mut i = 0;
+    while (i < vector::length(&pledge.disputed)) {
+        assert!(!*vector::borrow(&pledge.disputed, i), EDisputeHold);
+        i = i + 1;
+    };
     let amount = balance::value(&pledge.balance);
     assert!(amount > 0, ENoRemainder);
     pledge.status = STATUS_SETTLED;
@@ -336,6 +393,72 @@ public fun settle<T>(
         reader: pledge.reader,
         charity: config.charity,
         amount_to_charity: amount,
+    });
+}
+
+/// Reader disputes a milestone result. Opens an on-chain hold that
+/// blocks settlement until a reviewer resolves it. The dispute window
+/// runs until the end of the 48-hour grace period; a dispute opened in
+/// time holds settlement beyond grace until resolved. One open dispute
+/// per milestone, reader only, and not for a milestone already paid.
+public fun open_dispute<T>(
+    pledge: &mut Pledge<T>,
+    milestone_index: u64,
+    clock: &Clock,
+    ctx: &mut TxContext,
+) {
+    assert!(tx_context::sender(ctx) == pledge.reader, ENotReader);
+    assert!(pledge.status == STATUS_ACTIVE, ENotActive);
+    assert!(
+        clock::timestamp_ms(clock) <= pledge.final_deadline_ms + GRACE_MS,
+        EDisputeWindowClosed,
+    );
+    let n = vector::length(&pledge.passed);
+    assert!(milestone_index < n, EBadMilestoneIndex);
+    assert!(!*vector::borrow(&pledge.passed, milestone_index), EMilestoneAlreadyPassed);
+    assert!(!*vector::borrow(&pledge.disputed, milestone_index), EDisputeAlreadyOpen);
+    *vector::borrow_mut(&mut pledge.disputed, milestone_index) = true;
+    event::emit(DisputeOpened {
+        pledge_id: object::id(pledge),
+        reader: pledge.reader,
+        milestone_index,
+    });
+}
+
+/// Reviewer resolves an open dispute. Uphold pays the milestone share
+/// to the reader and marks it passed; reject clears the hold without
+/// paying, so settlement may proceed once grace has also ended.
+public fun resolve_dispute<T>(
+    _cap: &ReviewerCap,
+    pledge: &mut Pledge<T>,
+    milestone_index: u64,
+    upheld: bool,
+    ctx: &mut TxContext,
+) {
+    assert!(pledge.status == STATUS_ACTIVE, ENotActive);
+    let n = vector::length(&pledge.passed);
+    assert!(milestone_index < n, EBadMilestoneIndex);
+    assert!(*vector::borrow(&pledge.disputed, milestone_index), ENoOpenDispute);
+    *vector::borrow_mut(&mut pledge.disputed, milestone_index) = false;
+    let mut amount_paid = 0;
+    if (upheld) {
+        assert!(!*vector::borrow(&pledge.passed, milestone_index), EDoublePass);
+        *vector::borrow_mut(&mut pledge.passed, milestone_index) = true;
+        amount_paid = *vector::borrow(&pledge.milestone_amounts, milestone_index);
+        if (amount_paid > 0) {
+            let paid = coin::from_balance(
+                balance::split(&mut pledge.balance, amount_paid),
+                ctx,
+            );
+            transfer::public_transfer(paid, pledge.reader);
+        };
+    };
+    event::emit(DisputeResolved {
+        pledge_id: object::id(pledge),
+        reader: pledge.reader,
+        milestone_index,
+        upheld,
+        amount_paid,
     });
 }
 
@@ -392,6 +515,25 @@ entry fun seal_approve_transcript<T>(
     assert!(sender == pledge.reader || sender == config.verifier, ESealNotAuthorized);
 }
 
+/// Seal access policy for private reading-journal notes.
+///
+/// Identity format: the Seal `id` is the 32 raw bytes of the reader
+/// address (hex without `0x`). Approves only when the id equals the
+/// claimed reader address AND the sender is that reader or the verifier
+/// address in Config (the server decrypts only after its own owner
+/// session check, the same operator trust as transcripts). Any other
+/// signer is denied by the key servers.
+entry fun seal_approve_journal(
+    id: vector<u8>,
+    config: &Config,
+    reader: address,
+    ctx: &TxContext,
+) {
+    assert!(id == sui::address::to_bytes(reader), ESealBadIdentity);
+    let sender = tx_context::sender(ctx);
+    assert!(sender == reader || sender == config.verifier, ESealNotAuthorized);
+}
+
 // === Admin ===
 
 public fun set_charity(
@@ -430,6 +572,8 @@ public fun set_paused(
 
 public fun config_charity(config: &Config): address { config.charity }
 public fun config_verifier(config: &Config): address { config.verifier }
+public fun config_reviewer(config: &Config): address { config.reviewer }
+public fun grace_ms(): u64 { GRACE_MS }
 public fun config_paused(config: &Config): bool { config.paused }
 public fun pledge_reader<T>(pledge: &Pledge<T>): address { pledge.reader }
 public fun pledge_status<T>(pledge: &Pledge<T>): u8 { pledge.status }
@@ -439,6 +583,10 @@ public fun pledge_milestone_amounts<T>(pledge: &Pledge<T>): vector<u64> {
     pledge.milestone_amounts
 }
 public fun pledge_passed<T>(pledge: &Pledge<T>): vector<bool> { pledge.passed }
+public fun pledge_disputed<T>(pledge: &Pledge<T>): vector<bool> { pledge.disputed }
+public fun pledge_grace_ends_ms<T>(pledge: &Pledge<T>): u64 {
+    pledge.final_deadline_ms + GRACE_MS
+}
 public fun pledge_final_deadline_ms<T>(pledge: &Pledge<T>): u64 { pledge.final_deadline_ms }
 public fun pledge_badge_minted<T>(pledge: &Pledge<T>): bool { pledge.badge_minted }
 public fun badge_pledge_id(badge: &Badge): ID { badge.pledge_id }

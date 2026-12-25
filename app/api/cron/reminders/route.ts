@@ -4,6 +4,8 @@ import { env } from "@/lib/config";
 import { checkCronAuth } from "@/lib/cron-auth";
 import { reminderCopy } from "@/lib/lofi";
 import { attemptPayout, hasPendingPayout } from "@/lib/payout";
+import { settleTimeReached, graceEndsAt } from "@/lib/grace";
+import { hasOpenDispute } from "@/lib/disputes";
 import {
   buildExtendDeadlineTx,
   buildSettleTx,
@@ -16,10 +18,9 @@ import {
  * unset. Scheduled daily by vercel.json (free tier); Vercel sends
  * Authorization Bearer CRON_SECRET, manual calls may use x-cron-secret.
  * A goal with a pending payout is retried first and never settled to
- * charity by this job while that share is still pending. Residual: the
- * contract settle() is callable by anyone after the final deadline and
- * cannot see an off-chain passed check-in, so a direct on-chain settle
- * before payout confirms can still send that share to charity.
+ * charity by this job while that share is still pending. Settlement
+ * also waits out the 48-hour grace period and any open dispute, both
+ * enforced on-chain by the contract as well as here.
  */
 async function run(req: Request) {
   const auth = checkCronAuth(req);
@@ -81,6 +82,14 @@ async function run(req: Request) {
       extended.push(label);
     }
     if (now > Date.parse(goal.finalDeadline)) {
+      if (!settleTimeReached(goal, now)) {
+        settled.push(`${goal.id}: in 48-hour grace until ${graceEndsAt(goal)}, not settled`);
+        continue;
+      }
+      if (hasOpenDispute(state, goal.id)) {
+        settled.push(`${goal.id}: dispute open, settlement held for human review`);
+        continue;
+      }
       if (hasPendingPayout(goal)) {
         settled.push(`${goal.id}: expired but not settled, a passed check-in is pending payout confirmation`);
         continue;

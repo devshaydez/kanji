@@ -2,6 +2,8 @@ import { json, err } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { getState } from "@/lib/store";
 import { decorateGoal, mountainState, TAGLINE } from "@/lib/lofi";
+import { vouchesFor, VOUCH_NOTE } from "@/lib/expeditions";
+import { disputeCopy } from "@/lib/disputes";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await currentUser();
@@ -23,6 +25,9 @@ export async function GET() {
       mountain: mountainState(g),
       progress: { pagesCounted: g.pagesRead.length, totalPages: g.totalPages, percent: Math.round((g.pagesRead.length / g.totalPages) * 100) },
       nextDeadline: g.milestones.find((m) => m.status === "open")?.deadline ?? null,
+      vouches: vouchesFor(state, g.id).map((v) => ({ id: v.id, expeditionId: v.expeditionId, milestoneIndex: v.milestoneIndex, note: v.note ?? null, at: v.at })),
+      vouchNote: VOUCH_NOTE,
+      disputes: state.disputes.filter((d) => d.goalId === g.id).map((d) => ({ ...d, copy: disputeCopy(d) })),
     })),
   });
 }

@@ -19,7 +19,7 @@ export type MilestoneStatus = "open" | "pending-payout" | "passed" | "to-charity
 export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: MilestoneStatus; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }
 export interface MountainState { companion: "Lofi the Yeti"; campsReached: number; totalCamps: number; heightPercent: number; stage: "base-camp" | "climbing" | "summit"; label: string; pendingPayoutCamps: number; summitBadge: string; summitReached: boolean }
 export interface PledgeDisclosure { showBeforePledge: true; testMoneyIsFake: true; unfinishedSharesGoTo: "Lofi Foundation"; charityAddress: string; charityIsPlaceholder: boolean; noLofiToken: true; text: string }
-export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: { onChain?: boolean; pledgeId?: string; digest?: string; explorer?: string; coinType?: string; amountRaw?: string; cancelDigest?: string; settleDigest?: string; badgeId?: string; badgeDigest?: string; note: string }; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; mountain?: MountainState; disclosure?: PledgeDisclosure; pendingPayoutMicro?: number }
+export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: { onChain?: boolean; pledgeId?: string; digest?: string; explorer?: string; coinType?: string; amountRaw?: string; cancelDigest?: string; settleDigest?: string; badgeId?: string; badgeDigest?: string; note: string }; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; mountain?: MountainState; disclosure?: PledgeDisclosure; pendingPayoutMicro?: number; grace?: GraceState; expeditionId?: string }
 export interface CreateGoalInput { bookId: string; pledgeDollars: 5 | 10 | 20; milestoneCount?: number; days?: number; demo?: boolean; demoMinutes?: number; demoGraceMinutes?: number; suiForSwap?: number }
 /**
  * Demo goals may already be on testnet (onChain.onChain true, with pledge
@@ -39,7 +39,14 @@ export type AnswerResponse =
 export interface RetryPayoutResponse { checkinId: string; payoutState: "passed" | "pending-payout" | "practice-only" | "passed-local"; milestoneStatus: MilestoneStatus; note: string; shareMicro: number; legs: Record<string, string> | null; goal: Goal; mountain: MountainState; onChain: { onChain: boolean; digest: string | null; explorer: string | null; pledgeId: string | null; transcriptBlobId: string | null } }
 export interface ReconcileResponse { goal: Goal; reconcile: { ok: boolean; changed: boolean; chainStatus: "active" | "settled" | "cancelled" | null; note: string; charityMicro?: number; returnedMicro?: number }; note: string }
 export interface DashboardResponse { user: { id: string; name: string; demo: boolean; streak: number; badges: string[] }; totals: { lockedMicro: number; returnedMicro: number; charityMicro: number; pendingPayoutMicro: number }; tagline: string; goals: (Goal & { mountain: MountainState; progress: { pagesCounted: number; totalPages: number; percent: number }; nextDeadline: string | null })[] }
-export interface Club { id: string; name: string; kind: "Yeti expedition"; bookId: string; bookTitle?: string; members: string[]; memberCount: number; note: string }
+export interface Club { id: string; name: string; kind: "Yeti expedition"; bookId: string; bookTitle?: string; members: string[]; memberCount: number; note: string; ownerId?: string; inviteCode?: string; cap?: number }
+export interface GraceState { finalDeadline: string; graceEndsAt: string; settleOpensAt: string; inGrace: boolean; disputeWindowOpen: boolean; settleTimeReached: boolean; graceHours: 48; note: string }
+export interface Dispute { id: string; userId: string; goalId: string; milestoneIndex: number; checkinId?: string; reason: string; status: "open" | "under-review" | "resolved-upheld" | "resolved-rejected"; createdAt: string; resolvedAt?: string; onChain: { onChain: boolean; digest?: string; explorer?: string; resolveDigest?: string; note: string } }
+export interface Vouch { id: string; expeditionId: string; fromUserId: string; toUserId: string; goalId: string; milestoneIndex: number; note?: string; at: string }
+export interface JournalNoteMeta { id: string; title: string; blobId: string; createdAt: string; updatedAt: string }
+export type VoiceAnswerResponse =
+  | { transcript: string; inputMode: "voice"; followUp: boolean; nextQuestion: string; answered: number; totalQuestions: number; note: string }
+  | ({ transcript: string; inputMode: "voice" } & Extract<AnswerResponse, { checkinId: string }>);
 export class KanjiApiError extends Error { constructor(message: string, public status: number, public data: unknown) { super(message); } }
 export interface KanjiClientOptions { baseUrl?: string; fetchImpl?: typeof fetch }
 export function createKanjiClient(opts: KanjiClientOptions = {}) {
@@ -95,6 +102,38 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
     clubs: () => call<{ kind: "Yeti expedition"; clubs: Club[] }>("/api/clubs"),
     joinClub: (clubId: string) => post<{ club: Club }>(`/api/clubs/${clubId}/join`, {}),
     leaderboard: () => call<{ rows: { name: string; streak: number; badges: number }[]; note: string }>("/api/leaderboard"),
+    /** Voice answer: multipart recording. Lofi transcribes and follows up on what was said. Typing stays on answerCheckin. */
+    voiceAnswer: async (checkinId: string, audio: Blob): Promise<VoiceAnswerResponse> => {
+      const form = new FormData();
+      form.set("audio", audio);
+      const r = await doFetch(`${base}/api/checkins/${checkinId}/voice`, { method: "POST", credentials: "include", body: form });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new KanjiApiError((data as { error?: string }).error || `Request failed (${r.status})`, r.status, data);
+      return data as VoiceAnswerResponse;
+    },
+    openDispute: (goalId: string, milestoneIndex: number, reason: string, checkinId?: string) =>
+      post<{ dispute: Dispute; txKindBytes: string | null; confirmPath: string | null; grace: GraceState; note: string }>("/api/disputes", { goalId, milestoneIndex, reason, checkinId }),
+    disputes: () => call<{ disputes: Dispute[] }>("/api/disputes"),
+    confirmDispute: (disputeId: string, digest: string) =>
+      call<{ dispute: Dispute }>(`/api/disputes/${disputeId}`, { method: "PATCH", body: JSON.stringify({ digest }) }),
+    expeditions: () => call<{ kind: "Yeti expedition"; vouchNote: string; expeditions: Club[] }>("/api/expeditions"),
+    createExpedition: (bookId: string, name?: string, note?: string) =>
+      post<{ expedition: Club; vouchNote: string }>("/api/expeditions", { bookId, name, note }),
+    joinExpedition: (expeditionId: string, inviteCode?: string) =>
+      post<{ expedition: Club; note: string }>(`/api/expeditions/${expeditionId}/join`, { inviteCode }),
+    leaveExpedition: (expeditionId: string) =>
+      post<{ expedition: Club; note: string }>(`/api/expeditions/${expeditionId}/leave`, {}),
+    /** Support signal only: never passes a milestone or moves money. */
+    vouch: (expeditionId: string, goalId: string, milestoneIndex: number, note?: string) =>
+      post<{ vouch: Vouch; vouchCount: number; milestoneStatus: MilestoneStatus; note: string }>(
+        `/api/expeditions/${expeditionId}/vouch`, { goalId, milestoneIndex, note }),
+    journal: () => call<{ notes: JournalNoteMeta[]; note: string }>("/api/journal"),
+    addJournalNote: (text: string, title?: string) =>
+      post<{ note: JournalNoteMeta & { endEpoch: number | null }; storage: string }>("/api/journal", { text, title }),
+    journalNote: (noteId: string) => call<{ note: JournalNoteMeta & { text: string } }>(`/api/journal/${noteId}`),
+    deleteJournalNote: (noteId: string) =>
+      call<{ deleted: boolean; note: string }>(`/api/journal/${noteId}`, { method: "DELETE" }),
+    exportJournal: () => call<{ notes: (JournalNoteMeta & { text: string | null })[] }>("/api/journal?export=1"),
   };
 }
 export type KanjiClient = ReturnType<typeof createKanjiClient>;

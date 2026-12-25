@@ -20,6 +20,10 @@ export async function POST(req: Request) {
   const signature = String(b.signature || "");
   const nonce = (await cookies()).get("kanji_challenge")?.value;
   if (!address || !signature || !nonce) return err("Missing sign-in proof", 400);
+  if (!/^0x[0-9a-fA-F]{64}$/.test(address)) return err("Sign-in proof did not verify", 401);
+  // One-time challenge: consume it before verification so a captured
+  // address and signature cannot be replayed inside the window.
+  (await cookies()).delete("kanji_challenge");
   const message = `Sign in to Kanji. This proves this account is yours. It moves no money. Code: ${nonce}`;
   try {
     // A real Sui client is passed inside verifySignInSignature:

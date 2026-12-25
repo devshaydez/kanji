@@ -12,6 +12,7 @@ import {
   env,
   packageId,
   pledgeCoinType,
+  reviewerCapId,
   verifierCapId,
 } from "./config";
 
@@ -24,9 +25,12 @@ import {
  *     transcript_hash: vector<u8>, clock, ctx)
  *   cancel<T>(pledge, clock, ctx)
  *   extend_deadline<T>(cap, pledge, new_deadline_ms: u64, ctx)
- *   settle<T>(config, pledge, clock, ctx)
+ *   settle<T>(config, pledge, clock, ctx)  // after deadline + 48h grace, no open dispute
+ *   open_dispute<T>(pledge, milestone_index: u64, clock, ctx)  // reader only, holds settle
+ *   resolve_dispute<T>(cap, pledge, milestone_index: u64, upheld: bool, ctx)
  *   mint_badge<T>(pledge, ctx)
  *   seal_approve_transcript<T>(id: vector<u8>, config, pledge, ctx)
+ *   seal_approve_journal(id: vector<u8>, config, reader: address, ctx)
  * Equal split with remainder to the last milestone is enforced on-chain,
  * so shares and per-milestone deadlines are not sent. The charity address
  * lives in the on-chain Config, not in create_pledge. Seal identity is
@@ -347,6 +351,32 @@ export function buildExtendDeadlineTx(
     tx.pure.u64(BigInt(newDeadlineMs)),
   ]);
 }
+/** Reader opens a dispute. Reader only; holds settlement on-chain. */
+export const buildOpenDisputeTx = (
+  sender: string,
+  pledgeId: string,
+  milestoneIndex: number,
+  coinType?: string,
+) =>
+  pledgeTx(sender, "open_dispute", coinType, (tx) => [
+    tx.object(pledgeId),
+    tx.pure.u64(BigInt(milestoneIndex)),
+    tx.object(CLOCK_ID),
+  ]);
+/** Reviewer resolves a dispute. Uphold pays the share on-chain. */
+export const buildResolveDisputeTx = (
+  sender: string,
+  pledgeId: string,
+  milestoneIndex: number,
+  upheld: boolean,
+  coinType?: string,
+) =>
+  pledgeTx(sender, "resolve_dispute", coinType, (tx) => [
+    tx.object(reviewerCapId()),
+    tx.object(pledgeId),
+    tx.pure.u64(BigInt(milestoneIndex)),
+    tx.pure.bool(upheld),
+  ]);
 /** Seal approval call for transcript decrypt. Identity is the pledge id. */
 export function buildSealApproveTx(
   sender: string,
@@ -495,6 +525,87 @@ export async function sealEncryptTranscript(
 }
 
 /** Move call targets the sponsor route may pay for. */
+const addrHex = (a: string) => a.replace(/^0x/, "").toLowerCase().padStart(64, "0");
+
+/**
+ * Seal-encrypt a journal note under the reader-address identity.
+ * Policy: seal_approve_journal approves the reader or the verifier;
+ * the API only decrypts after its own owner session check.
+ */
+export async function sealEncryptJournal(
+  readerAddress: string,
+  plaintext: string,
+): Promise<Uint8Array> {
+  const serverConfigs = sealServerConfigs();
+  const { SealClient } = await import("@mysten/seal");
+  const client = new SealClient({
+    suiClient: suiClient() as never,
+    serverConfigs,
+    verifyKeyServers: false,
+    timeout: 90_000,
+  } as never);
+  const { encryptedObject } = await client.encrypt({
+    threshold: Math.min(2, serverConfigs.length),
+    packageId: packageId(),
+    id: addrHex(readerAddress),
+    data: new TextEncoder().encode(plaintext),
+  });
+  return encryptedObject;
+}
+
+/** Seal approval PTB bytes for journal decrypt (key servers dry-run it). */
+export async function buildSealApproveJournalTxBytes(
+  sender: string,
+  readerAddress: string,
+): Promise<Uint8Array> {
+  const tx = new Transaction();
+  tx.setSender(sender);
+  tx.moveCall({
+    target: `${packageId()}::pledge::seal_approve_journal`,
+    arguments: [
+      tx.pure.vector("u8", [...Buffer.from(addrHex(readerAddress), "hex")]),
+      tx.object(configId()),
+      tx.pure.address(readerAddress),
+    ],
+  });
+  return tx.build({ client: suiClient() as never, onlyTransactionKind: true });
+}
+
+/**
+ * Decrypt a journal note with a server-held signer (verifier or the
+ * demo reader). Fresh SealClient per call so cached derived keys can
+ * never leak across readers. A signer that is neither the reader nor
+ * the Config verifier is denied by the key servers.
+ */
+export async function sealDecryptJournal(
+  encrypted: Uint8Array,
+  readerAddress: string,
+  signer: Ed25519Keypair,
+): Promise<string> {
+  const serverConfigs = sealServerConfigs();
+  const { SealClient, SessionKey } = await import("@mysten/seal");
+  const client = suiClient();
+  const seal = new SealClient({
+    suiClient: client as never,
+    serverConfigs,
+    verifyKeyServers: false,
+    timeout: 90_000,
+  } as never);
+  const sessionKey = await SessionKey.create({
+    address: signer.toSuiAddress(),
+    packageId: packageId(),
+    ttlMin: 10,
+    signer: signer as never,
+    suiClient: client as never,
+  });
+  const txBytes = await buildSealApproveJournalTxBytes(
+    signer.toSuiAddress(),
+    readerAddress,
+  );
+  const out = await seal.decrypt({ data: encrypted, sessionKey, txBytes });
+  return new TextDecoder().decode(out);
+}
+
 export function allowedMoveCallTargets(): string[] {
   const targets = [
     "create_pledge",
@@ -503,7 +614,10 @@ export function allowedMoveCallTargets(): string[] {
     "cancel",
     "mint_badge",
     "extend_deadline",
+    "open_dispute",
+    "resolve_dispute",
     "seal_approve_transcript",
+    "seal_approve_journal",
   ].map((fn) => `${packageId()}::pledge::${fn}`);
   targets.push(`${deepbookPackageId()}::pool::swap_exact_base_for_quote`);
   return targets;

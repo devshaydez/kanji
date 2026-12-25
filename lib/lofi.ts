@@ -1,5 +1,6 @@
 import { charityAddress, charityIsPlaceholder } from "./config";
 import type { Goal } from "./store";
+import { graceState } from "./grace";
 
 /** Product copy and progress model. No Lofi artwork is used anywhere. */
 export const TAGLINE = "Bet on yourself. Rebuild your reading habit with the Yeti.";
@@ -62,8 +63,8 @@ export function pledgeDisclosure(): PledgeDisclosure {
     charityIsPlaceholder: placeholder,
     noLofiToken: true,
     text: placeholder
-      ? "Before you pledge: test money is fake. Shares for milestones you do not pass by the final deadline go to the Lofi Foundation. The receiving address is a labelled placeholder until the Lofi team confirms the real address. There is no LOFI token in this version."
-      : "Before you pledge: test money is fake. Shares for milestones you do not pass by the final deadline go to the Lofi Foundation. There is no LOFI token in this version.",
+      ? "Before you pledge: test money is fake. Shares for milestones you do not pass go to the Lofi Foundation after the final deadline and a 48-hour grace period to dispute a result. The receiving address is a labelled placeholder until the Lofi team confirms the real address. There is no LOFI token in this version."
+      : "Before you pledge: test money is fake. Shares for milestones you do not pass go to the Lofi Foundation after the final deadline and a 48-hour grace period to dispute a result. There is no LOFI token in this version.",
   };
 }
 
@@ -75,6 +76,7 @@ export function decorateGoal(goal: Goal) {
     pendingPayoutMicro: goal.milestones
       .filter((m) => m.status === "pending-payout")
       .reduce((sum, m) => sum + m.shareMicro, 0),
+    grace: graceState(goal),
   };
 }
 

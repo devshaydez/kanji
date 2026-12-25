@@ -8,6 +8,7 @@ use kanji::pledge::{
     Badge,
     Config,
     Pledge,
+    ReviewerCap,
     VerifierCap,
 };
 use std::string;
@@ -23,6 +24,7 @@ const CHARITY: address = @0xD;
 const STRANGER: address = @0xE;
 const START_MS: u64 = 1_000_000;
 const DAY_MS: u64 = 86_400_000;
+const GRACE_MS: u64 = 172_800_000; // 48h
 
 /// init + point charity at CHARITY, verifier at ADMIN (cap holder).
 fun setup(): (Scenario, Clock) {
@@ -177,11 +179,11 @@ fun early_settle_aborts() {
 }
 
 #[test]
-fun settle_after_deadline_pays_charity_only_unpassed() {
+fun settle_after_grace_pays_charity_only_unpassed() {
     let (mut scenario, mut clock) = setup();
     create(&mut scenario, &clock, 100, 3, START_MS + 1000);
     pass(&mut scenario, &clock, 0); // reader earns 33
-    clock::set_for_testing(&mut clock, START_MS + 1001);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + GRACE_MS + 1);
     test_scenario::next_tx(&mut scenario, STRANGER); // anyone may settle
     {
         let config = test_scenario::take_shared<Config>(&scenario);
@@ -207,7 +209,7 @@ fun settle_fully_passed_aborts() {
     let (mut scenario, mut clock) = setup();
     create(&mut scenario, &clock, 30, 1, START_MS + 1000);
     pass(&mut scenario, &clock, 0);
-    clock::set_for_testing(&mut clock, START_MS + 1001);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + GRACE_MS + 1);
     test_scenario::next_tx(&mut scenario, STRANGER);
     let config = test_scenario::take_shared<Config>(&scenario);
     let mut pledge = test_scenario::take_shared<Pledge<TEST_COIN>>(&scenario);
@@ -362,6 +364,151 @@ fun pass_after_cancel_aborts() {
         test_scenario::return_shared(pledge);
     };
     pass(&mut scenario, &clock, 0);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+fun dispute(scenario: &mut Scenario, clock: &Clock, index: u64) {
+    test_scenario::next_tx(scenario, READER);
+    let mut pledge = test_scenario::take_shared<Pledge<TEST_COIN>>(scenario);
+    pledge::open_dispute<TEST_COIN>(&mut pledge, index, clock, scenario.ctx());
+    test_scenario::return_shared(pledge);
+}
+
+fun resolve(scenario: &mut Scenario, index: u64, upheld: bool) {
+    test_scenario::next_tx(scenario, ADMIN);
+    let cap = test_scenario::take_from_sender<ReviewerCap>(scenario);
+    let mut pledge = test_scenario::take_shared<Pledge<TEST_COIN>>(scenario);
+    pledge::resolve_dispute<TEST_COIN>(&cap, &mut pledge, index, upheld, scenario.ctx());
+    test_scenario::return_shared(pledge);
+    test_scenario::return_to_sender(scenario, cap);
+}
+
+fun try_settle(scenario: &mut Scenario, clock: &Clock) {
+    test_scenario::next_tx(scenario, STRANGER);
+    let config = test_scenario::take_shared<Config>(scenario);
+    let mut pledge = test_scenario::take_shared<Pledge<TEST_COIN>>(scenario);
+    pledge::settle<TEST_COIN>(&config, &mut pledge, clock, scenario.ctx());
+    test_scenario::return_shared(pledge);
+    test_scenario::return_shared(config);
+}
+
+#[test, expected_failure(abort_code = 12, location = kanji::pledge)] // ESettleTooEarly in grace
+fun settle_in_grace_aborts() {
+    let (mut scenario, mut clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + 1000);
+    // Past the final deadline but inside the 48h grace period.
+    clock::set_for_testing(&mut clock, START_MS + 1000 + GRACE_MS - 1);
+    try_settle(&mut scenario, &clock);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test]
+fun pass_during_grace_pays() {
+    let (mut scenario, mut clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + 1000);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + DAY_MS); // in grace
+    pass(&mut scenario, &clock, 0);
+    assert!(reader_balance(&mut scenario) == 30, 1);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test, expected_failure(abort_code = 21, location = kanji::pledge)] // EDisputeHold
+fun open_dispute_holds_settle_after_grace() {
+    let (mut scenario, mut clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + 1000);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + DAY_MS); // in grace
+    dispute(&mut scenario, &clock, 1);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + GRACE_MS + 1);
+    try_settle(&mut scenario, &clock);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test]
+fun resolve_reject_then_settle() {
+    let (mut scenario, mut clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + 1000);
+    pass(&mut scenario, &clock, 0); // reader earns 30
+    clock::set_for_testing(&mut clock, START_MS + 1000 + DAY_MS);
+    dispute(&mut scenario, &clock, 1);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + GRACE_MS + 1);
+    resolve(&mut scenario, 1, false);
+    try_settle(&mut scenario, &clock);
+    test_scenario::next_tx(&mut scenario, CHARITY);
+    let c = test_scenario::take_from_sender<Coin<TEST_COIN>>(&scenario);
+    assert!(coin::value(&c) == 60, 1);
+    test_scenario::return_to_sender(&scenario, c);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test]
+fun resolve_uphold_pays_reader() {
+    let (mut scenario, mut clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + 1000);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + DAY_MS);
+    dispute(&mut scenario, &clock, 0);
+    resolve(&mut scenario, 0, true);
+    assert!(reader_balance(&mut scenario) == 30, 1);
+    test_scenario::next_tx(&mut scenario, READER);
+    let pledge = test_scenario::take_shared<Pledge<TEST_COIN>>(&scenario);
+    assert!(pledge::pledge_passed(&pledge) == vector[true, false, false], 2);
+    assert!(pledge::pledge_disputed(&pledge) == vector[false, false, false], 3);
+    test_scenario::return_shared(pledge);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test, expected_failure(abort_code = 8, location = kanji::pledge)] // ENotReader
+fun dispute_by_non_reader_aborts() {
+    let (mut scenario, clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + DAY_MS);
+    test_scenario::next_tx(&mut scenario, STRANGER);
+    let mut pledge = test_scenario::take_shared<Pledge<TEST_COIN>>(&scenario);
+    pledge::open_dispute<TEST_COIN>(&mut pledge, 0, &clock, scenario.ctx());
+    test_scenario::return_shared(pledge);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test, expected_failure(abort_code = 19, location = kanji::pledge)] // EDisputeAlreadyOpen
+fun double_dispute_aborts() {
+    let (mut scenario, clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + DAY_MS);
+    dispute(&mut scenario, &clock, 0);
+    dispute(&mut scenario, &clock, 0);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test, expected_failure(abort_code = 22, location = kanji::pledge)] // EDisputeWindowClosed
+fun dispute_after_grace_aborts() {
+    let (mut scenario, mut clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + 1000);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + GRACE_MS + 1);
+    dispute(&mut scenario, &clock, 0);
+    clock::destroy_for_testing(clock);
+    test_scenario::end(scenario);
+}
+
+#[test]
+fun pass_during_open_dispute_after_grace_pays() {
+    let (mut scenario, mut clock) = setup();
+    create(&mut scenario, &clock, 90, 3, START_MS + 1000);
+    clock::set_for_testing(&mut clock, START_MS + 1000 + DAY_MS);
+    dispute(&mut scenario, &clock, 0);
+    // Grace ends while the dispute is open; the earned pass still lands
+    // and clears the hold.
+    clock::set_for_testing(&mut clock, START_MS + 1000 + GRACE_MS + DAY_MS);
+    pass(&mut scenario, &clock, 0);
+    assert!(reader_balance(&mut scenario) == 30, 1);
+    test_scenario::next_tx(&mut scenario, READER);
+    let pledge = test_scenario::take_shared<Pledge<TEST_COIN>>(&scenario);
+    assert!(pledge::pledge_disputed(&pledge) == vector[false, false, false], 2);
+    test_scenario::return_shared(pledge);
     clock::destroy_for_testing(clock);
     test_scenario::end(scenario);
 }

@@ -7,7 +7,7 @@ function sign(payload: string) { return createHmac("sha256", secret()).update(pa
 export async function setSession(userId: string) {
   const payload = Buffer.from(JSON.stringify({ userId, exp: Date.now() + 30 * 86400_000 })).toString("base64url");
   const jar = await cookies();
-  jar.set("kanji_session", `${payload}.${sign(payload)}`, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 30 * 86400 });
+  jar.set("kanji_session", `${payload}.${sign(payload)}`, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 30 * 86400, secure: process.env.NODE_ENV === "production" });
 }
 export async function clearSession() { (await cookies()).delete("kanji_session"); }
 export async function currentUser(): Promise<User | null> {
