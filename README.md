@@ -27,11 +27,17 @@ ReviewerCap object:
 The v1 package `0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf`
 is superseded by v2; v1 pledges remain readable on testnet.
 
-Live pledge cycle through the API (create, pass, cancel, badge, settle):
-chain/evidence-api.json, with digests such as create
-https://suiscan.xyz/testnet/tx/6fceEL6t3B1UaNs43h5B5diNJhzBZkVE4HeABy2Ar4qN
-and record_pass
-https://suiscan.xyz/testnet/tx/FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK
+Live expanded cycle through the production API (25 Dec 2026,
+chain/evidence-api.json expandedCycle): expedition created and joined,
+vouch recorded with milestone still open, journal note Seal-encrypted to
+Walrus and read back, wrong owner 404, page read for real server-timed
+seconds, voice check-in transcribed by Gemini with a follow-up building
+on the spoken answer, passed at 83 percent with record_pass
+https://suiscan.xyz/testnet/tx/8Wrvf6xQfFPDZPsPn4jQbUVC2iQTr5tG76CtTbd4MPtU
+then a short-deadline goal entered grace, settle refused 409, dispute
+opened, reviewer uphold paid on testnet
+https://suiscan.xyz/testnet/tx/6npeikPcKgf1riYtf1Nt8sDSiJzz5yPvd2Tricj1s9Wm
+Earlier v1 API cycle digests remain in the same evidence file.
 
 Live contract scenarios v2 (pass, dispute in grace, settle held with a real
 aborted transaction, reviewer uphold pays, pass during grace, badge, dispute

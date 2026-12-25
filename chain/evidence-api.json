@@ -155,7 +155,7 @@
     "build": "NEXT_TEST_WASM=1 npx next build --webpack clean, 30 routes including /api/goals/[id]/badge"
   },
   "expandedCycle": {
-    "at": "2026-12-25T20:23:29.117Z",
+    "at": "2026-12-25T20:34:20.584Z",
     "base": "https://kanji-api-tau.vercel.app",
     "health": {
       "packageId": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
@@ -164,25 +164,25 @@
       "gemini": true
     },
     "expedition": {
-      "id": "bc7398f9-70af-47ea-98a4-cdd32148e1e7",
-      "inviteCode": "dfa00b432c44"
+      "id": "e4d67265-bdf0-437a-ab1e-78c6e28e42fc",
+      "inviteCode": "f1e744a41106"
     },
     "expeditionJoinedMembers": 2,
     "goal": {
-      "id": "c30fc3cc-9d90-4b72-a0ef-1477507ead87",
+      "id": "c3b3a8db-2623-4225-bf02-7a6241420f91",
       "onChain": {
         "onChain": true,
-        "pledgeId": "0x8dfb577c8f44f20faa713434c00763daf279d02f9c75e1c0bdd5d2d2d6597493",
-        "digest": "CUdkde3MyJGdFWhRtDpWKtUkHsRrKibmkuCSxoD5cEBd",
-        "explorer": "https://suiscan.xyz/testnet/tx/CUdkde3MyJGdFWhRtDpWKtUkHsRrKibmkuCSxoD5cEBd",
+        "pledgeId": "0x7134a1ef5eed5c688d236fdfb782925fc95f7d196ccacd1b8fa60a4821b861be",
+        "digest": "Hi7zyz4ocbGJCQ5CLJGu8sgREsH3nWHFtRZUs9aAfgjs",
+        "explorer": "https://suiscan.xyz/testnet/tx/Hi7zyz4ocbGJCQ5CLJGu8sgREsH3nWHFtRZUs9aAfgjs",
         "coinType": "0x2::sui::SUI",
         "amountRaw": "3000000",
         "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
       },
       "grace": {
-        "finalDeadline": "2026-12-25T20:58:34.931Z",
-        "graceEndsAt": "2026-12-27T20:58:34.931Z",
-        "settleOpensAt": "2026-12-27T20:58:34.931Z",
+        "finalDeadline": "2026-12-25T21:09:26.305Z",
+        "graceEndsAt": "2026-12-27T21:09:26.305Z",
+        "settleOpensAt": "2026-12-27T21:09:26.305Z",
         "inGrace": false,
         "disputeWindowOpen": true,
         "settleTimeReached": false,
@@ -191,13 +191,13 @@
       }
     },
     "vouch": {
-      "id": "903638d2-e9cf-4893-bd08-0b9b892172f4",
+      "id": "602ccd72-006c-4194-99d6-336b56fce275",
       "milestoneStatus": "open",
       "note": "A vouch is support from a fellow climber. It backs the AI check-in, it does not replace it, pass the milestone, or move any money."
     },
     "journal": {
-      "id": "b6ab4ce7-4ed7-4eb1-bc55-64754ad78b2b",
-      "blobId": "filpVt2p8KYWLcykPG92Aav4OU_nO_ToaCbw2vn6Vps"
+      "id": "051c906d-af2e-4c8d-9104-fe54f0e92a04",
+      "blobId": "gWFH_MU3bGGFKvO6CHtn8PSKOs7TSNMFBE761cvRWsw"
     },
     "journalReadBackMatches": true,
     "journalWrongOwnerStatus": 404,
@@ -205,49 +205,51 @@
     "voiceFirstAnswer": {
       "status": 200,
       "transcript": "The narrator is staying in a rented house for the summer because her husband John, who is a doctor, believes she needs rest for her nerves. She describes the house as beautiful, but strange and isolated, and she is not allowed to work or write, which already makes her uneasy.",
-      "nextQuestion": "You mentioned how uneasy she feels about not being allowed to work or write, which makes me wonder—since John is a physician and her husband, how do you think his practical, scientific profession might actually be affecting her recovery?",
+      "nextQuestion": "You mentioned how uneasy she feels about not being allowed to work or write, which makes me wonder—since both John and her brother are doctors, why does she feel they don't actually believe she is sick?",
       "error": null
     },
     "checkinResult": {
-      "passed": false,
+      "passed": true,
       "mode": "ai",
-      "percent": 50,
+      "percent": 83,
       "pendingPayout": false,
       "onChain": {
-        "onChain": false,
-        "digest": null,
-        "explorer": null,
-        "pledgeId": "0x8dfb577c8f44f20faa713434c00763daf279d02f9c75e1c0bdd5d2d2d6597493",
-        "transcriptBlobId": null
+        "onChain": true,
+        "digest": "8Wrvf6xQfFPDZPsPn4jQbUVC2iQTr5tG76CtTbd4MPtU",
+        "explorer": "https://suiscan.xyz/testnet/tx/8Wrvf6xQfFPDZPsPn4jQbUVC2iQTr5tG76CtTbd4MPtU",
+        "pledgeId": "0x7134a1ef5eed5c688d236fdfb782925fc95f7d196ccacd1b8fa60a4821b861be",
+        "transcriptBlobId": "rdfpngNH7fg8t8GRWIbUJmu0PlOCPVsU8FUeWA5AVqQ"
       },
-      "legs": null
+      "legs": {
+        "transcriptHash": "5b07ece0fd05f0403d4fb95f96da5efafed65be54da2c7a2402bf66d31c3c781",
+        "onChain": "true",
+        "seal": "transcript encrypted",
+        "walrus": "encrypted transcript stored, blob rdfpngNH7fg8t8GRWIbUJmu0PlOCPVsU8FUeWA5AVqQ",
+        "recordPass": "recorded on testnet, transaction 8Wrvf6xQfFPDZPsPn4jQbUVC2iQTr5tG76CtTbd4MPtU",
+        "recordPassDigest": "8Wrvf6xQfFPDZPsPn4jQbUVC2iQTr5tG76CtTbd4MPtU",
+        "recordPassExplorer": "https://suiscan.xyz/testnet/tx/8Wrvf6xQfFPDZPsPn4jQbUVC2iQTr5tG76CtTbd4MPtU"
+      }
     },
-    "cancelMainGoal": {
-      "onChain": true,
-      "digest": "7eUxt835Ujp1XqYDbp1AY2PcMg1A9Aif2TZQq9kymM26",
-      "explorer": "https://suiscan.xyz/testnet/tx/7eUxt835Ujp1XqYDbp1AY2PcMg1A9Aif2TZQq9kymM26",
-      "pledgeId": "0x8dfb577c8f44f20faa713434c00763daf279d02f9c75e1c0bdd5d2d2d6597493",
-      "note": "Cancelled on testnet. Transaction 7eUxt835Ujp1XqYDbp1AY2PcMg1A9Aif2TZQq9kymM26"
-    },
+    "cancelMainGoal": "A milestone has already passed or is waiting for payout confirmation, so this pledge can no longer be cancelled in full",
     "disputeGoal": {
-      "id": "960b48f4-26a1-486f-a70a-a73b13a860f9",
+      "id": "d7a38c9c-4207-4995-8485-58da7e287ab8",
       "onChain": {
         "onChain": true,
-        "pledgeId": "0xed4f02e7fcb3c9625c324038269f32f9f03ad17302b0d067a801d806ee3b5e01",
-        "digest": "8N6sRQ6byirAqmw6UTe5YZpWTct637hE8bCT5JhZQANn",
-        "explorer": "https://suiscan.xyz/testnet/tx/8N6sRQ6byirAqmw6UTe5YZpWTct637hE8bCT5JhZQANn",
+        "pledgeId": "0xc75dd64d70ea83dea9cc4ad3066f985f9ed10e7a487ffafd51223d6f817f2910",
+        "digest": "E6V2re2Zba79g7ko2dkiZtJBR7NzhkdDnxW8ibRYHo12",
+        "explorer": "https://suiscan.xyz/testnet/tx/E6V2re2Zba79g7ko2dkiZtJBR7NzhkdDnxW8ibRYHo12",
         "coinType": "0x2::sui::SUI",
         "amountRaw": "3000000",
         "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
       },
-      "finalDeadline": "2026-12-25T20:31:01.987Z"
+      "finalDeadline": "2026-12-25T20:37:02.604Z"
     },
     "settleInGrace": {
       "status": 409,
-      "error": "Settlement is held during the 48-hour grace period. It opens at 2026-12-27T20:31:01.987Z. Dispute a result before then if it looks wrong."
+      "error": "Settlement is held during the 48-hour grace period. It opens at 2026-12-27T20:37:02.604Z. Dispute a result before then if it looks wrong."
     },
     "dispute": {
-      "id": "0228efbb-8d15-44e9-9eb8-9392df83c538",
+      "id": "d030b86f-c520-44cf-bcdd-e8109215bd61",
       "status": "open"
     },
     "settleUnderDispute": {
@@ -255,12 +257,20 @@
       "error": "A dispute is open on this goal. Settlement is held until a person reviews it. Lofi is holding your place at camp."
     },
     "disputeResolve": {
-      "status": 400,
-      "error": "Send upheld true to pay the share, or false to let the result stand."
+      "status": 200,
+      "disputeStatus": "resolved-upheld",
+      "onChain": {
+        "onChain": true,
+        "digest": "6npeikPcKgf1riYtf1Nt8sDSiJzz5yPvd2Tricj1s9Wm",
+        "explorer": "https://suiscan.xyz/testnet/tx/6npeikPcKgf1riYtf1Nt8sDSiJzz5yPvd2Tricj1s9Wm",
+        "pledgeId": "0xc75dd64d70ea83dea9cc4ad3066f985f9ed10e7a487ffafd51223d6f817f2910",
+        "note": "Resolved on testnet. Transaction 6npeikPcKgf1riYtf1Nt8sDSiJzz5yPvd2Tricj1s9Wm"
+      },
+      "error": null
     },
     "dashboardTotals": {
-      "lockedMicro": 5000000,
-      "returnedMicro": 5000000,
+      "lockedMicro": 4583334,
+      "returnedMicro": 416666,
       "charityMicro": 0,
       "pendingPayoutMicro": 0
     }
