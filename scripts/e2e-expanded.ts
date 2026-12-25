@@ -92,7 +92,7 @@ async function main() {
   let checkin: Record<string, any> | null = null;
   for (let i = 0; i < 5 && !checkin; i++) {
     const r = await a.post("/api/checkins", { goalId: goal.id, milestoneIndex: 0 }, [502, 503]);
-    if (r.status === 200) checkin = r.data;
+    if (r.status === 200 || r.status === 201) checkin = r.data;
     else { console.log("checkin create retry", r.status); await sleep(15000); }
   }
   if (!checkin) throw new Error("checkin create kept failing");
