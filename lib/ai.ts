@@ -25,13 +25,19 @@ async function gemini(prompt: string, audio?: { mimeType: string; dataBase64: st
   if (!key) throw new Error("AI is not configured");
   const parts: Record<string, unknown>[] = [{ text: prompt }];
   if (audio) parts.push({ inlineData: { mimeType: audio.mimeType, data: audio.dataBase64 } });
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel()}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } }),
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!r.ok) throw new Error(`AI service returned ${r.status}`);
+  let r: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel()}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } }),
+      signal: AbortSignal.timeout(60000),
+    });
+    if (r.ok || (r.status !== 429 && r.status < 500)) break;
+    console.error(`gemini attempt ${attempt + 1} returned ${r.status}, retrying`);
+    await new Promise((res) => setTimeout(res, 2000 * (attempt + 1)));
+  }
+  if (!r || !r.ok) throw new Error(`AI service returned ${r?.status}`);
   const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   if (!text) throw new Error("AI returned nothing");
