@@ -11,10 +11,10 @@ import path from "path";
  * AdminCap (set_charity) before any real use.
  */
 export const CHAIN_DEFAULTS = {
-  packageId: "0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf",
-  configId: "0xdeace207b05da8395ba483a5807211b0131c81b79e4408fd43593150d62376ee",
-  verifierCapId: "0xee0aecf6b3a7730dbf1d53cc3366b39b58e12c4077b8238ba419d75d68b1d53a",
-  reviewerCapId: "", 
+  packageId: "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
+  configId: "0x1012dfb427b14638fd89a5af4072d72d49ff554a4976eeee253a93171938f2ef",
+  verifierCapId: "0xae11e99e2b1e3f9c219d4d129966783666b5602ae73249b119054c3de5a279a8",
+  reviewerCapId: "0xb9e2cfa6596eeb275550b3bf3b80331b060c71be8744e3fbe06a8e1ae1c015e0", 
   dbusdcType:
     "0xf7152c05930480cd740d7311b5b8b45c6f488e3a53a11c3f74a6fac36a52e0d7::DBUSDC::DBUSDC",
   deepType:

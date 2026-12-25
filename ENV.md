@@ -22,8 +22,11 @@ Public testnet chain ids are baked in as defaults in `lib/config.ts` (package, c
 | NEXT_PUBLIC_LOFI_CHARITY_ADDRESS | From Lofi | Lofi Foundation charity address, confirmed with organisers | Placeholder stays, health flags charityIsPlaceholder true |
 | DEEPBOOK_PACKAGE_ID | Override | DeepBook testnet package id, for sponsor allowlist | Baked-in default is used |
 | DEEPBOOK_POOL_ID | Override | SUI_DBUSDC pool object id | Baked-in default pool is used |
-| VERIFIER_SECRET_KEY | For record_pass | Server account key (suiprivkey), funded from testnet faucet, holding the VerifierCap | Passes recorded locally only, share not released on-chain |
+| VERIFIER_SECRET_KEY | For record_pass | Server account key (suiprivkey), funded from testnet faucet, holding the VerifierCap and ReviewerCap | Passes recorded locally only, disputes cannot resolve on-chain, share not released on-chain |
 | VERIFIER_CAP_ID | Override | VerifierCap object id | Baked-in default cap is used |
+| REVIEWER_CAP_ID | Override | ReviewerCap object id (dispute resolve) | Baked-in default cap is used |
+| REVIEWER_SECRET | For dispute review | Any long random string, operator only | Dispute resolve route fails closed with 503; disputes stay open and settlement stays held |
+| KANJI_ZKLOGIN_HARNESS | Dev only | Set to 1 only while proving live Google sign-in at /dev/zklogin | Harness route 404s (the production default) |
 | DEMO_ACCOUNT_SECRET_KEY | For on-chain demo | Server demo account key (suiprivkey), funded from faucet | Demo runs locally, labelled not on-chain |
 | SEAL_KEY_SERVER_IDS | Override | Seal testnet key server object ids, comma separated | Default testnet servers from chain/scripts/06-seal.ts are used, threshold 2 |
 | BOOKS_WALRUS_JSON | Optional | Output of npm run upload-books | books-walrus.json beside the app is read instead; without either, books served from Gutenberg, labelled |

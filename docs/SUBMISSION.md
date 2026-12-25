@@ -37,13 +37,13 @@ Demo video: [add YouTube link, 3 to 5 minutes]
 ## Sui package ID
 
 ```
-0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf
+0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933
 ```
 
 ## Proof links
 
 ```
-Package publish: https://suiscan.xyz/testnet/tx/FXuqFeYaRbpcEZsN1NpjvRvDqMiSHZ4EFocuPTWWCaQN
+Package publish: https://suiscan.xyz/testnet/tx/AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU
 Pledge created through the API: https://suiscan.xyz/testnet/tx/6fceEL6t3B1UaNs43h5B5diNJhzBZkVE4HeABy2Ar4qN
 Milestone pass paid back: https://suiscan.xyz/testnet/tx/FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK
 DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
@@ -52,8 +52,8 @@ DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHw
 ## What is built
 
 ```
-Move package on Sui testnet with 18 passing unit tests: pledge, pass, cancel, extend, settle, badge, Seal policy.
-API backend live on Vercel with 33 routes and 68 passing tests: library, goals, server-timed reading, Lofi check-ins with pending-payout retry, cancel and settle reconcile, dashboard mountain state, Yeti expedition clubs, streak leaderboard, fail-closed daily cron, delete-my-data.
+Move package v2 on Sui testnet with 27 passing unit tests: pledge, pass, 48-hour grace, dispute hold, reviewer resolve, cancel, extend, settle, badge, Seal transcript and journal policies.
+API backend live on Vercel with 80 passing tests: library, goals, server-timed reading, Lofi voice and text check-ins with pending-payout retry, disputes with human review, Yeti Expeditions with vouches, private Seal/Walrus journal, cancel and settle reconcile, dashboard mountain state, streak leaderboard, fail-closed daily cron, delete-my-data. Enoki, Google OAuth, Gemini and Supabase Postgres configured live.
 18 Gutenberg books on Walrus testnet, served with source labels, expiry recorded.
 Seal-encrypted transcripts on Walrus, hash only on-chain, wrong signer denied in testing.
 Demo mode with minute-scale deadlines that runs the full cycle on testnet.

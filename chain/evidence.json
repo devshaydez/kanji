@@ -373,7 +373,9 @@
       }
     ],
     "setupDone": true,
-    "at": "2026-12-25T04:22:25.836Z"
+    "at": "2026-12-25T04:22:25.836Z",
+    "supersededBy": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
+    "supersededNote": "v1 package superseded by v2 grace/dispute deployment; v1 pledges remain readable on testnet."
   },
   "scenarios": {
     "coinTypeT": "0x2::sui::SUI",
@@ -872,5 +874,431 @@
     "total": 18,
     "passed": 18,
     "failed": 0
+  },
+  "deploymentV2": {
+    "packageId": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
+    "packageExplorer": "https://suiscan.xyz/testnet/object/0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
+    "configId": "0x1012dfb427b14638fd89a5af4072d72d49ff554a4976eeee253a93171938f2ef",
+    "verifierCapId": "0xae11e99e2b1e3f9c219d4d129966783666b5602ae73249b119054c3de5a279a8",
+    "reviewerCapId": "0xb9e2cfa6596eeb275550b3bf3b80331b060c71be8744e3fbe06a8e1ae1c015e0",
+    "adminCapId": "0x5a108f3bb0c87561df57a209fb28c46449320df5c81db567266ce39d6c192375",
+    "upgradeCapId": "0xfdef56bb05fbe3e555346a286f7eb274ee09b47534fe053dc58dc8d4db448073",
+    "publishDigest": "AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU",
+    "publishExplorer": "https://suiscan.xyz/testnet/tx/AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU",
+    "publishMethod": "TS SDK tx.publish of sui move build bytecode (pledge.mv), dependencies [0x1, 0x2]",
+    "charityPlaceholder": "0xdfb880272cdc0f37d6a718a83fb9a214601353f854aa62377048aaf8329b0cf5",
+    "verifier": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+    "reviewer": "0x2abbac7e8be68232d553a971522c23b0444c6a1448f3c5d5dc988cbf81f9ea5f",
+    "reviewerNote": "ReviewerCap held by the server operator (verifier address) on testnet.",
+    "graceMs": 172800000,
+    "setupTxs": [
+      {
+        "label": "set_charity(placeholder)+set_verifier+transfer VerifierCap and ReviewerCap to verifier (server operator)",
+        "digest": "BXMCQuC6kLvimWDaK1GUF1etTfeF1wXKoMuvEDwUJEYW",
+        "explorer": "https://suiscan.xyz/testnet/tx/BXMCQuC6kLvimWDaK1GUF1etTfeF1wXKoMuvEDwUJEYW"
+      }
+    ],
+    "setupDone": true,
+    "at": "2026-12-25T19:55:17.966Z"
+  },
+  "scenariosV2": {
+    "packageId": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
+    "configId": "0x1012dfb427b14638fd89a5af4072d72d49ff554a4976eeee253a93171938f2ef",
+    "coinTypeT": "0x2::sui::SUI",
+    "pledge1": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+    "pledge2": "0x310f93ce46cf7dfa3ff124440ae7026eba5e38a15fb441a2f1fbcb63042c4cbe",
+    "pledge3": "0xb5f1022e3ea56fd83d34455fd079daef8bfacd6acdd4adf4f334e08f2b2cfba3",
+    "badgeId": "0x380d685f4f545e591dbd7053ece0dd6e399df9bd681cb5e79a863194aa4576fa",
+    "graceMs": 172800000,
+    "note": "Settle after the full 48h grace is proven by Move unit tests (settle_after_grace_pays_charity_only_unpassed, settle_in_grace_aborts, open_dispute_holds_settle_after_grace); live settle inside grace aborted above with a real digest.",
+    "readerBalanceBeforeMist": "969728026",
+    "readerBalanceAfterMist": "949656988",
+    "steps": [
+      {
+        "label": "fund reader 9000000 mist test SUI",
+        "digest": "HuEkpCNTiKzjYVDqrVgGPr88xqHwuuG5iyx9bGXiJvbo",
+        "explorer": "https://suiscan.xyz/testnet/tx/HuEkpCNTiKzjYVDqrVgGPr88xqHwuuG5iyx9bGXiJvbo",
+        "events": [],
+        "created": [
+          {
+            "objectId": "0x3a2019e92ae1196789b7e99d0b3188c15e86342b8547ef82d3ec211ee653bb98",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          },
+          {
+            "objectId": "0xeb0dd6df7d4640046b56d68ef8377baa39f1603435dd9c8beac55412faf80431",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 create_pledge 3 milestones deadline +20s",
+        "digest": "78WsfgLRyMdA4n93M9edwPJ9z8CR2GN63eQcihFqxUx7",
+        "explorer": "https://suiscan.xyz/testnet/tx/78WsfgLRyMdA4n93M9edwPJ9z8CR2GN63eQcihFqxUx7",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::PledgeCreated",
+            "json": {
+              "book_id": "alice",
+              "final_deadline_ms": "1798228545696",
+              "milestones": "3",
+              "pledge_id": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "total_amount": "3000000"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          },
+          {
+            "objectId": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::Pledge<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "1142056670"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "v2 record_pass milestone 0",
+        "digest": "4w4UV8akxMmJLwmepMnUGBhd3RkCqEhMZMLF3ExpMCKK",
+        "explorer": "https://suiscan.xyz/testnet/tx/4w4UV8akxMmJLwmepMnUGBhd3RkCqEhMZMLF3ExpMCKK",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::MilestonePassed",
+            "json": {
+              "amount_paid": "1000000",
+              "milestone_index": "0",
+              "pledge_id": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "transcript_hash": "fEZ+uOAlWOLUfGmtm75CatvOualRRUwNL9ynIJuMXYw="
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          },
+          {
+            "objectId": "0xaa42014121a75105d8857e7aee45aecff165004ef0e1e8722cf0d3c6941d7ad4",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          }
+        ]
+      },
+      {
+        "label": "v2 open_dispute milestone 1 during grace (reader)",
+        "digest": "4xtN5VDBXTEmR5uzUaRHZjbShHaGX7wrsYeLWPmf898f",
+        "explorer": "https://suiscan.xyz/testnet/tx/4xtN5VDBXTEmR5uzUaRHZjbShHaGX7wrsYeLWPmf898f",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::DisputeOpened",
+            "json": {
+              "milestone_index": "1",
+              "pledge_id": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 settle inside grace with open dispute (must abort)",
+        "digest": null,
+        "explorer": null,
+        "expectedFailure": true,
+        "actuallySucceeded": false,
+        "error": "Transaction resolution failed: MoveAbort in 1st command, abort code: 12, in '0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::settle' (instruction 34)"
+      },
+      {
+        "label": "v2 resolve_dispute milestone 1 upheld (reviewer pays)",
+        "digest": "2Q1wnRTpaBGDxYxCuiDbrqn5xC76kDL28R3SDUQH6YJu",
+        "explorer": "https://suiscan.xyz/testnet/tx/2Q1wnRTpaBGDxYxCuiDbrqn5xC76kDL28R3SDUQH6YJu",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::DisputeResolved",
+            "json": {
+              "amount_paid": "1000000",
+              "milestone_index": "1",
+              "pledge_id": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "upheld": true
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x512f39f52870834a494faaafa12e7f257a38a5cc39b85b8f0122015e3e0449f8",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          },
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 record_pass milestone 2 during grace",
+        "digest": "DLT58G78hp9Dztnq7sqYxGni73wVDrFPJt1vFdDipdYK",
+        "explorer": "https://suiscan.xyz/testnet/tx/DLT58G78hp9Dztnq7sqYxGni73wVDrFPJt1vFdDipdYK",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::MilestonePassed",
+            "json": {
+              "amount_paid": "1000000",
+              "milestone_index": "2",
+              "pledge_id": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "transcript_hash": "Efpb8wDPQm2uA3S2c8Ilkb7sLDHp/Yqna2uDcqJ0/YM="
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          },
+          {
+            "objectId": "0xdefb92114fd2f592cd8baac7cead5525af773a0cfbe989d2f74f03f6e1d23132",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          }
+        ]
+      },
+      {
+        "label": "v2 mint_badge all passed",
+        "digest": "6dSGGnavw7ujs3hNFpZoucEK2R9UwhFDhyNWHWTZkJ6B",
+        "explorer": "https://suiscan.xyz/testnet/tx/6dSGGnavw7ujs3hNFpZoucEK2R9UwhFDhyNWHWTZkJ6B",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::BadgeMinted",
+            "json": {
+              "badge_id": "0x380d685f4f545e591dbd7053ece0dd6e399df9bd681cb5e79a863194aa4576fa",
+              "book_id": "alice",
+              "pledge_id": "0x8a6699485c83771eca7965bfa7469bc1928afa4e95ec992134ab547399a8b76d",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x380d685f4f545e591dbd7053ece0dd6e399df9bd681cb5e79a863194aa4576fa",
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::Badge",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          },
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 create_pledge 2 milestones deadline +1d",
+        "digest": "25XFQFEWqJCsGgxUFM3xadAJwRfhDU8YeVrWx5kYh1RS",
+        "explorer": "https://suiscan.xyz/testnet/tx/25XFQFEWqJCsGgxUFM3xadAJwRfhDU8YeVrWx5kYh1RS",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::PledgeCreated",
+            "json": {
+              "book_id": "yellow-wallpaper",
+              "final_deadline_ms": "1798314954953",
+              "milestones": "2",
+              "pledge_id": "0x310f93ce46cf7dfa3ff124440ae7026eba5e38a15fb441a2f1fbcb63042c4cbe",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "total_amount": "3000000"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x310f93ce46cf7dfa3ff124440ae7026eba5e38a15fb441a2f1fbcb63042c4cbe",
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::Pledge<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "1142057099"
+              }
+            }
+          },
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 open_dispute milestone 0",
+        "digest": "2jBmfLbqhPxvRjzCYdSr2EPKzQVLfPzQtLYefAsLPD4q",
+        "explorer": "https://suiscan.xyz/testnet/tx/2jBmfLbqhPxvRjzCYdSr2EPKzQVLfPzQtLYefAsLPD4q",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::DisputeOpened",
+            "json": {
+              "milestone_index": "0",
+              "pledge_id": "0x310f93ce46cf7dfa3ff124440ae7026eba5e38a15fb441a2f1fbcb63042c4cbe",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 resolve_dispute milestone 0 rejected (hold cleared)",
+        "digest": "9ZFpHxsREB1BaeTP7tJa8C8jhoLpv1rmLESfUSXMaTFU",
+        "explorer": "https://suiscan.xyz/testnet/tx/9ZFpHxsREB1BaeTP7tJa8C8jhoLpv1rmLESfUSXMaTFU",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::DisputeResolved",
+            "json": {
+              "amount_paid": "0",
+              "milestone_index": "0",
+              "pledge_id": "0x310f93ce46cf7dfa3ff124440ae7026eba5e38a15fb441a2f1fbcb63042c4cbe",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "upheld": false
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 extend_deadline later",
+        "digest": "DeGcEjQGUxKcAALxbHpAZHqWQidqPxiGFTUgt9AjQ2bc",
+        "explorer": "https://suiscan.xyz/testnet/tx/DeGcEjQGUxKcAALxbHpAZHqWQidqPxiGFTUgt9AjQ2bc",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::DeadlineExtended",
+            "json": {
+              "new_deadline_ms": "1798401358163",
+              "old_deadline_ms": "1798314954953",
+              "pledge_id": "0x310f93ce46cf7dfa3ff124440ae7026eba5e38a15fb441a2f1fbcb63042c4cbe"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x52c936b0a35248f32d1cc70e9cf5c66b178b9275ab049930a360aef817b306a2",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v2 create_pledge for cancel",
+        "digest": "3B3wUFkhYmHS6nBaT2rfpnhc4k9wbPQtatEneXHStWPr",
+        "explorer": "https://suiscan.xyz/testnet/tx/3B3wUFkhYmHS6nBaT2rfpnhc4k9wbPQtatEneXHStWPr",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::PledgeCreated",
+            "json": {
+              "book_id": "alice",
+              "final_deadline_ms": "1798314959164",
+              "milestones": "2",
+              "pledge_id": "0xb5f1022e3ea56fd83d34455fd079daef8bfacd6acdd4adf4f334e08f2b2cfba3",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "total_amount": "3000000"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          },
+          {
+            "objectId": "0xb5f1022e3ea56fd83d34455fd079daef8bfacd6acdd4adf4f334e08f2b2cfba3",
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::Pledge<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "1142057161"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "v2 cancel within 24h full refund",
+        "digest": "6HohnfCikdYHiDUtKoyFoAm1hN5XftLNysstnkbY7dxW",
+        "explorer": "https://suiscan.xyz/testnet/tx/6HohnfCikdYHiDUtKoyFoAm1hN5XftLNysstnkbY7dxW",
+        "events": [
+          {
+            "type": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933::pledge::PledgeCancelled",
+            "json": {
+              "amount_refunded": "3000000",
+              "pledge_id": "0xb5f1022e3ea56fd83d34455fd079daef8bfacd6acdd4adf4f334e08f2b2cfba3",
+              "reader": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e"
+            }
+          }
+        ],
+        "created": [
+          {
+            "objectId": "0x6ee45c7458decaa9c17ceccfeeab88183f33ad03142bde6425471d8a458b6511",
+            "owner": null
+          },
+          {
+            "objectId": "0x7dc03113fc157d8b5702a2f71e9233137e5737ee7238ee0e26e32393d2eb6543",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+              "$kind": "AddressOwner"
+            }
+          }
+        ]
+      }
+    ],
+    "at": "2026-12-25T19:56:01.412Z"
+  },
+  "journalSeal": {
+    "packageId": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
+    "configId": "0x1012dfb427b14638fd89a5af4072d72d49ff554a4976eeee253a93171938f2ef",
+    "readerAddress": "0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e",
+    "blobId": "SG4PdxFSGLbIW-mqU7fVtUrxShNYLBlYIq3YVBGPzjw",
+    "identityFormat": "Seal id = reader address raw 32 bytes, hex without 0x",
+    "threshold": 2,
+    "plaintext": "Kanji journal note (test): Alice chapter one, the rabbit hole felt like a deadline.",
+    "encryptedBytesLength": 496,
+    "walrusFetchIdentical": true,
+    "at": "2026-12-25T19:56:50.991Z",
+    "readerDecryptMatches": true,
+    "verifierDecryptMatches": true,
+    "wrongSignerFailed": true,
+    "wrongSignerError": "User does not have access to one or more of the requested keys"
   }
 }

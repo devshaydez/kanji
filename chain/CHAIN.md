@@ -1,5 +1,30 @@
 # Kanji chain half — deployed state (Sui testnet)
 
+## Package v2 (current): grace, dispute hold, journal Seal
+
+- Package: `0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933`
+  publish digest `AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU`
+  (https://suiscan.xyz/testnet/tx/AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU)
+- Config (shared): `0x1012dfb427b14638fd89a5af4072d72d49ff554a4976eeee253a93171938f2ef`
+- VerifierCap (verifier): `0xae11e99e2b1e3f9c219d4d129966783666b5602ae73249b119054c3de5a279a8`
+- ReviewerCap (verifier, server operator on testnet): `0xb9e2cfa6596eeb275550b3bf3b80331b060c71be8744e3fbe06a8e1ae1c015e0`
+- AdminCap (deployer): `0x5a108f3bb0c87561df57a209fb28c46449320df5c81db567266ce39d6c192375`
+- Setup tx: `BXMCQuC6kLvimWDaK1GUF1etTfeF1wXKoMuvEDwUJEYW`
+- Grace: `GRACE_MS = 172800000` (48h). `settle` aborts inside grace and
+  while any dispute is open. `open_dispute` is reader-only until grace
+  ends. `resolve_dispute` needs ReviewerCap; uphold pays the share and
+  marks passed, reject clears the hold. `record_pass` may land during
+  grace and while a dispute on that milestone is open.
+- Journal Seal identity: reader address raw bytes hex without `0x`;
+  `seal_approve_journal(id, config, reader)` approves reader or verifier.
+- Live scenarios: chain/evidence.json `scenariosV2` (dispute in grace,
+  settle held abort, uphold pays, pass in grace, badge, reject, extend,
+  cancel) and `journalSeal` (Walrus round trip, wrong signer denied).
+  Settle after the full 48h is proven by Move clock tests.
+- Move unit tests: **27 passed**.
+- The v1 deployment below is superseded; its pledges remain readable.
+
+
 Package `kanji`, module `kanji::pledge` (`move/sources/pledge.move`).
 Generic over coin type `T`; intended `T` is DBUSDC, live evidence ran
 with `T = 0x2::sui::SUI` because testnet DBUSDC could not be obtained by
@@ -40,9 +65,12 @@ public fun cancel<T>(pledge: &mut Pledge<T>, clock: &Clock, ctx: &mut TxContext)
 public fun extend_deadline<T>(cap: &VerifierCap, pledge: &mut Pledge<T>,
     new_deadline_ms: u64, ctx: &mut TxContext)
 public fun settle<T>(config: &Config, pledge: &mut Pledge<T>, clock: &Clock, ctx: &mut TxContext)
+public fun open_dispute<T>(pledge: &mut Pledge<T>, milestone_index: u64, clock: &Clock, ctx: &mut TxContext)
+public fun resolve_dispute<T>(cap: &ReviewerCap, pledge: &mut Pledge<T>, milestone_index: u64, upheld: bool, ctx: &mut TxContext)
 public fun mint_badge<T>(pledge: &mut Pledge<T>, ctx: &mut TxContext)
 entry fun seal_approve_transcript<T>(id: vector<u8>, config: &Config,
     pledge: &Pledge<T>, ctx: &TxContext)
+entry fun seal_approve_journal(id: vector<u8>, config: &Config, reader: address, ctx: &TxContext)
 public fun set_charity(cap: &AdminCap, config: &mut Config, new_charity: address, ctx: &mut TxContext)
 public fun set_verifier(cap: &AdminCap, config: &mut Config, new_verifier: address, ctx: &mut TxContext)
 public fun set_paused(cap: &AdminCap, config: &mut Config, paused: bool, ctx: &mut TxContext)

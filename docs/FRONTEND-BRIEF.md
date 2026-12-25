@@ -19,10 +19,10 @@ Demo: `POST /api/auth/demo` sets an httpOnly session cookie. Done.
 
 Google via Enoki (only when health says enokiPublic and googleClient are true; otherwise show a plain not-configured notice plus demo entry):
 
-1. Call the Enoki registration helper from `@mysten/enoki` with `apiKey: NEXT_PUBLIC_ENOKI_PUBLIC_KEY`, a `SuiGrpcClient` testnet client, `network: "testnet"`, `providers: { google: { clientId: NEXT_PUBLIC_GOOGLE_CLIENT_ID, redirectUrl: location.origin } }`. It returns an object keyed by provider; take its `google` entry as the account provider below. Warn the user a popup may appear before triggering it.
+1. Call the Enoki registration helper from `@mysten/enoki` with `apiKey: NEXT_PUBLIC_ENOKI_PUBLIC_KEY`, a `SuiGrpcClient` testnet client, `network: "testnet"`, `providers: { google: { clientId: NEXT_PUBLIC_GOOGLE_CLIENT_ID, redirectUrl: location.origin } }`. It returns `{ wallets, unregister }`; take `wallets.google` as the account provider below and call `unregister` on unmount. Warn the user a popup may appear before triggering it.
 2. Connect: `google.features["standard:connect"].connect()` gives accounts with address.
 3. `POST /api/auth/challenge` returns `{ message }`.
-4. Sign it: `google.features["sui:signPersonalMessage"].signPersonalMessage({ message: new TextEncoder().encode(message), account })`.
+4. Sign it (the `chain` field is required by Enoki even though the wallet type marks it optional): `google.features["sui:signPersonalMessage"].signPersonalMessage({ message: new TextEncoder().encode(message), account, chain: "sui:testnet" })`.
 5. `POST /api/auth/enoki` with `{ address, signature }`. Server verifies the signature against the address before creating the session. An address alone is never trusted.
 6. `POST /api/auth/logout` clears the session. `GET /api/me` is the session check (401 when signed out).
 
@@ -37,7 +37,9 @@ Google via Enoki (only when health says enokiPublic and googleClient are true; o
 - Dashboard: `GET /api/dashboard` (tagline, streak, badges, locked/returned/charity/pendingPayout totals in micro units, goals with progress, mountain state and nextDeadline). Mountain: confirmed milestones are camps reached, pending payout camps do not move Lofi yet, all confirmed is summit. Show `mountain.label` or your design equivalent. Cancel, settle and badge buttons call their endpoints and show the returned `note` plus the `onChain` leg (digest and explorer link when it landed). When a response carries `txKindBytes`, run the sponsor and sign steps below; the goal is not cancelled, settled or badged until that lands.
 - History and badges: `GET /api/history`, `GET /api/badges`. Completion badge is the summit badge.
 - Settings: `GET/PATCH /api/settings` (reminders, leaderboardOptIn, longerCheckinTime, darkReader, fontSize, name). Delete my data: `DELETE /api/me`, confirm first, show returned note that public test network records stay.
-- Clubs are Yeti expeditions climbing together: `GET /api/clubs`, `POST /api/clubs/:id/join`.
+- Yeti Expeditions: `GET/POST /api/expeditions`, join with invite code, leave, and vouch. See expedition section below. Legacy `GET /api/clubs` still lists seeded expeditions.
+- Reading journal: private notes list, write, read, delete, export. See journal section below.
+- Disputes and grace countdown: goal responses carry `grace` (graceEndsAt, settleOpensAt, inGrace, disputeWindowOpen). See fair payouts section below.
 - Streak board: `GET /api/leaderboard`.
 - Share card: `GET /api/goals/:id/share` returns card data; rendering and copy-link are frontend.
 - Demo entry: demo sign-in, then goal setup with demo true and minute deadlines. One active demo goal per user, with daily caps per user and connection; a 429 explains the cap, show it and offer finishing the active demo goal first. Label demo everywhere, and show onChain.note. On a demo deployment the pledge is real on testnet in a small amount of demo test SUI, placed directly with no swap; say exactly that, with the digest and explorer link from the response.
@@ -79,6 +81,35 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 - In demo mode a practice or AI pass against a real demo pledge is recorded on testnet, and only counts as passed once that confirms. The final response `onChain` leg carries the digest and explorer link; show them.
 - Reminders use Lofi voice from the API payload. A missed day says "Lofi's waiting at camp". No shaming copy anywhere.
 
+## Voice check-in
+
+- The reader talks with Lofi; typing stays available on every question. Offer both: record button and type-instead toggle, never voice-only.
+- Record one answer per question (about two minutes max). Send multipart `audio` to `POST /api/checkins/:id/voice` (SDK `voiceAnswer`), or JSON `{ audioBase64, mimeType }`. Supported: webm, ogg, mp4, mpeg, wav, aac, flac. Over 8 MB returns 413, wrong format 415, empty or too-short transcript 400, AI unavailable 502 or 503. On any of these, keep the typed path open and never show it as a fail.
+- Response carries `transcript` (show it so the reader sees what Lofi heard), `followUp: true` when Lofi's next question builds on what they just said, and `nextQuestion`. Final voice answer returns the same result shape as typed, plus `transcript` and `answerModes`.
+- Same reading gate, same 60 percent server scoring, same practice rules. Voice needs the AI service; in practice mode without AI, voice is unavailable and typing is the path. Say so plainly.
+- Disclose before recording: the recording is sent to the AI provider to transcribe and score, free tier prompts may be used to improve the service, so no personal details in answers. Do not keep recordings in the UI after upload.
+
+## Fair payouts: grace and disputes
+
+- After the final deadline (goal end plus 3 days) a 48-hour grace period runs before settlement. The contract enforces it: settle aborts inside grace. Goal `grace` state drives the countdown UI: final deadline, grace ends, settle opens.
+- During grace (and any time before settle) the reader can dispute a milestone result: `POST /api/disputes` with `{ goalId, milestoneIndex, reason, checkinId }` (SDK `openDispute`). Reason at least 10 characters. An open dispute holds settlement locally and on-chain until a person reviews it. Show dispute status and the Lofi copy from the response; no shaming.
+- Signed-in readers get `txKindBytes` back: sponsor and sign it like other pledge transactions, then `PATCH /api/disputes/:id` with `{ digest }` (SDK `confirmDispute`) to confirm the on-chain hold. Demo disputes land on-chain directly.
+- Reviewer resolution is operator-side, not a reader screen. Uphold pays the share and marks the milestone passed; reject clears the hold and the result stands. Reader sees the outcome in dashboard `disputes` with copy.
+- Settle during grace or with an open dispute returns 409 with code `grace-period` or `dispute-hold` and the grace state. Show the message and countdown, not a dead button.
+- A pass can still land during grace and during an open dispute, so never tell a reader an earned share is lost while either is open.
+
+## Yeti Expeditions and vouches
+
+- Small groups (cap 8) read the same book, each with their own goal and pledge. Create: `POST /api/expeditions` with `{ bookId, name }`, response carries `inviteCode` for members to share. Join: `POST /api/expeditions/:id/join` with `{ inviteCode }` (seeded expeditions are open). Leave: `POST /api/expeditions/:id/leave`; leaving never touches the reader goal or pledge.
+- Vouch: `POST /api/expeditions/:id/vouch` with `{ goalId, milestoneIndex, note }` for a fellow member milestone. Once per member per milestone, never self, members only. Response returns `vouchCount` and the unchanged `milestoneStatus`.
+- Show vouches as support at the camp: dashboard goals carry `vouches` and `vouchNote`. Copy must say a vouch supports the AI check-in; it does not replace it, pass the milestone, or move money. Never present vouch count as a score or payout signal.
+
+## Reading journal
+
+- Private notes the reader owns: `GET /api/journal` lists metadata only, `POST /api/journal` with `{ title, text }` saves, `GET /api/journal/:id` returns decrypted text for the owner session only, `DELETE /api/journal/:id` deletes, `GET /api/journal?export=1` exports all notes decrypted for the owner.
+- Notes are Seal-encrypted under the reader identity and stored on Walrus; show the storage label from the response. Another reader gets 404, never the note.
+- UI: journal list, write note (optionally from the reader screen), read note, delete with confirm, export. Copy: Lofi does not read your journal. No sharing toggle exists; do not invent one.
+
 ## Errors and not-configured states
 
 - All errors are `{ error: string }` with a plain message safe to show. SDK throws `KanjiApiError` with status.
@@ -105,10 +136,16 @@ Full request and response types for every endpoint are in `client/index.ts`. Tha
 
 ## Build status for wiring
 
-The earlier five fix-first items are done in main 38780ab: reading gate,
-server word count, on-chain pledge verification, demo caps with signed-in
-users kept out of demo pledging, and zkLogin verification with a real Sui
-client. This update adds pending payout with retry, cancel/settle
-reconcile, fail-closed cron, and the Lofi companion model. Still open
-externally: DeepBook liquidity, the real Lofi Foundation address,
-database and key setup, and Shay's screens, logo and demo video.
+The earlier five fix-first items are done: reading gate, server word
+count, on-chain pledge verification, demo caps with signed-in users kept
+out of demo pledging, and zkLogin verification with a real Sui client.
+Pending payout with retry, cancel/settle reconcile, fail-closed cron,
+the Lofi companion model, legal pages, and full account setup (Enoki,
+Google OAuth in production, Gemini, Supabase Postgres) are live. This
+update adds the 48-hour grace and dispute hold in the contract, voice
+check-in with Lofi follow-ups, Yeti Expedition vouches, and the private
+Seal/Walrus reading journal. Still open externally: DeepBook DBUSDC
+liquidity (test pool has no bids and DBUSDC cannot be obtained freely,
+see README), the real Lofi Foundation address, a live Google sign-in
+proof through the dev harness or Shay's screens, and Shay's screens,
+logo and demo video.

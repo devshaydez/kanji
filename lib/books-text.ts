@@ -72,3 +72,17 @@ export async function pageWordCount(book: BookMeta, page: number): Promise<{ wor
   if (!Number.isInteger(page) || page < 1 || page > text.pages.length) return null;
   return { words: countWords(text.pages[page - 1]), totalPages: text.pages.length };
 }
+
+/** Fetch a Walrus blob, retrying while a fresh upload propagates. */
+export async function fetchWalrusBlob(blobId: string, attempts = 6): Promise<Uint8Array> {
+  const agg = process.env.WALRUS_AGGREGATOR_URL || "https://aggregator.walrus-testnet.walrus.space";
+  let lastStatus = 0;
+  for (let i = 0; i < attempts; i++) {
+    const r = await fetch(`${agg}/v1/blobs/${blobId}`, { signal: AbortSignal.timeout(30000) });
+    if (r.ok) return new Uint8Array(await r.arrayBuffer());
+    lastStatus = r.status;
+    if (r.status !== 404) break;
+    await new Promise((res) => setTimeout(res, 5000));
+  }
+  throw new Error(`Stored blob could not be fetched (status ${lastStatus})`);
+}
