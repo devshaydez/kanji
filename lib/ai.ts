@@ -30,7 +30,7 @@ async function gemini(prompt: string, audio?: { mimeType: string; dataBase64: st
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel()}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } }),
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json" } }),
       signal: AbortSignal.timeout(60000),
     });
     if (r.ok || (r.status !== 429 && r.status < 500)) break;

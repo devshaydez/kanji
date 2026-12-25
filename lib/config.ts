@@ -121,7 +121,7 @@ export function publicChainInfo() {
 export const chainConfigured = () =>
   Boolean(packageId() && configId() && pledgeCoinType());
 
-export const geminiModel = () => env("GEMINI_MODEL") || "gemini-2.5-flash";
+export const geminiModel = () => env("GEMINI_MODEL") || "gemini-3.5-flash-lite";
 
 /** Demo pledge size in mist of test SUI. Small on purpose. */
 export const demoPledgeMist = () => {
