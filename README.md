@@ -60,8 +60,10 @@ wrong signer is denied. Journal ciphertext is stored on Walrus and fetched
 back byte-identical before decrypting (chain/evidence.json journalSeal).
 Only the transcript hash goes on-chain.
 
-DeepBook: a real 0.5 SUI to 18 DEEP swap landed on the whitelisted DEEP_SUI
-pool: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
+DeepBook: operator-seeded margin bid, real 1 SUI to 0.55 DBUSDC swap and
+0.5 DBUSDC pledge, digests in chain/evidence.json deepbookMargin and the
+limits section below. Earlier 0.5 SUI to 18 DEEP swap:
+https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
 
 Tests: Move 27 passed. Web/API 80 passed across 7 files, including 21 security regression tests and payout, dispute, vouch, voice and reviewer-gate regressions. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
@@ -167,17 +169,22 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   is backend, contracts, evidence and a typed client. No consumer UI is
   claimed. No Lofi artwork or logo is used; ask the Lofi team before
   using their artwork. There is no LOFI token in this version.
-- The DeepBook SUI_DBUSDC test pool has no bids (live check 25 Dec 2026:
-  zero bids, zero asks, quote 0). Placing our own bid needs DBUSDC, and
-  DBUSDC cannot be obtained freely on testnet: no faucet, the only
-  DBUSDC pools are empty or need DBUSDC first, and the SUI_DEEP pool is
-  ask-only so SUI cannot buy DEEP either. So a signed-in pledge quote
-  returns zero and the API refuses the pledge with a plain error and takes
-  no money. The swap and create_pledge PTB builder is quote-first with a
-  minimum output and stays in the flow. Live pledge evidence therefore ran
-  with demo test SUI as the coin type, labelled everywhere. The contract is
-  generic over coin type and needs no change once DBUSDC liquidity exists
-  or DBUSDC is granted through the DeepBook request form.
+- The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet
+  (the token-request form is closed). We seeded liquidity ourselves:
+  borrowed 5.51 DBUSDC from the DeepBook margin pool against 4 faucet SUI
+  collateral and placed a bid of 10 SUI at 0.55 DBUSDC
+  (https://suiscan.xyz/testnet/tx/44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm).
+  This is operator-seeded testnet liquidity, not organic market liquidity.
+  Margin orders expire within 3 days, so the bid must be refreshed by
+  28 Dec 2026 (chain/scripts/10-deepbook-margin.ts). A real 1 SUI to
+  0.55 DBUSDC swap then landed
+  (https://suiscan.xyz/testnet/tx/6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3)
+  and a 0.5 DBUSDC pledge was created from it
+  (https://suiscan.xyz/testnet/tx/EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR).
+  The swap builder stays quote-first with minimum output and refuses
+  plainly, taking no money, if the bid lapses. The taker side needs a
+  small DEEP balance for the pool fee. Demo pledges still run in demo
+  test SUI, labelled everywhere.
 - The charity address on-chain is a clearly labelled placeholder, flagged in
   /api/health as charityIsPlaceholder. It is not the Lofi Foundation address.
   The real address must come from the organisers, then it is set in env and

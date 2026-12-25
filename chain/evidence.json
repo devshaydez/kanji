@@ -1300,5 +1300,55 @@
     "verifierDecryptMatches": true,
     "wrongSignerFailed": true,
     "wrongSignerError": "User does not have access to one or more of the requested keys"
+  },
+  "deepbookMargin": {
+    "at": "2026-12-25T20:47:44.027Z",
+    "note": "Operator-seeded testnet liquidity: DBUSDC borrowed from DeepBook margin pool against faucet SUI collateral. Not organic market liquidity.",
+    "bookBefore": "Cannot read properties of undefined (reading 'returnValues')",
+    "quoteBefore": {
+      "baseQuantity": 1,
+      "quoteQuantity": 0,
+      "baseOut": 0,
+      "quoteOut": 0.55,
+      "deepRequired": 0.016971
+    },
+    "bid": {
+      "digest": "44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm",
+      "explorer": "https://suiscan.xyz/testnet/tx/44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm",
+      "collateralSui": 4,
+      "borrowedDbusdc": 5.51,
+      "bidPrice": 0.55,
+      "bidQuantitySui": 10
+    },
+    "marginManager": "0x904750338b17ef84e835628713163b07b8ff7f7ca56a27c0edde6bd7e3388c49",
+    "quoteAfter": {
+      "baseQuantity": 1,
+      "quoteQuantity": 0,
+      "baseOut": 0,
+      "quoteOut": 0.55,
+      "deepRequired": 0.016971
+    },
+    "deepBuy": {
+      "digest": "6J2xykafFtT73Et3DW5DBBxU2zUGTysJNX2fTrwJSZe5",
+      "explorer": "https://suiscan.xyz/testnet/tx/6J2xykafFtT73Et3DW5DBBxU2zUGTysJNX2fTrwJSZe5"
+    },
+    "swap": {
+      "digest": "6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3",
+      "explorer": "https://suiscan.xyz/testnet/tx/6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3",
+      "quote": {
+        "baseQuantity": 1,
+        "quoteQuantity": 0,
+        "baseOut": 0,
+        "quoteOut": 0.55,
+        "deepRequired": 0.016971
+      }
+    },
+    "dbusdcPledge": {
+      "digest": "EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR",
+      "explorer": "https://suiscan.xyz/testnet/tx/EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR",
+      "pledgeId": "0x6a10881c5c0c4b0df71389bb3ed0e0a038290d912409e84c5851f2dcd42274f4",
+      "amountRaw": "500000",
+      "coinType": "0xf7152c05930480cd740d7311b5b8b45c6f488e3a53a11c3f74a6fac36a52e0d7::DBUSDC::DBUSDC"
+    }
   }
 }

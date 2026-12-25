@@ -63,7 +63,7 @@ Typed client SDK and a frontend brief so the design integration is mechanical.
 ## Known limits
 
 ```
-The DeepBook SUI_DBUSDC test pool has no bids right now, so signed-in pledges are refused with a plain error and no money is taken. Live pledge proof ran in demo test SUI, labelled as such. The contract runs on DBUSDC with no change once liquidity exists.
+The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet, so we seeded liquidity ourselves: borrowed DBUSDC from the DeepBook margin pool against faucet SUI collateral and placed a 10 SUI bid at 0.55 DBUSDC (operator-seeded testnet liquidity, labelled as such, margin orders expire within 3 days). A real 1 SUI to 0.55 DBUSDC swap and a 0.5 DBUSDC pledge landed on testnet. Demo pledge proof ran in demo test SUI, labelled as such.
 The charity address is a labelled placeholder until the organisers provide the real Lofi Foundation address.
 Google sign-in, Enoki sponsoring and Gemini grading need their free keys set in env. Without them the API says so and check-ins run in labelled practice mode.
 Frontend design and app screens are supplied by Shay and pending integration. No finished consumer UI is claimed. No Lofi artwork is used; the team will be asked before any artwork use. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.

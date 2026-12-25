@@ -147,3 +147,19 @@ Env vars needed: `NEXT_PUBLIC_ENOKI_PUBLIC_KEY`,
 only). Portal setup: testnet enabled, Google provider with the OAuth
 client ID + redirect URLs, sponsored transactions enabled on the private
 key, gas budget caps set. None of this was executed here — no keys exist yet.
+
+## Update 25 Dec 2026: margin-seeded bid fills the swap
+
+The spot book still had zero bids and the token-request form is closed,
+but DeepBook Margin works: borrowed 5.51 DBUSDC against 4 faucet SUI
+collateral (margin manager
+`0x904750338b17ef84e835628713163b07b8ff7f7ca56a27c0edde6bd7e3388c49`),
+placed bid 10 SUI at 0.55 DBUSDC, payWithDeep false:
+https://suiscan.xyz/testnet/tx/44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm
+Quote went 0 to 0.55 DBUSDC per SUI. Real swap 1 SUI to DBUSDC:
+https://suiscan.xyz/testnet/tx/6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3
+0.5 DBUSDC pledge from swapped funds:
+https://suiscan.xyz/testnet/tx/EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR
+Operator-seeded testnet liquidity, not organic. Margin orders expire
+within 3 days; refresh with chain/scripts/10-deepbook-margin.ts.
+Unwind: cancel bid, repay_quote, withdraw collateral.

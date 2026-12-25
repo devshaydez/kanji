@@ -48,7 +48,7 @@ Money is always micro units in the API: 1 test dollar = 1,000,000 micro. SDK exp
 
 ## Pledge transaction signing steps (non-demo)
 
-Chain ids are baked in as public defaults, so health `configured.chain` is true out of the box. The DeepBook SUI_DBUSDC test pool currently has no bids, so the swap cannot fill: `POST /api/goals` quotes first and, when the quote is 0 or below the chosen pledge, returns 409 with a plain message, creates no goal and takes no money. Show that message as-is. When the pool has buyers again the same call returns `txKindBytes` and the steps below apply.
+Chain ids are baked in as public defaults, so health `configured.chain` is true out of the box. The DeepBook SUI_DBUSDC test pool is seeded by an operator margin bid (10 SUI at 0.55 DBUSDC, expires within 3 days of 25 Dec 2026, refreshed by the operator). `POST /api/goals` quotes first and, when the quote is 0 or below the chosen pledge, returns 409 with a plain message, creates no goal and takes no money. Show that message as-is. When the quote fills the same call returns `txKindBytes` and the steps below apply. The swap taker needs a small DEEP balance for the pool fee; the API error says so plainly.
 
 1. `POST /api/goals` returns `txKindBytes` (base64) and the `quote` used. The transaction already contains the DeepBook swap and create_pledge in one transaction, leftovers back to the sender. If `txKindBytes` is null, read `goal.onChain.note` and show it; do not pretend.
 2. `POST /api/tx/sponsor` with `{ txKindBytes, sender }` returns `{ bytes, digest }`. Server enforces the move-call allowlist.
@@ -145,7 +145,7 @@ Google OAuth in production, Gemini, Supabase Postgres) are live. This
 update adds the 48-hour grace and dispute hold in the contract, voice
 check-in with Lofi follow-ups, Yeti Expedition vouches, and the private
 Seal/Walrus reading journal. Still open externally: DeepBook DBUSDC
-liquidity (test pool has no bids and DBUSDC cannot be obtained freely,
+liquidity (operator-seeded margin bid, refreshed every 3 days,
 see README), the real Lofi Foundation address, a live Google sign-in
 proof through the dev harness or Shay's screens, and Shay's screens,
 logo and demo video.
