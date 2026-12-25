@@ -6,7 +6,7 @@
 export interface ConfigStatus { enokiPublic: boolean; googleClient: boolean; enokiPrivate: boolean; gemini: boolean; database: boolean; charityAddress: boolean; charityIsPlaceholder: boolean; packageId: boolean; configId: boolean; dbusdcType: boolean; pledgeCoinType: boolean; pledgeCoinIsSui: boolean; deepbookPool: boolean; chain: boolean; verifierCap: boolean; verifier: boolean; demoAccount: boolean; seal: boolean; sealCustomServers: boolean; sessionSecret: boolean; cronSecret: boolean; walrusBooks: boolean }
 /** Public testnet ids. charityIsPlaceholder is true until the real Lofi address is configured. */
 export interface ChainInfo { configured?: boolean; network: string; packageId: string; configId: string; verifierCapId: string; pledgeCoinType: string; dbusdcType: string; suiDbusdcPoolId: string; charityAddress: string; charityIsPlaceholder: boolean }
-export interface Health { ok: boolean; network: string; configured: ConfigStatus; chain: ChainInfo; charityIsPlaceholder: boolean; store: string; sessionSecretDevFallback: boolean }
+export interface Health { ok: boolean; network: string; configured: ConfigStatus; chain: ChainInfo; charityIsPlaceholder: boolean; store: string; storeError?: string | null; sessionSecretDevFallback: boolean }
 /** One on-chain leg, labelled honestly. onChain is true only when it landed on testnet. */
 export interface OnChainLeg { onChain: boolean; pledgeId: string | null; digest: string | null; explorer: string | null; note: string }
 export interface Book { id: string; gutenbergId: number; title: string; author: string; category: string; approxWords: number; approxPages: number; approxMinutes: number; blurb: string; wordCountLabel: string }
@@ -25,8 +25,9 @@ export interface CreateGoalInput { bookId: string; pledgeDollars: 5 | 10 | 20; m
  * with a plain message, no goal is created and no money is taken.
  */
 export interface CreateGoalResponse { goal: Goal; txKindBytes: string | null; quote: { quoteOut: number; deepRequired: number } | null; onChain: OnChainLeg & { coinType: string | null; amountRaw: string | null }; configured: ConfigStatus; rules: { cancelWindowHours: number; finalDeadlineDaysAfterGoalEnd: number; demoGraceMinutes: number | null; testMoneyIsFake: boolean } }
-export interface HeartbeatInput { goalId: string; page: number; words: number; scrollEnd?: boolean; hidden?: boolean; idleSeconds?: number; action?: "complete" }
-export interface HeartbeatResponse { activeSeconds: number; scrollEnd: boolean; result: { counted: boolean; reason: string; threshold: number } | null; pagesRead: number; skimmedPages: number[]; streak: number }
+/** No word count: the server derives it from the actual book page. */
+export interface HeartbeatInput { goalId: string; page: number; scrollEnd?: boolean; hidden?: boolean; idleSeconds?: number; action?: "complete" }
+export interface HeartbeatResponse { activeSeconds: number; scrollEnd: boolean; result: { counted: boolean; reason: string; threshold: number } | null; words: number; pagesRead: number; skimmedPages: number[]; streak: number }
 export interface StartCheckinResponse { checkin: { id: string; mode: "ai" | "practice"; demo: boolean; questions: string[]; totalQuestions: number }; aiConfigured: boolean; note: string }
 export type AnswerResponse =
   | { hint: string }

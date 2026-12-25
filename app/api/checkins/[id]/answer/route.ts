@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/auth";
 import { getState, saveState } from "@/lib/store";
 import { aiScore, practiceScore } from "@/lib/ai";
 import { milestoneExcerpt, recordPassLegs } from "@/lib/checkin-helpers";
+import { readingGate } from "@/lib/reading-gate";
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const goalIdParam = (await ctx.params).id;
   const user = await currentUser();
@@ -15,6 +16,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (checkin.status !== "open") return err("This check-in is already finished", 409);
   const goal = state.goals.find((g) => g.id === checkin.goalId && g.userId === user.id);
   if (!goal) return err("Goal not found", 404);
+  const milestoneForGate = goal.milestones[checkin.milestoneIndex];
+  if (!milestoneForGate) return err("Milestone not found", 404);
+  const gate = readingGate(goal, milestoneForGate);
+  if (!gate.ok) return json({ error: gate.message, missingPages: gate.missingPages, skimmedPages: gate.skimmedPages }, 403);
   const b = await body(req);
   const idx = checkin.answers.length;
   if (b.hint) {

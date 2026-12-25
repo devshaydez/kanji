@@ -1,7 +1,9 @@
-import { json, err, body } from "@/lib/http";
+import { json, err, body, rateLimit, clientKey } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { getState, saveState, uid, type Goal } from "@/lib/store";
 import { bookById, estPages } from "@/lib/books-data";
+import { fetchBookText } from "@/lib/books-text";
+import { demoCapError, demoBalanceOk } from "@/lib/demo-caps";
 import { planGoal } from "@/lib/rules";
 import {
   SUI_TYPE,
@@ -13,6 +15,7 @@ import {
 import {
   buildDemoPledgeTx,
   buildPledgeTx,
+  getBalances,
   keypairFromEnv,
   signAndExecute,
   suiClient,
@@ -49,6 +52,13 @@ export async function POST(req: Request) {
   if (![5, 10, 20].includes(pledgeDollars))
     return err("Choose a fixed pledge of 5, 10 or 20 test dollars");
   const milestoneCount = Math.min(12, Math.max(1, Number(b.milestoneCount ?? 4)));
+  const ip = clientKey(req);
+  if (demo) {
+    const limited = rateLimit("demo-goals", user.id, 6, 3600_000) || rateLimit("demo-goals-ip", ip, 20, 3600_000);
+    if (limited) return limited;
+    const capError = demoCapError((await getState()).goals, { userId: user.id, ip });
+    if (capError) return err(capError, 429);
+  }
   const now = Date.now();
   const durationMs = demo
     ? Math.min(60, Math.max(1, Number(b.demoMinutes ?? 10))) * 60_000
@@ -59,7 +69,10 @@ export async function POST(req: Request) {
     ? Math.min(60, Math.max(0, Number(b.demoGraceMinutes ?? 5))) * 60_000
     : 3 * 86400_000;
   const finalDeadlineMs = now + durationMs + graceMs;
-  const totalPages = estPages(book);
+  // Milestones must cover the real paginated book, not the estimate, or
+  // the reading gate could demand pages that do not exist.
+  let totalPages = estPages(book);
+  try { totalPages = (await fetchBookText(book)).pages.length; } catch { /* estimate stands, labelled in library */ }
   const planned = planGoal({
     totalPages,
     milestoneCount,
@@ -87,6 +100,7 @@ export async function POST(req: Request) {
     skimmedPages: [],
     bookmarks: [],
     currentPage: 1,
+    createdIp: ip,
   };
   let txKindBytes: string | null = null;
   let quote: { quoteOut: number; deepRequired: number } | null = null;
@@ -97,6 +111,17 @@ export async function POST(req: Request) {
     if (kp && pledgeCoinIsSui()) {
       try {
         const amountMist = demoPledgeMist();
+        const balances = await getBalances(kp.toSuiAddress());
+        if (!demoBalanceOk(BigInt(balances.sui), amountMist)) {
+          goal.onChain = {
+            onChain: false,
+            note: "Demo mode, not on-chain: the demo account balance is below the safety reserve, so no demo pledge was placed. The reading cycle still runs locally.",
+          };
+          const state = await getState();
+          state.goals.push(goal);
+          await saveState();
+          return json({ goal, txKindBytes: null, quote: null, onChain: { onChain: false, pledgeId: null, digest: null, explorer: null, coinType: null, amountRaw: null, note: goal.onChain.note }, configured: c, rules: { cancelWindowHours: 24, finalDeadlineDaysAfterGoalEnd: 3, demoGraceMinutes: graceMs / 60_000, testMoneyIsFake: true } }, 201);
+        }
         const tx = buildDemoPledgeTx({
           sender: kp.toSuiAddress(),
           bookId: book.id,
@@ -141,6 +166,7 @@ export async function POST(req: Request) {
         finalDeadlineMs,
         suiAmount: Number(b.suiForSwap ?? 1),
         minQuoteOut: pledgeDollars * 0.98,
+        pledgeMicro: pledgeDollars * 1_000_000,
       });
       quote = { quoteOut: built.quote.quoteOut, deepRequired: built.quote.deepRequired };
       const kind = await built.tx.build({

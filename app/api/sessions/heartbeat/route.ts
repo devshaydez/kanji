@@ -2,11 +2,15 @@ import { json, err, body } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { getState, saveState } from "@/lib/store";
 import { evaluatePage, heartbeatDelta } from "@/lib/rules";
+import { bookById } from "@/lib/books-data";
+import { pageWordCount } from "@/lib/books-text";
 /**
  * Server-timed page counting. The client only reports which page is open,
  * whether it scrolled to the end, and whether the tab is hidden or idle.
  * Active seconds are accumulated here from heartbeat timestamps, capped per
- * heartbeat, so a client cannot claim time it did not spend.
+ * heartbeat, so a client cannot claim time it did not spend. The page word
+ * count is derived here from the actual book text; any client-sent word
+ * count is ignored, so claiming a one-word page cannot count it instantly.
  */
 export async function POST(req: Request) {
   const user = await currentUser();
@@ -15,8 +19,19 @@ export async function POST(req: Request) {
   const state = await getState();
   const goal = state.goals.find((g) => g.id === String(b.goalId || "") && g.userId === user.id);
   if (!goal) return err("Goal not found", 404);
-  const page = Math.min(goal.totalPages, Math.max(1, Number(b.page || 1)));
-  const words = Math.min(2000, Math.max(1, Number(b.words || 450)));
+  const page = Number(b.page);
+  if (!Number.isInteger(page) || page < 1 || page > goal.totalPages)
+    return err(`Page must be between 1 and ${goal.totalPages} for this goal`, 400);
+  const book = bookById(goal.bookId);
+  if (!book) return err("Book not found", 404);
+  let words: number;
+  try {
+    const counted = await pageWordCount(book, page);
+    if (!counted) return err(`Page ${page} does not exist in this book`, 400);
+    words = counted.words;
+  } catch {
+    return err("Could not load the book text to time this page. Try again shortly.", 502);
+  }
   const now = Date.now();
   let session = state.sessions.find((s) => s.userId === user.id);
   if (!session || session.goalId !== goal.id || session.page !== page) {
@@ -54,5 +69,5 @@ export async function POST(req: Request) {
     } else if (!goal.skimmedPages.includes(page) && !goal.pagesRead.includes(page)) goal.skimmedPages.push(page);
   }
   await saveState();
-  return json({ activeSeconds: Math.round(session.activeSeconds), scrollEnd: session.scrollEnd, result, pagesRead: goal.pagesRead.length, skimmedPages: goal.skimmedPages, streak: user.streak });
+  return json({ activeSeconds: Math.round(session.activeSeconds), scrollEnd: session.scrollEnd, result, words, pagesRead: goal.pagesRead.length, skimmedPages: goal.skimmedPages, streak: user.streak });
 }

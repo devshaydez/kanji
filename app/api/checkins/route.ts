@@ -4,6 +4,7 @@ import { getState, saveState, uid, type Checkin } from "@/lib/store";
 import { configStatus } from "@/lib/config";
 import { aiQuestions, practiceQuestions } from "@/lib/ai";
 import { milestoneExcerpt } from "@/lib/checkin-helpers";
+import { readingGate } from "@/lib/reading-gate";
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const user = await currentUser();
@@ -18,6 +19,8 @@ export async function POST(req: Request) {
   const milestone = goal.milestones[milestoneIndex];
   if (!milestone) return err("Milestone not found", 404);
   if (milestone.status === "passed") return err("This milestone already passed", 409);
+  const gate = readingGate(goal, milestone);
+  if (!gate.ok) return json({ error: gate.message, missingPages: gate.missingPages, skimmedPages: gate.skimmedPages }, 403);
   const recentFail = state.checkins.filter((c) => c.goalId === goal.id && c.milestoneIndex === milestoneIndex && c.status === "failed" && c.retryAt && Date.parse(c.retryAt) > Date.now()).pop();
   if (recentFail) return err(`Wait until ${recentFail.retryAt} to try this check-in again. Reread the part first.`, 429);
   const excerpt = await milestoneExcerpt(goal, milestoneIndex);

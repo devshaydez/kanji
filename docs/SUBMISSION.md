@@ -53,7 +53,7 @@ DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHw
 
 ```
 Move package on Sui testnet with 18 passing unit tests: pledge, pass, cancel, extend, settle, badge, Seal policy.
-API backend live on Vercel with 30 routes and 36 passing tests: library, goals, server-timed reading, AI check-ins, dashboard data, clubs, streak leaderboard, reminders and settle job, delete-my-data.
+API backend live on Vercel with 30 routes and 57 passing tests: library, goals, server-timed reading, AI check-ins, dashboard data, clubs, streak leaderboard, reminders and settle job, delete-my-data.
 18 Gutenberg books on Walrus testnet, served with source labels, expiry recorded.
 Seal-encrypted transcripts on Walrus, hash only on-chain, wrong signer denied in testing.
 Demo mode with minute-scale deadlines that runs the full cycle on testnet.

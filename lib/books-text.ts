@@ -60,3 +60,15 @@ export async function uploadToWalrus(bytes: Uint8Array | string): Promise<{ blob
   return { blobId, endEpoch: typeof blobObject?.storage === "object" ? Number((blobObject.storage as Record<string, unknown>).endEpoch) || undefined : undefined, raw: data };
 }
 export { bookById };
+
+export const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
+/**
+ * Server-side word count for one page of the actual book text.
+ * The reading timer derives its threshold from this, never from a
+ * client-sent word count. Returns null when the page does not exist.
+ */
+export async function pageWordCount(book: BookMeta, page: number): Promise<{ words: number; totalPages: number } | null> {
+  const text = await fetchBookText(book);
+  if (!Number.isInteger(page) || page < 1 || page > text.pages.length) return null;
+  return { words: countWords(text.pages[page - 1]), totalPages: text.pages.length };
+}

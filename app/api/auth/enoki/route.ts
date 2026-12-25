@@ -3,6 +3,7 @@ import { json, err, body, rateLimit, clientKey } from "@/lib/http";
 import { getState, saveState, newUser } from "@/lib/store";
 import { setSession } from "@/lib/auth";
 import { configStatus } from "@/lib/config";
+import { verifySignInSignature } from "@/lib/auth-verify";
 /**
  * Google sign-in via Enoki: the browser registers the Enoki Google account,
  * connects, and signs a one-time challenge message. The server verifies that
@@ -21,8 +22,9 @@ export async function POST(req: Request) {
   if (!address || !signature || !nonce) return err("Missing sign-in proof", 400);
   const message = `Sign in to Kanji. This proves this account is yours. It moves no money. Code: ${nonce}`;
   try {
-    const { verifyPersonalMessageSignature } = await import("@mysten/sui/verify");
-    await verifyPersonalMessageSignature(new TextEncoder().encode(message), signature, { address, client: undefined as never });
+    // A real Sui client is passed inside verifySignInSignature:
+    // zkLogin signatures cannot be verified offline.
+    await verifySignInSignature(message, signature, address);
   } catch { return err("Sign-in proof did not verify", 401); }
   const state = await getState();
   let user = state.users.find((u) => u.address === address && !u.demo);

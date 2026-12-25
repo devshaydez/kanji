@@ -38,7 +38,7 @@ Google via Enoki (only when health says enokiPublic and googleClient are true; o
 - Clubs: `GET /api/clubs`, `POST /api/clubs/:id/join`.
 - Streak board: `GET /api/leaderboard`.
 - Share card: `GET /api/goals/:id/share` returns card data; rendering and copy-link are frontend.
-- Demo entry: demo sign-in, then goal setup with demo true and minute deadlines. Label demo everywhere, and show onChain.note. On a demo deployment the pledge is real on testnet in a small amount of demo test SUI, placed directly with no swap; say exactly that, with the digest and explorer link from the response.
+- Demo entry: demo sign-in, then goal setup with demo true and minute deadlines. One active demo goal per user, with daily caps per user and connection; a 429 explains the cap, show it and offer finishing the active demo goal first. Label demo everywhere, and show onChain.note. On a demo deployment the pledge is real on testnet in a small amount of demo test SUI, placed directly with no swap; say exactly that, with the digest and explorer link from the response.
 
 Money is always micro units in the API: 1 test dollar = 1,000,000 micro. SDK exports `formatTestMoney`.
 
@@ -50,7 +50,7 @@ Chain ids are baked in as public defaults, so health `configured.chain` is true 
 2. `POST /api/tx/sponsor` with `{ txKindBytes, sender }` returns `{ bytes, digest }`. Server enforces the move-call allowlist.
 3. Sign `bytes` with the Enoki account through its `sui:signTransaction` feature; you need the sender signature over the sponsored bytes.
 4. `POST /api/tx/execute` with `{ digest, signature }` returns final digest and explorer link.
-5. Read the created pledge object id from the transaction effects, then `PATCH /api/goals/:id` with `{ pledgeId, digest }` so passes can be recorded against it.
+5. Read the created pledge object id from the transaction effects, then `PATCH /api/goals/:id` with `{ pledgeId, digest }`. The server reads the object from testnet and verifies type, reader, book, total, milestone shares, deadline and active status against the goal before attaching; a mismatch returns 422 and attaches nothing. Show that message plainly.
 
 Cancel and badge for a signed-in reader, and settle when no server account is configured, return `txKindBytes` the same way; run steps 2 to 4, then re-read the goal.
 
@@ -58,7 +58,7 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 
 ## Reader heartbeat protocol
 
-- On opening a page: `POST /api/sessions/heartbeat` with `{ goalId, page, words }` (words from the pages response).
+- On opening a page: `POST /api/sessions/heartbeat` with `{ goalId, page }`. Never send a word count: the server derives it from the actual book page, and a client-sent count is ignored.
 - Every 5 seconds while reading: same, plus `scrollEnd` (true once the end of the page has been in view, use IntersectionObserver on an end marker), `hidden: document.hidden`, `idleSeconds` since last pointer, key or scroll activity.
 - Server accumulates active seconds from its own timestamps, caps each gap at 15 seconds, ignores hidden time and idle over 2 minutes. One active page per user; opening another page closes the previous one and marks it skimmed if it did not count.
 - Finish page: heartbeat with `action: "complete"`. Response `result.counted` and `result.reason`. A page counts at active time at least 40 percent of the estimate at 230 words per minute (about 47 seconds for a 450-word page), with scroll-to-end, and not when flipping fast (3 or more page changes in 10 seconds is rejected). Show the reason when rejected; it tells the reader how many more seconds.
@@ -66,7 +66,7 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 
 ## Check-in chat protocol
 
-- Start: `POST /api/checkins` with `{ goalId, milestoneIndex }`. Returns checkin id, mode (`ai` or `practice`), questions array, and `note` (show it: practice labelling or the AI disclosure). 429 with a retry time if a recent fail is still cooling down. 502 means scoring or question generation failed and nothing was scored; offer retry, never show it as a fail.
+- Start: `POST /api/checkins` with `{ goalId, milestoneIndex }`. The server refuses with 403 until every page in the milestone was counted as read; the response carries `missingPages` and `skimmedPages`, show them and send the reader back to those pages. The same gate is re-checked on every answer. Returns checkin id, mode (`ai` or `practice`), questions array, and `note` (show it: practice labelling or the AI disclosure). 429 with a retry time if a recent fail is still cooling down. 502 means scoring or question generation failed and nothing was scored; offer retry, never show it as a fail.
 - Show one question at a time. 90 second timer per question, 240 when settings.longerCheckinTime is on. Timer is a guide in the UI; do not auto-submit a blank answer.
 - Block paste in the answer box (`onPaste` preventDefault) and say why. Answers under 10 characters are rejected by the API.
 - Hint button: `POST /api/checkins/:id/answer` with `{ hint: true }`, one hint per question, second request returns 409.
@@ -77,9 +77,9 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 ## Errors and not-configured states
 
 - All errors are `{ error: string }` with a plain message safe to show. SDK throws `KanjiApiError` with status.
-- 401 sign in first. 404 not found or not yours (ownership is enforced; other users' goals look like 404). 409 state conflicts (already passed, cancel window closed, hint used, swap cannot fill, final deadline not reached). 429 rate limited or check-in cooldown, with retryAfterSeconds where relevant. 502 upstream failed (book fetch, AI, faucet, sponsoring, on-chain leg), retryable, never a user fail. 503 not configured (Google sign-in, sponsored transactions, demo or verifier account).
+- 403 reading gate (check-in before the milestone pages were counted, with missingPages) or faucet address not yours. 422 pledge object did not verify against the goal, nothing attached. 401 sign in first. 404 not found or not yours (ownership is enforced; other users' goals look like 404). 409 state conflicts (already passed, cancel window closed, hint used, swap cannot fill, final deadline not reached). 429 rate limited or check-in cooldown, with retryAfterSeconds where relevant. 502 upstream failed (book fetch, AI, faucet, sponsoring, on-chain leg), retryable, never a user fail. 503 not configured (Google sign-in, sponsored transactions, demo or verifier account).
 - `GET /api/health` and `GET /` report configured booleans plus public chain ids, never secret values. Build the status panel from that, including the charityIsPlaceholder flag.
-- Faucet: `POST /api/faucet` optional `{ address }`, rate limited, returns the plain note that test money is fake.
+- Faucet: `POST /api/faucet` with no address needed; test money goes only to the signed-in reader own address (demo account for demo users), never an arbitrary address. Rate limited per account and connection. Returns the plain note that test money is fake.
 
 ## Endpoint reference with examples
 
@@ -88,7 +88,7 @@ Demo goal request: `{ "bookId": "yellow-wallpaper", "pledgeDollars": 5, "milesto
 Demo create goal response (trimmed): `{ "goal": { "id": "...", "bookTitle": "The Yellow Wallpaper", "pledgeMicro": 5000000, "milestones": [{ "index": 0, "startPage": 1, "endPage": 7, "shareMicro": 2500000, "deadline": "...", "status": "open" }], "finalDeadline": "...", "demo": true, "onChain": { "onChain": true, "pledgeId": "0x...", "digest": "...", "explorer": "https://suiscan.xyz/testnet/tx/...", "coinType": "0x2::sui::SUI", "amountRaw": "3000000", "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake." } }, "txKindBytes": null, "quote": null, "onChain": { "onChain": true, "pledgeId": "0x...", "digest": "...", "explorer": "...", "note": "..." }, "rules": { "cancelWindowHours": 24, "finalDeadlineDaysAfterGoalEnd": 3, "demoGraceMinutes": 5, "testMoneyIsFake": true } }`
 Signed-in create goal while the test pool has no buyers: HTTP 409 `{ "error": "There are no buyers for SUI in the test pool right now, so this pledge cannot be placed. No money was taken. Try the demo, or try again later." }` and no goal is created.
 
-Heartbeat request: `{ "goalId": "...", "page": 3, "words": 450, "scrollEnd": true, "hidden": false, "idleSeconds": 2, "action": "complete" }`
+Heartbeat request: `{ "goalId": "...", "page": 3, "scrollEnd": true, "hidden": false, "idleSeconds": 2, "action": "complete" }` (no word count; the server derives it from the book text)
 Heartbeat response: `{ "activeSeconds": 52, "scrollEnd": true, "result": { "counted": true, "reason": "counted", "threshold": 46.9 }, "pagesRead": 3, "skimmedPages": [], "streak": 1 }`
 
 Start check-in response: `{ "checkin": { "id": "...", "mode": "practice", "demo": true, "questions": ["..."], "totalQuestions": 3 }, "aiConfigured": false, "note": "AI is not configured on this deployment. These are offline practice questions from the text. In demo mode a pass is recorded on testnet against the demo pledge when one exists." }`

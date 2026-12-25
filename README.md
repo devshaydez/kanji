@@ -42,7 +42,7 @@ Walrus, and only the hash goes on-chain.
 DeepBook: a real 0.5 SUI to 18 DEEP swap landed on the whitelisted DEEP_SUI
 pool: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
 
-Tests: Move 18 passed. Web/API 36 passed across 3 files. Typecheck clean.
+Tests: Move 18 passed. Web/API 57 passed across 4 files, including 21 security regression tests. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
 
 ## How it works
@@ -54,7 +54,10 @@ CI runs both suites on push (.github/workflows/ci.yml).
    refund on cancel within 24 hours if nothing has passed.
 3. Read in the app. The server times each page: scrolled to the end plus
    active time of at least 40 percent of the estimate at 230 words per
-   minute. Flings and rapid flips do not count. Skimmed pages are listed.
+   minute, with the page word count derived on the server from the actual
+   book text, never sent by the client. Flings and rapid flips do not
+   count. Skimmed pages are listed. A check-in refuses to start, and
+   refuses answers, until every page in the milestone was counted.
 4. Discuss each milestone with the AI: 3 main questions plus follow-ups,
    scored 0 to 2 on accuracy, detail and consistency, pass at 60 percent,
    one hint per question, retry with fresh questions, appeal to a human.
@@ -118,7 +121,15 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   in labelled practice mode that never claims an AI grade. Demo mode still
   runs the full cycle on testnet with a server-held demo account.
 - Without DATABASE_URL the store is in-memory and labelled as such in
-  health. Postgres schema is in db/schema.sql for Supabase.
+  health. With DATABASE_URL set, state persists to Postgres (snapshot row
+  created automatically; normalized schema in db/schema.sql for Supabase),
+  and health only claims Postgres after a load has succeeded.
+- Demo pledges come from a server demo account, so demo goals are capped:
+  one active per user, daily limits per user, connection and globally,
+  plus a balance reserve guard. The faucet funds only the signed-in
+  reader own address. A pledge id sent back after signing is verified
+  against testnet (type, reader, book, amount, shares, deadline, status)
+  before it is attached to a goal.
 - Walrus book blobs expire at epoch 673 and need renewal before then.
   Seal testnet key servers carry no availability guarantee.
 - The verifier is a single server key. It can wrongly pass or withhold a

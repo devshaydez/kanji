@@ -128,6 +128,10 @@ export interface PledgeTxInput {
   suiAmount: number;
   /** Least DBUSDC, human units, the swap may return. Defaults to 98 percent of the quote. */
   minQuoteOut?: number;
+  /** Exact pledge size in raw units. The swapped coin is split to this
+   * amount and any remainder returns to the sender, so the on-chain
+   * total matches the goal exactly and can be verified on attach. */
+  pledgeMicro?: number;
 }
 export interface BuiltPledgeTx {
   tx: Transaction;
@@ -210,19 +214,29 @@ export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx
       ...(deepCoin ? { deepCoin } : {}),
     }),
   );
+  let pledgeCoin = quoteOutCoin;
+  let remainderCoin: unknown = null;
+  if (input.pledgeMicro) {
+    const [exact, remainder] = tx.splitCoins(quoteOutCoin, [tx.pure.u64(BigInt(input.pledgeMicro))]);
+    pledgeCoin = exact;
+    remainderCoin = remainder;
+  }
   tx.moveCall({
     target: `${packageId()}::pledge::create_pledge`,
     typeArguments: [dbusdcType()],
     arguments: [
       tx.object(configId()),
-      quoteOutCoin,
+      pledgeCoin,
       tx.pure.string(input.bookId),
       tx.pure.u64(BigInt(input.milestoneCount)),
       tx.pure.u64(BigInt(input.finalDeadlineMs)),
       tx.object(CLOCK_ID),
     ],
   });
-  tx.transferObjects([baseOut, deepOut], input.sender);
+  tx.transferObjects(
+    (remainderCoin ? [baseOut, deepOut, remainderCoin] : [baseOut, deepOut]) as never[],
+    input.sender,
+  );
   return { tx, quote, minQuoteOut };
 }
 
