@@ -17,23 +17,23 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
   const goal = state.goals.find((g) => g.id === goalIdParam && g.userId === user.id);
   if (!goal) return err("Goal not found", 404);
   if (!goal.milestones.every((m) => m.status === "passed"))
-    return err("Pass every milestone first. The badge is for a finished pledge.", 409);
+    return err("Pass every milestone first. The summit badge is for reaching the top with Lofi.", 409);
   if (goal.onChain.badgeId) {
     return json({
       goal,
-      note: "Badge already minted on testnet.",
+      note: "Summit badge already minted on testnet.",
       txKindBytes: null,
       onChain: {
         onChain: true,
         badgeId: goal.onChain.badgeId,
         digest: goal.onChain.badgeDigest ?? null,
         pledgeId: goal.onChain.pledgeId ?? null,
-        note: "Badge already minted on testnet.",
+        note: "Summit badge already minted on testnet.",
       },
     });
   }
 
-  let note = "Badge earned locally. This goal was not on-chain.";
+  let note = "Summit badge earned locally. This goal was not on-chain.";
   let onChain = false;
   let digest: string | null = null;
   let explorer: string | null = null;
@@ -55,7 +55,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       onChain = true;
       goal.onChain.badgeId = result.badgeId;
       goal.onChain.badgeDigest = digest;
-      note = `Badge minted on testnet. Transaction ${digest}`;
+      note = `Summit badge minted on testnet. Transaction ${digest}`;
     } catch (e) {
       return err(`Badge mint did not go through: ${e instanceof Error ? e.message : "unknown error"}`, 502);
     }
@@ -64,7 +64,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     const tx = buildMintBadgeTx(user.address, goal.onChain.pledgeId, goal.onChain.coinType);
     const kind = await tx.build({ client: suiClient() as never, onlyTransactionKind: true });
     txKindBytes = Buffer.from(kind).toString("base64");
-    note = "Badge transaction prepared. Sponsor and sign it to mint on testnet.";
+    note = "Summit badge transaction prepared. Sponsor and sign it, then reconcile or re-read the goal.";
     return json({
       goal,
       note,
@@ -73,6 +73,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     });
   }
 
+  if (!user.badges.includes("Summit badge")) user.badges.push("Summit badge");
   if (!user.badges.includes("Finished a pledge")) user.badges.push("Finished a pledge");
   await saveState();
   return json({

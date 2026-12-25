@@ -96,6 +96,14 @@ export async function readPledge(pledgeId: string) {
   } as never);
 }
 
+export async function readTransaction(digest: string) {
+  const client = suiClient();
+  return client.getTransaction({
+    digest,
+    include: { effects: true, events: true, objectTypes: true },
+  } as never);
+}
+
 /** Find one coin object of at least minRaw, paging through the account. */
 async function pickCoin(
   address: string,

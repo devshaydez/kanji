@@ -4,6 +4,7 @@ import { getState, saveState } from "@/lib/store";
 import { demoPledgeMist, pledgeCoinType } from "@/lib/config";
 import { explorerObject, readPledge } from "@/lib/chain";
 import { fetchAndVerifyPledge } from "@/lib/pledge-verify";
+import { decorateGoal } from "@/lib/lofi";
 export const dynamic = "force-dynamic";
 async function ownGoal(id: string) {
   const user = await currentUser();
@@ -17,7 +18,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const goalIdParam = (await ctx.params).id;
   const r = await ownGoal(goalIdParam);
   if (r.error) return r.error;
-  return json({ goal: r.goal, skimmedPages: r.goal!.skimmedPages });
+  return json({ goal: decorateGoal(r.goal!), skimmedPages: r.goal!.skimmedPages });
 }
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const r = await ownGoal((await ctx.params).id);
@@ -63,5 +64,5 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     r.goal!.onChain.note = "Pledge verified on testnet and attached.";
   }
   await saveState();
-  return json({ goal: r.goal });
+  return json({ goal: decorateGoal(r.goal!) });
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 export const uid = () => randomUUID();
 export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; lastReadDay?: string; badges: string[]; settings: { reminders: boolean; leaderboardOptIn: boolean; longerCheckinTime: boolean; darkReader: boolean; fontSize: number } }
-export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: string; passedAt?: string }
+export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: string; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }
 export interface GoalOnChain {
   /** True only when a pledge object exists on testnet. */
   onChain?: boolean;
@@ -21,12 +21,12 @@ export interface GoalOnChain {
 }
 export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: GoalOnChain; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; createdIp?: string }
 export interface ReadingSession { userId: string; goalId: string; page: number; words: number; startedAt: number; lastHeartbeat: number; activeSeconds: number; scrollEnd: boolean; pageChanges: number[] }
-export interface Checkin { id: string; userId: string; goalId: string; milestoneIndex: number; mode: "ai" | "practice"; demo: boolean; questions: { q: string; hint: string }[]; answers: string[]; hintsUsed: number[]; status: string; scorePercent?: number; reasons?: string[]; createdAt: string; retryAt?: string; transcriptHash?: string; transcriptBlobId?: string; recordPassDigest?: string; legs?: Record<string, string>; extraAsked?: boolean }
+export interface Checkin { id: string; userId: string; goalId: string; milestoneIndex: number; mode: "ai" | "practice"; demo: boolean; questions: { q: string; hint: string }[]; answers: string[]; hintsUsed: number[]; status: string; scorePercent?: number; reasons?: string[]; createdAt: string; retryAt?: string; transcriptHash?: string; transcriptBlobId?: string; recordPassDigest?: string; payoutAttempts?: number; payoutError?: string; legs?: Record<string, string>; extraAsked?: boolean }
 export interface State { users: User[]; goals: Goal[]; sessions: ReadingSession[]; pageReads: { userId: string; goalId: string; page: number; activeSeconds: number; counted: boolean; at: string }[]; checkins: Checkin[]; appeals: { id: string; userId: string; checkinId: string; note: string; at: string; status: string }[]; clubs: { id: string; name: string; bookId: string; members: string[]; note: string }[]; remindersSent: string[]; outageExtendedFor: string[] }
 const seed = (): State => ({ users: [], goals: [], sessions: [], pageReads: [], checkins: [], appeals: [], remindersSent: [], outageExtendedFor: [], clubs: [
-  { id: "club-alice", name: "Wonderland in a week", bookId: "alice", members: [], note: "Short book, daily check-ins, gentle pace." },
-  { id: "club-austen", name: "Austen together", bookId: "pride-and-prejudice", members: [], note: "Four milestones, one discussion each." },
-  { id: "club-short", name: "Short books, real finishes", bookId: "yellow-wallpaper", members: [], note: "For a first finished book this month." },
+  { id: "club-alice", name: "Wonderland Yeti expedition", bookId: "alice", members: [], note: "Short book, daily check-ins, gentle pace." },
+  { id: "club-austen", name: "Austen Yeti expedition", bookId: "pride-and-prejudice", members: [], note: "Four milestones, one discussion each." },
+  { id: "club-short", name: "Short books Yeti expedition", bookId: "yellow-wallpaper", members: [], note: "For a first finished book this month." },
 ]});
 const g = globalThis as unknown as { __kanjiState?: State; __kanjiLoaded?: Promise<void>; __kanjiStoreOk?: boolean; __kanjiSaveQueue?: Promise<void> };
 if (!g.__kanjiState) g.__kanjiState = seed();

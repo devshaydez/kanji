@@ -18,8 +18,8 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
   if (!goal) return err("Goal not found", 404);
   if (goal.status === "cancelled" || goal.status === "settled")
     return err("This goal is already finished", 409);
-  if (goal.milestones.some((m) => m.status === "passed"))
-    return err("A milestone has already passed, so this pledge can no longer be cancelled in full", 409);
+  if (goal.milestones.some((m) => m.status === "passed" || m.status === "pending-payout"))
+    return err("A milestone has already passed or is waiting for payout confirmation, so this pledge can no longer be cancelled in full", 409);
   if (Date.now() - Date.parse(goal.createdAt) > 24 * 3600_000 && !goal.demo)
     return err("The 24 hour cancel window has passed", 409);
 
@@ -51,12 +51,13 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     const tx = buildCancelTx(user.address, goal.onChain.pledgeId, goal.onChain.coinType);
     const kind = await tx.build({ client: suiClient() as never, onlyTransactionKind: true });
     txKindBytes = Buffer.from(kind).toString("base64");
-    note = "Cancel transaction prepared. Sponsor and sign it to cancel on testnet. This goal is not cancelled yet.";
+    note = "Cancel transaction prepared. Sponsor and sign it, then call the reconcile route with the digest. This goal is not cancelled yet.";
     return json({
       goal,
       note,
       refundMicro: goal.pledgeMicro,
       txKindBytes,
+      reconcilePath: `/api/goals/${goal.id}/reconcile`,
       onChain: { onChain: false, digest: null, explorer: null, pledgeId: goal.onChain.pledgeId, note },
     });
   }

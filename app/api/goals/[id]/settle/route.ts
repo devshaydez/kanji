@@ -19,6 +19,13 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
   if (!goal) return err("Goal not found", 404);
   if (goal.status === "cancelled" || goal.status === "settled")
     return err("This goal is already finished", 409);
+  if (goal.milestones.some((m) => m.status === "pending-payout")) {
+    return json({
+      error: "A passed check-in is waiting for payout confirmation. Retry payout first. This goal will not be settled to charity while that share is pending.",
+      code: "pending-payout",
+      pendingMilestones: goal.milestones.filter((m) => m.status === "pending-payout").map((m) => ({ index: m.index, checkinId: m.payoutCheckinId ?? null, retryPayoutPath: m.payoutCheckinId ? `/api/checkins/${m.payoutCheckinId}/retry-payout` : null })),
+    }, 409);
+  }
   const unpassed = goal.milestones.filter((m) => m.status !== "passed");
   if (!unpassed.length)
     return err("Every milestone passed, so there is nothing to settle. Mint the completion badge instead.", 409);
@@ -56,12 +63,13 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       const tx = buildSettleTx(user.address, goal.onChain.pledgeId, goal.onChain.coinType);
       const kind = await tx.build({ client: suiClient() as never, onlyTransactionKind: true });
       txKindBytes = Buffer.from(kind).toString("base64");
-      note = "Settle transaction prepared. Sponsor and sign it to settle on testnet. This goal is not settled yet.";
+      note = "Settle transaction prepared. Sponsor and sign it, then call the reconcile route with the digest. This goal is not settled yet.";
       return json({
         goal,
         charityMicro,
         note,
         txKindBytes,
+        reconcilePath: `/api/goals/${goal.id}/reconcile`,
         onChain: { onChain: false, digest: null, explorer: null, pledgeId: goal.onChain.pledgeId, note },
       });
     } else {

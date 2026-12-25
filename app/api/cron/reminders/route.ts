@@ -1,6 +1,9 @@
 import { json, err, body } from "@/lib/http";
 import { getState, saveState } from "@/lib/store";
 import { env } from "@/lib/config";
+import { checkCronAuth } from "@/lib/cron-auth";
+import { reminderCopy } from "@/lib/lofi";
+import { attemptPayout, hasPendingPayout } from "@/lib/payout";
 import {
   buildExtendDeadlineTx,
   buildSettleTx,
@@ -8,35 +11,49 @@ import {
   signAndExecute,
 } from "@/lib/chain";
 /**
- * Cron: reminders due, outage deadline extension, settle expired pledges.
- * Requires the CRON_SECRET header when configured. Outage extension moves
- * the on-chain final deadline through the verifier when a pledge exists,
- * because a pass after the final deadline would otherwise be rejected
- * on-chain. Without a verifier or demo account it is report-only and
- * says so.
+ * Cron: Lofi reminders due, pending payout retries, outage deadline
+ * extension, settle expired pledges. Fails closed when CRON_SECRET is
+ * unset. Scheduled daily by vercel.json (free tier); Vercel sends
+ * Authorization Bearer CRON_SECRET, manual calls may use x-cron-secret.
+ * A goal with a pending payout is retried first and never settled to
+ * charity by this job while that share is still pending. Residual: the
+ * contract settle() is callable by anyone after the final deadline and
+ * cannot see an off-chain passed check-in, so a direct on-chain settle
+ * before payout confirms can still send that share to charity.
  */
-export async function POST(req: Request) {
-  const secret = env("CRON_SECRET");
-  if (secret && req.headers.get("x-cron-secret") !== secret) return err("Bad cron secret", 401);
-  const b = await body(req);
+async function run(req: Request) {
+  const auth = checkCronAuth(req);
+  if (!auth.ok) return err(auth.error, auth.status);
+  const b = req.method === "POST" ? await body(req) : {};
   const state = await getState();
   const now = Date.now();
-  const remindersDue: { userId: string; goalId: string; milestoneIndex: number; deadline: string }[] = [];
+  const remindersDue: Record<string, unknown>[] = [];
   const settled: string[] = [];
   const extended: string[] = [];
+  const payoutRetries: string[] = [];
   const reportOnly = !(env("VERIFIER_SECRET_KEY") || env("DEMO_ACCOUNT_SECRET_KEY"));
   for (const goal of state.goals) {
-    if (goal.status !== "active") continue;
+    if (goal.status !== "active" && goal.status !== "awaiting-signature") continue;
     const user = state.users.find((u) => u.id === goal.userId);
     for (const m of goal.milestones) {
-      if (m.status === "open" && user?.settings.reminders) {
+      if ((m.status === "open" || m.status === "pending-payout") && user?.settings.reminders) {
         const msLeft = Date.parse(m.deadline) - now;
-        const key = `${goal.id}:${m.index}:${new Date(now).toISOString().slice(0, 10)}`;
-        if (msLeft > 0 && msLeft < 48 * 3600_000 && !state.remindersSent.includes(key)) {
-          remindersDue.push({ userId: goal.userId, goalId: goal.id, milestoneIndex: m.index, deadline: m.deadline });
+        const overdue = msLeft <= 0;
+        const key = `${goal.id}:${m.index}:${m.status}:${new Date(now).toISOString().slice(0, 10)}`;
+        if ((overdue || msLeft < 48 * 3600_000) && !state.remindersSent.includes(key)) {
+          const copy = reminderCopy({ bookTitle: goal.bookTitle, overdue, pendingPayout: m.status === "pending-payout" });
+          remindersDue.push({ userId: goal.userId, goalId: goal.id, milestoneIndex: m.index, deadline: m.deadline, kind: m.status === "pending-payout" ? "pending-payout" : overdue ? "missed-day" : "due-soon", ...copy });
           state.remindersSent.push(key);
         }
       }
+    }
+    // Retry earned payouts before any settle decision.
+    for (const m of goal.milestones) {
+      if (m.status !== "pending-payout" || !m.payoutCheckinId) continue;
+      const checkin = state.checkins.find((c) => c.id === m.payoutCheckinId);
+      if (!checkin) { payoutRetries.push(`${goal.id}:${m.index}: pending payout has no check-in record`); continue; }
+      const result = await attemptPayout(checkin, goal, user);
+      payoutRetries.push(`${goal.id}:${m.index}: ${result.state}${result.digest ? ` ${result.digest}` : ""}`);
     }
     if (b.outage && !state.outageExtendedFor.includes(goal.id)) {
       const extendMs = Math.min(7, Math.max(1, Number(b.outageDays ?? 1))) * 86400_000;
@@ -58,12 +75,16 @@ export async function POST(req: Request) {
           label = `${goal.id}: deadlines extended locally only, verifier not configured for the on-chain extension`;
         }
       }
-      for (const m of goal.milestones) if (m.status === "open") m.deadline = new Date(Date.parse(m.deadline) + extendMs).toISOString();
+      for (const m of goal.milestones) if (m.status === "open" || m.status === "pending-payout") m.deadline = new Date(Date.parse(m.deadline) + extendMs).toISOString();
       goal.finalDeadline = new Date(newFinalMs).toISOString();
       state.outageExtendedFor.push(goal.id);
       extended.push(label);
     }
     if (now > Date.parse(goal.finalDeadline)) {
+      if (hasPendingPayout(goal)) {
+        settled.push(`${goal.id}: expired but not settled, a passed check-in is pending payout confirmation`);
+        continue;
+      }
       if (reportOnly) { settled.push(`${goal.id}: expired, report only (no verifier or demo account configured)`); continue; }
       if (goal.onChain.pledgeId) {
         const kp = keypairFromEnv(goal.demo ? "DEMO_ACCOUNT_SECRET_KEY" : "VERIFIER_SECRET_KEY");
@@ -87,5 +108,7 @@ export async function POST(req: Request) {
     }
   }
   await saveState();
-  return json({ remindersDue, extended, settled, reportOnly, note: reportOnly ? "Report only: no verifier or demo account is configured, so no on-chain settle was attempted. Reminders are listed for the sender to deliver." : "Reminders are listed for the sender to deliver." });
+  return json({ remindersDue, extended, settled, payoutRetries, reportOnly, note: reportOnly ? "Report only for settle: no verifier or demo account is configured. Reminders are listed for the sender to deliver." : "Reminders are listed for the sender to deliver." });
 }
+export async function GET(req: Request) { return run(req); }
+export async function POST(req: Request) { return run(req); }

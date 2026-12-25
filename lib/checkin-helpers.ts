@@ -32,7 +32,31 @@ export async function milestoneExcerpt(goal: Goal, milestoneIndex: number): Prom
  * real demo pledge records on testnet through the verifier, so the full
  * cycle is proven with demo test money.
  */
-export async function recordPassLegs(checkin: Checkin, goal: Goal): Promise<Record<string, string>> {
+export type RecordPassExecutor = (input: {
+  checkin: Checkin;
+  goal: Goal;
+  transcriptHash: string;
+}) => Promise<{ digest: string; explorer: string }>;
+
+/** Default executor: verifier signs record_pass on testnet. */
+export const executeRecordPass: RecordPassExecutor = async ({ checkin, goal, transcriptHash }) => {
+  const kp = keypairFromEnv("VERIFIER_SECRET_KEY");
+  if (!kp) throw new Error("verifier not configured");
+  const tx = buildRecordPassTx(
+    kp.toSuiAddress(),
+    goal.onChain.pledgeId!,
+    checkin.milestoneIndex,
+    transcriptHash,
+    goal.onChain.coinType,
+  );
+  return signAndExecute(tx, kp);
+};
+
+export async function recordPassLegs(
+  checkin: Checkin,
+  goal: Goal,
+  executor: RecordPassExecutor = executeRecordPass,
+): Promise<Record<string, string>> {
   const transcript = JSON.stringify({
     book: goal.bookTitle,
     milestone: checkin.milestoneIndex,
@@ -40,9 +64,14 @@ export async function recordPassLegs(checkin: Checkin, goal: Goal): Promise<Reco
     scorePercent: checkin.scorePercent,
     at: new Date().toISOString(),
   });
-  const hash = createHash("sha256").update(transcript).digest("hex");
+  const hash = checkin.transcriptHash || createHash("sha256").update(transcript).digest("hex");
   checkin.transcriptHash = hash;
-  const legs: Record<string, string> = { transcriptHash: hash, onChain: "false" };
+  const legs: Record<string, string> = { ...(checkin.legs ?? {}), transcriptHash: hash, onChain: checkin.recordPassDigest ? "true" : "false" };
+  if (checkin.recordPassDigest) {
+    legs.recordPass = `recorded on testnet, transaction ${checkin.recordPassDigest}`;
+    legs.recordPassDigest = checkin.recordPassDigest;
+    return legs;
+  }
   const c = configStatus();
 
   if (checkin.mode === "practice" && !goal.demo) {
@@ -56,7 +85,7 @@ export async function recordPassLegs(checkin: Checkin, goal: Goal): Promise<Reco
     return legs;
   }
 
-  try {
+  if (!checkin.transcriptBlobId) try {
     const encrypted = await sealEncryptTranscript(goal.onChain.pledgeId, transcript);
     legs.seal = "transcript encrypted";
     try {
@@ -70,28 +99,20 @@ export async function recordPassLegs(checkin: Checkin, goal: Goal): Promise<Reco
     legs.seal = `encryption failed: ${e instanceof Error ? e.message : "unknown"}. Answers are not uploaded anywhere.`;
   }
 
-  if (c.verifier) {
+  if (c.verifier || executor !== executeRecordPass) {
     try {
-      const kp = keypairFromEnv("VERIFIER_SECRET_KEY")!;
-      const tx = buildRecordPassTx(
-        kp.toSuiAddress(),
-        goal.onChain.pledgeId,
-        checkin.milestoneIndex,
-        hash,
-        goal.onChain.coinType,
-      );
-      const { digest, explorer } = await signAndExecute(tx, kp);
+      const { digest, explorer } = await executor({ checkin, goal, transcriptHash: hash });
       checkin.recordPassDigest = digest;
       legs.onChain = "true";
       legs.recordPass = `recorded on testnet, transaction ${digest}`;
       legs.recordPassDigest = digest;
       legs.recordPassExplorer = explorer;
     } catch (e) {
-      legs.recordPass = `failed: ${e instanceof Error ? e.message : "unknown"}`;
+      legs.recordPass = `pending payout: record_pass did not confirm (${e instanceof Error ? e.message : "unknown"}). The check-in pass is saved and payout can be retried.`;
     }
   } else {
     legs.recordPass =
-      "verifier not configured: pass is recorded here only, share is not released on testnet yet";
+      "pending payout: verifier not configured, so the share is not released on testnet yet. The check-in pass is saved and payout can be retried.";
   }
   return legs;
 }

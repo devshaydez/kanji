@@ -13,13 +13,13 @@ Kanji
 ## One-line pitch
 
 ```
-Kanji lets you pledge test money to finish a book and earn it back by proving, in a short AI discussion, that you actually read each part.
+Bet on yourself. Rebuild your reading habit with the Yeti. Kanji lets you pledge test money to finish a book and earn it back by proving, in a short discussion with Lofi, that you actually read each part.
 ```
 
 ## Description
 
 ```
-Kanji is a reading pledge app for people rebuilding a reading habit. You pick a free public-domain book, set a goal, and pledge an amount that locks on Sui testnet. The pledge splits equally across milestones. You read inside the app while the server times each page, so skimming and rapid flipping do not count. At each milestone you discuss what you read with an AI that scores accuracy, detail and consistency. Pass, and that share returns to you at once through the Move contract. Miss the final deadline, and only the unpassed shares go to charity. Cancel within 24 hours for a full refund if nothing has passed. Finish the book for a non-transferable badge and a shareable completion card.
+Kanji is a reading pledge app for people rebuilding a reading habit with Lofi the Yeti as reading companion. You pick a free public-domain book, set a goal, and pledge an amount that locks on Sui testnet. The pledge splits equally across milestones. You read inside the app while the server times each page, so skimming and rapid flipping do not count. At each milestone you discuss what you read with Lofi, who scores accuracy, detail and consistency without shaming. A passed check-in becomes pending payout and counts as returned only when the Move contract confirms it, with a retry path if that call fails. Each confirmed milestone moves Lofi one camp up the mountain. Miss the final deadline, and only the unfinished shares go to the Lofi Foundation, shown clearly before pledging. Cancel within 24 hours for a full refund if nothing has passed. Finish the book for the non-transferable summit badge and a shareable completion card. Clubs climb together as Yeti expeditions. There is no LOFI token.
 
 Books live on Walrus testnet (18 Project Gutenberg titles uploaded and served through the API). Check-in transcripts are Seal-encrypted, stored on Walrus, and only a hash goes on-chain. Sign-in is Google through Enoki zkLogin, and the interface never shows account or fee mechanics. Test money is fake and everything runs on testnet.
 
@@ -53,7 +53,7 @@ DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHw
 
 ```
 Move package on Sui testnet with 18 passing unit tests: pledge, pass, cancel, extend, settle, badge, Seal policy.
-API backend live on Vercel with 30 routes and 57 passing tests: library, goals, server-timed reading, AI check-ins, dashboard data, clubs, streak leaderboard, reminders and settle job, delete-my-data.
+API backend live on Vercel with 33 routes and 68 passing tests: library, goals, server-timed reading, Lofi check-ins with pending-payout retry, cancel and settle reconcile, dashboard mountain state, Yeti expedition clubs, streak leaderboard, fail-closed daily cron, delete-my-data.
 18 Gutenberg books on Walrus testnet, served with source labels, expiry recorded.
 Seal-encrypted transcripts on Walrus, hash only on-chain, wrong signer denied in testing.
 Demo mode with minute-scale deadlines that runs the full cycle on testnet.
@@ -66,7 +66,7 @@ Typed client SDK and a frontend brief so the design integration is mechanical.
 The DeepBook SUI_DBUSDC test pool has no bids right now, so signed-in pledges are refused with a plain error and no money is taken. Live pledge proof ran in demo test SUI, labelled as such. The contract runs on DBUSDC with no change once liquidity exists.
 The charity address is a labelled placeholder until the organisers provide the real Lofi Foundation address.
 Google sign-in, Enoki sponsoring and Gemini grading need their free keys set in env. Without them the API says so and check-ins run in labelled practice mode.
-Frontend design is pending integration. No finished consumer UI is claimed.
+Frontend design and app screens are supplied by Shay and pending integration. No finished consumer UI is claimed. No Lofi artwork is used; the team will be asked before any artwork use. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.
 ```
 
 ## Lead contact
@@ -80,5 +80,5 @@ Contact handle: [Shay to fill]
 ## Logo
 
 ```
-[Shay to supply square JPG or PNG. No Lofi character or logo is used.]
+[Shay to supply square JPG or PNG. No Lofi artwork or logo is used without asking the Lofi team first.]
 ```

@@ -19,6 +19,14 @@ export async function POST(req: Request) {
   const milestone = goal.milestones[milestoneIndex];
   if (!milestone) return err("Milestone not found", 404);
   if (milestone.status === "passed") return err("This milestone already passed", 409);
+  if (milestone.status === "pending-payout") {
+    return json({
+      error: "You already passed this check-in. Payout is pending confirmation, so do not redo it. Retry payout instead.",
+      code: "pending-payout",
+      checkinId: milestone.payoutCheckinId ?? null,
+      retryPayoutPath: milestone.payoutCheckinId ? `/api/checkins/${milestone.payoutCheckinId}/retry-payout` : null,
+    }, 409);
+  }
   const gate = readingGate(goal, milestone);
   if (!gate.ok) return json({ error: gate.message, missingPages: gate.missingPages, skimmedPages: gate.skimmedPages }, 403);
   const recentFail = state.checkins.filter((c) => c.goalId === goal.id && c.milestoneIndex === milestoneIndex && c.status === "failed" && c.retryAt && Date.parse(c.retryAt) > Date.now()).pop();
@@ -38,8 +46,8 @@ export async function POST(req: Request) {
   const note =
     mode === "practice"
       ? goal.demo
-        ? "AI is not configured on this deployment. These are offline practice questions from the text. In demo mode a pass is recorded on testnet against the demo pledge when one exists."
-        : "AI is not configured on this deployment. These are offline practice questions from the text. A practice pass does not release any share."
-      : "Your answers are sent to the AI provider to score. On the free tier the provider may use prompts to improve its service, so do not put personal details in answers.";
-  return json({ checkin: { id: checkin.id, mode, demo: goal.demo, questions: questions.map((q) => q.q), totalQuestions: questions.length }, aiConfigured: c.gemini, note }, 201);
+        ? "Practice mode: AI is not configured, so Lofi is not grading this. These are offline practice questions from the text. In demo mode a pass is recorded on testnet against the demo pledge when one exists, and only counts as passed once that confirms."
+        : "Practice mode: AI is not configured, so Lofi is not grading this. These are offline practice questions from the text. A practice pass does not release any share and does not mark a milestone passed."
+      : "Lofi the Yeti is your reading companion for this check-in. Your answers are sent to the AI provider to score. On the free tier the provider may use prompts to improve its service, so do not put personal details in answers.";
+  return json({ checkin: { id: checkin.id, mode, demo: goal.demo, questions: questions.map((q) => q.q), totalQuestions: questions.length }, aiConfigured: c.gemini, companion: mode === "ai" ? "Lofi the Yeti" : null, note }, 201);
 }

@@ -11,8 +11,10 @@ placeholder the Lofi address.
 ## 0:00 to 0:30 Problem
 
 Screen: title card or repo README top.
-Say: "We want to read and we do not. Kanji makes finishing a book worth
-money you already pledged, and makes faking harder than reading."
+Say: "Bet on yourself. Rebuild your reading habit with the Yeti. Kanji
+lets you pledge test money to finish a book, discuss each part with
+Lofi, and earn each share back camp by camp. It discourages faking; it
+does not claim faking is impossible."
 
 ## 0:30 to 1:15 Sign in, pick a book, pledge
 
@@ -20,8 +22,9 @@ Screen: demo sign-in through the API or frontend, library list from
 /api/books, goal creation response showing the on-chain leg and explorer
 link. Open the create transaction on Suiscan.
 Say: "Sign-in is Google through Enoki, with no account mechanics shown. The
-pledge locks on Sui testnet and splits equally across milestones. Test
-money is fake."
+pledge locks on Sui testnet and splits equally across milestones. Before
+pledging, the app shows plainly that unfinished shares go to the Lofi
+Foundation and test money is fake. There is no LOFI token."
 
 ## 1:15 to 2:30 Read, discuss, get money back
 
@@ -30,14 +33,20 @@ active seconds reaching the threshold, a skimmed page rejected, check-in
 questions and answers, pass result, record_pass transaction on Suiscan,
 dashboard locked and returned totals changing.
 Say: "The server times each page. Scrolling to the end is not enough, and
-rapid flipping does not count. The discussion is scored on accuracy, detail
-and consistency, and a pass returns that share at once."
+rapid flipping does not count. Lofi scores the discussion on accuracy,
+detail and consistency. A pass becomes pending payout first and counts
+as returned only when record_pass confirms; if that fails, payout can be
+retried without redoing the check-in. Each confirmed camp moves Lofi up
+the mountain."
 
 ## 2:30 to 3:15 Missed goal goes to charity
 
-Screen: settle transaction after a one-minute demo deadline, charity
+Screen: settle transaction after a one-minute demo deadline, Lofi Foundation
 placeholder balance change, evidence table in chain/CHAIN.md.
-Say: "After the final deadline anyone can settle. Only unpassed shares move.
+Say: "After the final deadline anyone can settle. Only unpassed shares move
+to the Lofi Foundation. A missed day is never shamed: Lofi is waiting at
+camp. Clubs climb together as a Yeti expedition, and finishing earns the
+summit badge."
 In our evidence run the reader earned one share back and exactly the two
 unpassed shares settled. The charity address here is a labelled placeholder
 until the organisers provide the real one."

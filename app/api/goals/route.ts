@@ -5,6 +5,7 @@ import { bookById, estPages } from "@/lib/books-data";
 import { fetchBookText } from "@/lib/books-text";
 import { demoCapError, demoBalanceOk } from "@/lib/demo-caps";
 import { planGoal } from "@/lib/rules";
+import { decorateGoal, pledgeDisclosure, TAGLINE } from "@/lib/lofi";
 import {
   SUI_TYPE,
   configStatus,
@@ -25,7 +26,7 @@ export async function GET() {
   const user = await currentUser();
   if (!user) return err("Sign in first", 401);
   const state = await getState();
-  return json({ goals: state.goals.filter((g) => g.userId === user.id) });
+  return json({ tagline: TAGLINE, disclosure: pledgeDisclosure(), goals: state.goals.filter((g) => g.userId === user.id).map(decorateGoal) });
 }
 /**
  * Create a goal and its pledge.
@@ -120,7 +121,7 @@ export async function POST(req: Request) {
           const state = await getState();
           state.goals.push(goal);
           await saveState();
-          return json({ goal, txKindBytes: null, quote: null, onChain: { onChain: false, pledgeId: null, digest: null, explorer: null, coinType: null, amountRaw: null, note: goal.onChain.note }, configured: c, rules: { cancelWindowHours: 24, finalDeadlineDaysAfterGoalEnd: 3, demoGraceMinutes: graceMs / 60_000, testMoneyIsFake: true } }, 201);
+          return json({ goal: decorateGoal(goal), disclosure: pledgeDisclosure(), tagline: TAGLINE, txKindBytes: null, quote: null, onChain: { onChain: false, pledgeId: null, digest: null, explorer: null, coinType: null, amountRaw: null, note: goal.onChain.note }, configured: c, rules: { cancelWindowHours: 24, finalDeadlineDaysAfterGoalEnd: 3, demoGraceMinutes: graceMs / 60_000, testMoneyIsFake: true } }, 201);
         }
         const tx = buildDemoPledgeTx({
           sender: kp.toSuiAddress(),
@@ -190,7 +191,9 @@ export async function POST(req: Request) {
   await saveState();
   return json(
     {
-      goal,
+      goal: decorateGoal(goal),
+      disclosure: pledgeDisclosure(),
+      tagline: TAGLINE,
       txKindBytes,
       quote,
       onChain: {

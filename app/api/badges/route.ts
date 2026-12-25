@@ -3,7 +3,8 @@ import { currentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 const CATALOG = [
   { id: "Finished a book", how: "Count every page of a book." },
-  { id: "Finished a pledge", how: "Pass every milestone in a goal." },
+  { id: "Summit badge", how: "Pass every milestone in a goal and reach the summit with Lofi." },
+  { id: "Finished a pledge", how: "Legacy name for the summit badge." },
 ];
 export async function GET() {
   const user = await currentUser();

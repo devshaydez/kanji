@@ -2,7 +2,9 @@ import { json, err, body, rateLimit } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { getState, saveState } from "@/lib/store";
 import { aiScore, practiceScore } from "@/lib/ai";
-import { milestoneExcerpt, recordPassLegs } from "@/lib/checkin-helpers";
+import { milestoneExcerpt } from "@/lib/checkin-helpers";
+import { attemptPayout } from "@/lib/payout";
+import { decorateGoal, mountainState } from "@/lib/lofi";
 import { readingGate } from "@/lib/reading-gate";
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const goalIdParam = (await ctx.params).id;
@@ -55,13 +57,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   checkin.scorePercent = verdict.percent;
   checkin.reasons = verdict.reasons;
   const milestone = goal.milestones[checkin.milestoneIndex];
+  let payout = null;
   if (verdict.pass) {
-    checkin.status = "passed";
-    milestone.status = "passed";
-    milestone.passedAt = new Date().toISOString();
-    if (checkin.mode === "ai" || goal.demo) goal.returnedMicro += milestone.shareMicro;
-    checkin.legs = await recordPassLegs(checkin, goal);
-    if (goal.milestones.every((m) => m.status === "passed")) { goal.status = "completed"; if (!user.badges.includes("Finished a pledge")) user.badges.push("Finished a pledge"); }
+    // Pending first. Milestone becomes passed and counted as returned
+    // only when record_pass confirms with a digest. Practice on a real
+    // goal marks nothing passed and pends nothing.
+    payout = await attemptPayout(checkin, goal, user);
+    checkin.legs = payout.legs ?? checkin.legs;
   } else {
     checkin.status = "failed";
     const waitMs = goal.demo ? 60_000 : 3600_000;
@@ -71,7 +73,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   return json({
     checkinId: checkin.id, passed: verdict.pass, percent: verdict.percent, reasons: verdict.reasons, mode: checkin.mode, demo: goal.demo,
     retryAt: checkin.retryAt ?? null, retryNote: verdict.pass ? null : goal.demo ? "Demo mode: retry in 1 minute with fresh questions." : "Retry in 1 hour with fresh questions. Reread the part first.",
-    shareMicro: milestone.shareMicro, legs: checkin.legs ?? null, goal,
+    shareMicro: milestone.shareMicro, legs: checkin.legs ?? null, goal: decorateGoal(goal),
+    milestoneStatus: milestone.status,
+    payoutState: payout?.state ?? null,
+    payoutNote: payout?.note ?? null,
+    retryPayoutPath: milestone.status === "pending-payout" ? `/api/checkins/${checkin.id}/retry-payout` : null,
+    mountain: mountainState(goal),
     onChain: {
       onChain: Boolean(checkin.recordPassDigest),
       digest: checkin.recordPassDigest ?? null,
@@ -79,6 +86,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       pledgeId: goal.onChain.pledgeId ?? null,
       transcriptBlobId: checkin.transcriptBlobId ?? null,
     },
-    practiceNote: checkin.mode === "practice" ? (goal.demo ? (checkin.recordPassDigest ? "Practice result in demo mode, recorded on testnet against the demo pledge. Demo test money is fake." : "Practice result in demo mode. The share is shown as returned locally for the demo cycle. Nothing was released on-chain.") : "Practice result only. AI is not configured, so no share was released by this.") : null,
+    practiceNote: checkin.mode === "practice" ? (goal.demo ? (checkin.recordPassDigest ? "Practice result in demo mode, recorded on testnet against the demo pledge. Demo test money is fake. Practice is not Lofi grading." : "Practice result in demo mode. Nothing was released on-chain unless a digest is shown. Practice is not Lofi grading.") : "Practice result only. AI is not configured, Lofi is not grading, and no milestone was marked passed or pending payout.") : null,
   });
 }

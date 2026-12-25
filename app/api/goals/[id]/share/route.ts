@@ -1,6 +1,7 @@
 import { json, err } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { getState } from "@/lib/store";
+import { mountainState, TAGLINE } from "@/lib/lofi";
 export const dynamic = "force-dynamic";
 /** Data for a shareable completion card. Rendering is the frontend's job. */
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -16,7 +17,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       pagesCounted: goal.pagesRead.length, totalPages: goal.totalPages,
       milestonesPassed: goal.milestones.filter((m) => m.status === "passed").length,
       milestonesTotal: goal.milestones.length,
-      headline: goal.status === "completed" ? `I finished ${goal.bookTitle}` : `I am reading ${goal.bookTitle}`,
+      headline: goal.status === "completed" ? `I reached the summit of ${goal.bookTitle} with Lofi` : `I am climbing ${goal.bookTitle} with Lofi`,
+      tagline: TAGLINE, mountain: mountainState(goal),
     },
   });
 }
