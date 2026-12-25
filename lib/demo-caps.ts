@@ -9,7 +9,7 @@ import type { Goal } from "./store";
  */
 export const DEMO_CAPS = {
   activePerUser: 1,
-  activePerIp: 3,
+  activePerIp: 6,
   createdPerUserPerDay: 6,
   createdPerIpPerDay: 20,
   createdGlobalPerDay: 100,

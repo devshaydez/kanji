@@ -117,8 +117,14 @@ async function main() {
     console.log("voice", JSON.stringify(out.voiceFirstAnswer).slice(0, 500));
     if (voice.data.passed !== undefined && !voice.data.nextQuestion) result = voice.data;
   }
+  const bank = [
+    "John is a physician and very practical, he has no patience for superstition or fancy, and he laughs at his wife about everything. He does not believe she is really sick, he calls it a temporary nervous depression with a slight hysterical tendency, so his medical view makes her doubt herself and she has to hide how bad she feels.",
+    "They rented a big colonial mansion for the summer, a hereditary estate with hedges, walls and gates that lock, separate little houses for gardeners, and a lovely garden. The narrator thinks it is the most beautiful place, but she also feels something queer and strange about it, as if it were haunted or had been empty too long.",
+    "She is forbidden to work, and her husband and her brother, who is also a physician, both say the same, so she writes in secret and it exhausts her to be so sly. I think the rest cure is making her worse because she is isolated, treated like a child, and denied the writing and company she asks for, while John keeps laughing off her fears.",
+    "What stayed with me is how she disagrees in her heart but cannot say so openly. She says she personally disagrees with their ideas and thinks congenial work with excitement and change would do her good, but she has no one to talk to and John says the very worst thing she can do is think about her condition.",
+  ];
   for (let i = 0; i < 6 && !result; i++) {
-    const answer = `From what I read: ${sentences[i % sentences.length]} ${sentences[(i + 2) % sentences.length]} That stayed with me because it shows what the narrator is dealing with here.`;
+    const answer = bank[i % bank.length];
     const r = (await a.post(`/api/checkins/${checkin.checkin.id}/answer`, { answer })).data;
     if (r.nextQuestion) { console.log("next q:", r.nextQuestion); continue; }
     result = r;
@@ -134,26 +140,26 @@ async function main() {
   const cancelled = (await a.post(`/api/goals/${goal.id}/cancel`, {}, [200, 409])).data;
   out.cancelMainGoal = cancelled.onChain ?? cancelled.error ?? null;
 
-  const dGoal = (await a.post("/api/goals", {
-    bookId: "yellow-wallpaper", pledgeDollars: 5, milestoneCount: 2, demo: true, demoMinutes: 1,
+  const dGoal = (await b.post("/api/goals", {
+    bookId: "yellow-wallpaper", pledgeDollars: 5, milestoneCount: 2, demo: true, demoMinutes: 1, demoGraceMinutes: 0,
   })).data;
   out.disputeGoal = { id: dGoal.goal.id, onChain: dGoal.onChain, finalDeadline: dGoal.goal.finalDeadline };
   console.log("dispute goal", dGoal.goal.id, dGoal.onChain);
   const waitMs = Date.parse(dGoal.goal.finalDeadline) - Date.now() + 2000;
   if (waitMs > 0) { console.log(`waiting ${Math.ceil(waitMs / 1000)}s into grace`); await sleep(waitMs); }
 
-  const settleEarly = await a.post(`/api/goals/${dGoal.goal.id}/settle`, {}, [409]);
+  const settleEarly = await b.post(`/api/goals/${dGoal.goal.id}/settle`, {}, [409]);
   out.settleInGrace = { status: settleEarly.status, error: settleEarly.data.error };
   console.log("settle in grace refused", out.settleInGrace);
 
-  const dispute = (await a.post("/api/disputes", {
+  const dispute = (await b.post("/api/disputes", {
     goalId: dGoal.goal.id, milestoneIndex: 0,
     reason: "I read this section and the check-in was cut off by the deadline; asking for a human review.",
   })).data;
   out.dispute = { id: dispute.dispute.id, status: dispute.dispute.status, onChain: dispute.onChain };
   console.log("dispute", out.dispute);
 
-  const settleHeld = await a.post(`/api/goals/${dGoal.goal.id}/settle`, {}, [409]);
+  const settleHeld = await b.post(`/api/goals/${dGoal.goal.id}/settle`, {}, [409]);
   out.settleUnderDispute = { status: settleHeld.status, error: settleHeld.data.error };
 
   const secretFile = process.env.REVIEWER_SECRET_FILE;
@@ -162,7 +168,7 @@ async function main() {
     const r = await fetch(`${BASE}/api/disputes/${dispute.dispute.id}/resolve`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-reviewer-secret": secret },
-      body: JSON.stringify({ decision: "upheld", note: "Reviewer confirmed the reading record." }),
+      body: JSON.stringify({ upheld: true, note: "Reviewer confirmed the reading record." }),
     });
     const data = await r.json().catch(() => ({}));
     out.disputeResolve = { status: r.status, disputeStatus: data.dispute?.status, onChain: data.onChain, error: data.error ?? null };

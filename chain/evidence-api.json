@@ -153,5 +153,116 @@
     "tests": "36 passed, 3 files (vitest)",
     "typecheck": "tsc --noEmit clean",
     "build": "NEXT_TEST_WASM=1 npx next build --webpack clean, 30 routes including /api/goals/[id]/badge"
+  },
+  "expandedCycle": {
+    "at": "2026-12-25T20:23:29.117Z",
+    "base": "https://kanji-api-tau.vercel.app",
+    "health": {
+      "packageId": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
+      "store": "postgres",
+      "reviewerCap": true,
+      "gemini": true
+    },
+    "expedition": {
+      "id": "bc7398f9-70af-47ea-98a4-cdd32148e1e7",
+      "inviteCode": "dfa00b432c44"
+    },
+    "expeditionJoinedMembers": 2,
+    "goal": {
+      "id": "c30fc3cc-9d90-4b72-a0ef-1477507ead87",
+      "onChain": {
+        "onChain": true,
+        "pledgeId": "0x8dfb577c8f44f20faa713434c00763daf279d02f9c75e1c0bdd5d2d2d6597493",
+        "digest": "CUdkde3MyJGdFWhRtDpWKtUkHsRrKibmkuCSxoD5cEBd",
+        "explorer": "https://suiscan.xyz/testnet/tx/CUdkde3MyJGdFWhRtDpWKtUkHsRrKibmkuCSxoD5cEBd",
+        "coinType": "0x2::sui::SUI",
+        "amountRaw": "3000000",
+        "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
+      },
+      "grace": {
+        "finalDeadline": "2026-12-25T20:58:34.931Z",
+        "graceEndsAt": "2026-12-27T20:58:34.931Z",
+        "settleOpensAt": "2026-12-27T20:58:34.931Z",
+        "inGrace": false,
+        "disputeWindowOpen": true,
+        "settleTimeReached": false,
+        "graceHours": 48,
+        "note": "After the final deadline there is a 48-hour grace period to dispute a result before anything settles to charity."
+      }
+    },
+    "vouch": {
+      "id": "903638d2-e9cf-4893-bd08-0b9b892172f4",
+      "milestoneStatus": "open",
+      "note": "A vouch is support from a fellow climber. It backs the AI check-in, it does not replace it, pass the milestone, or move any money."
+    },
+    "journal": {
+      "id": "b6ab4ce7-4ed7-4eb1-bc55-64754ad78b2b",
+      "blobId": "filpVt2p8KYWLcykPG92Aav4OU_nO_ToaCbw2vn6Vps"
+    },
+    "journalReadBackMatches": true,
+    "journalWrongOwnerStatus": 404,
+    "checkinMode": "ai",
+    "voiceFirstAnswer": {
+      "status": 200,
+      "transcript": "The narrator is staying in a rented house for the summer because her husband John, who is a doctor, believes she needs rest for her nerves. She describes the house as beautiful, but strange and isolated, and she is not allowed to work or write, which already makes her uneasy.",
+      "nextQuestion": "You mentioned how uneasy she feels about not being allowed to work or write, which makes me wonder—since John is a physician and her husband, how do you think his practical, scientific profession might actually be affecting her recovery?",
+      "error": null
+    },
+    "checkinResult": {
+      "passed": false,
+      "mode": "ai",
+      "percent": 50,
+      "pendingPayout": false,
+      "onChain": {
+        "onChain": false,
+        "digest": null,
+        "explorer": null,
+        "pledgeId": "0x8dfb577c8f44f20faa713434c00763daf279d02f9c75e1c0bdd5d2d2d6597493",
+        "transcriptBlobId": null
+      },
+      "legs": null
+    },
+    "cancelMainGoal": {
+      "onChain": true,
+      "digest": "7eUxt835Ujp1XqYDbp1AY2PcMg1A9Aif2TZQq9kymM26",
+      "explorer": "https://suiscan.xyz/testnet/tx/7eUxt835Ujp1XqYDbp1AY2PcMg1A9Aif2TZQq9kymM26",
+      "pledgeId": "0x8dfb577c8f44f20faa713434c00763daf279d02f9c75e1c0bdd5d2d2d6597493",
+      "note": "Cancelled on testnet. Transaction 7eUxt835Ujp1XqYDbp1AY2PcMg1A9Aif2TZQq9kymM26"
+    },
+    "disputeGoal": {
+      "id": "960b48f4-26a1-486f-a70a-a73b13a860f9",
+      "onChain": {
+        "onChain": true,
+        "pledgeId": "0xed4f02e7fcb3c9625c324038269f32f9f03ad17302b0d067a801d806ee3b5e01",
+        "digest": "8N6sRQ6byirAqmw6UTe5YZpWTct637hE8bCT5JhZQANn",
+        "explorer": "https://suiscan.xyz/testnet/tx/8N6sRQ6byirAqmw6UTe5YZpWTct637hE8bCT5JhZQANn",
+        "coinType": "0x2::sui::SUI",
+        "amountRaw": "3000000",
+        "note": "Demo pledge is on testnet: 3000000 mist of demo test SUI, placed directly with no swap. Test money is fake."
+      },
+      "finalDeadline": "2026-12-25T20:31:01.987Z"
+    },
+    "settleInGrace": {
+      "status": 409,
+      "error": "Settlement is held during the 48-hour grace period. It opens at 2026-12-27T20:31:01.987Z. Dispute a result before then if it looks wrong."
+    },
+    "dispute": {
+      "id": "0228efbb-8d15-44e9-9eb8-9392df83c538",
+      "status": "open"
+    },
+    "settleUnderDispute": {
+      "status": 409,
+      "error": "A dispute is open on this goal. Settlement is held until a person reviews it. Lofi is holding your place at camp."
+    },
+    "disputeResolve": {
+      "status": 400,
+      "error": "Send upheld true to pay the share, or false to let the result stand."
+    },
+    "dashboardTotals": {
+      "lockedMicro": 5000000,
+      "returnedMicro": 5000000,
+      "charityMicro": 0,
+      "pendingPayoutMicro": 0
+    }
   }
 }
