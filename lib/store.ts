@@ -60,7 +60,7 @@ export async function getState(): Promise<State> {
   // Serverless instances each cache a snapshot; without periodic reload
   // a stale instance can overwrite newer users and goals on save.
   // Reload at most every 1.5s per instance, at request start.
-  if (process.env.DATABASE_URL && g.__kanjiLoaded && Date.now() - (g.__kanjiLoadedAt ?? 0) > 1500) {
+  if (process.env.DATABASE_URL && g.__kanjiLoaded && Date.now() - (g.__kanjiLoadedAt ?? 0) > 250) {
     g.__kanjiLoaded = undefined;
   }
   if (process.env.DATABASE_URL && !g.__kanjiLoaded) {
@@ -99,7 +99,8 @@ export async function reloadState(): Promise<State> {
 }
 export async function saveState(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
-  await getState();
+  // Save the in-memory state the caller just mutated. Reloading here
+  // would replace it with the pre-mutation snapshot and lose the write.
   const run = async () => {
     const { pool, store } = await pgStore();
     try { await store.save(g.__kanjiState!); g.__kanjiStoreOk = true; g.__kanjiLoadedAt = Date.now(); }
