@@ -104,6 +104,18 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 - Vouch: `POST /api/expeditions/:id/vouch` with `{ goalId, milestoneIndex, note }` for a fellow member milestone. Once per member per milestone, never self, members only. Response returns `vouchCount` and the unchanged `milestoneStatus`.
 - Show vouches as support at the camp: dashboard goals carry `vouches` and `vouchNote`. Copy must say a vouch supports the AI check-in; it does not replace it, pass the milestone, or move money. Never present vouch count as a score or payout signal.
 
+## Uploaded material and group reading
+
+- Upload: `POST /api/materials` multipart with `file` (PDF, EPUB, DOCX or text, up to 4MB), optional `title`, and `rightsConfirmation` set to "true". The checkbox copy is exact: "I have the right to share this material with my group in Kanji." Without it the upload is refused. Show that refusal plainly.
+- The server splits the file into pages with server word counts. Scanned PDFs are read with text recognition (up to 30 pages); the response `ocr` flag and `ocrNote` must show so readers know names and numbers can be misread. Upload can take a while: show progress and never claim success before the response.
+- Storage copy: Seal-encrypted on Walrus; only the owner and members of a group it is shared with can open it. `GET /api/materials` lists mine and shared; `GET /api/materials/:id/pages?from=&count=` reads pages; `GET /api/materials/:id/download` returns the original file for owner and members only.
+- Solo goal on an upload: `POST /api/goals` with `{ materialId, pledgeDollars, milestoneCount, days }`. Reader, heartbeat, check-in (voice and typing) work exactly like library books; Lofi questions come from the uploaded pages.
+- Group create: `POST /api/expeditions` with `{ materialId or bookId, name, pledgeDollars, pagesPerSession, days, endDate, milestoneCount }`. Creator sets material, schedule and pledge amount. Invite: `POST /api/expeditions/:id/invite` mints a code; join with `{ inviteCode }`; decline with `PATCH /api/expeditions/:id/invite`. Share existing upload to a group: `POST /api/materials/:id/share` with `{ expeditionId }` (owner only).
+- Group goal: `POST /api/goals` with `{ expeditionId }` inherits material, schedule and pledge amount. Copy must say each member locks their own pledge and one person missing does not affect anyone else's money. Unfinished shares go to the Lofi Foundation (placeholder labelled until the real address lands).
+- Progress: `GET /api/expeditions/:id` returns member progress (pages counted, milestones, mountain, vouches) for members only. No money amounts, no ranking by money.
+- Creator removes a member: `POST /api/expeditions/:id/members` with `{ userId }`. Leaving or removal closes material access; the pledge is untouched. Say so in the confirm copy.
+- Report and remove: `POST /api/materials/:id/report` and group report `POST /api/expeditions/:id` with `{ action: "report", reason }`. Owner removes own material with `DELETE /api/materials/:id`. Reported material stays readable until removed; removed material returns 404 and reading closes with the pledge-rules message. Show report and remove options on material and group screens.
+
 ## Reading journal
 
 - Private notes the reader owns: `GET /api/journal` lists metadata only, `POST /api/journal` with `{ title, text }` saves, `GET /api/journal/:id` returns decrypted text for the owner session only, `DELETE /api/journal/:id` deletes, `GET /api/journal?export=1` exports all notes decrypted for the owner.
@@ -143,8 +155,10 @@ Pending payout with retry, cancel/settle reconcile, fail-closed cron,
 the Lofi companion model, legal pages, and full account setup (Enoki,
 Google OAuth in production, Gemini, Supabase Postgres) are live. This
 update adds the 48-hour grace and dispute hold in the contract, voice
-check-in with Lofi follow-ups, Yeti Expedition vouches, and the private
-Seal/Walrus reading journal. Still open externally: DeepBook DBUSDC
+check-in with Lofi follow-ups, Yeti Expedition vouches, the private
+Seal/Walrus reading journal, and group reading with uploaded material
+(Seal access rule on-chain, OCR for scans, invites, progress, report
+and remove). Still open externally: DeepBook DBUSDC
 liquidity (operator-seeded margin bid, refreshed every 3 days,
 see README), the real Lofi Foundation address, a live Google sign-in
 proof through the dev harness or Shay's screens, and Shay's screens,

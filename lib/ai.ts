@@ -174,3 +174,42 @@ EXCERPT>>>`;
     hint: String(data.hint ?? "Think about who wanted what in this part.").trim(),
   };
 }
+
+export const OCR_MAX_PAGES = 30;
+export const OCR_MAX_BYTES = 4 * 1024 * 1024;
+/**
+ * OCR a scanned PDF with Gemini document understanding. Page and size
+ * caps keep free-tier cost bounded; larger scans are refused plainly
+ * by the upload route before this is called. Returns plain text only.
+ */
+export async function ocrPdfText(bytes: Uint8Array): Promise<string> {
+  const key = env("GEMINI_API_KEY");
+  if (!key) throw new Error("AI is not configured, so scanned pages cannot be read yet");
+  if (bytes.length > OCR_MAX_BYTES) throw new Error("That scan is too large for text recognition here");
+  const prompt = `Transcribe every page of this scanned document exactly as written, in reading order. Keep paragraph breaks. Do not summarise, translate or add commentary. If a word is illegible write [illegible]. Return strict JSON only: {"text":"full transcription"}`;
+  let r: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel()}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ parts: [
+          { text: prompt },
+          { inlineData: { mimeType: "application/pdf", data: Buffer.from(bytes).toString("base64") } },
+        ] }],
+        generationConfig: { responseMimeType: "application/json" },
+      }),
+      signal: AbortSignal.timeout(120000),
+    });
+    if (r.ok || (r.status !== 429 && r.status < 500)) break;
+    await new Promise((res) => setTimeout(res, 2000 * (attempt + 1)));
+  }
+  if (!r || !r.ok) throw new Error(`Text recognition service returned ${r?.status}`);
+  const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  const raw = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+  const parsed = parseJson(raw) as { text?: string };
+  const text = String(parsed.text ?? "").trim();
+  if (text.split(/\s+/).filter(Boolean).length < 20)
+    throw new Error("Text recognition found almost no readable text in that scan");
+  return text;
+}

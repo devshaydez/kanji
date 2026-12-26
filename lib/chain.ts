@@ -409,6 +409,7 @@ export interface ExecutedTx {
   created: { objectId: string; type?: string }[];
   pledgeId?: string;
   badgeId?: string;
+  materialAccessId?: string;
 }
 
 /** Sign, execute, wait, and parse created pledge and badge objects. */
@@ -456,6 +457,7 @@ export async function signAndExecute(
     created,
     pledgeId: created.find((o) => o.type?.includes("::pledge::Pledge<"))?.objectId,
     badgeId: created.find((o) => o.type?.endsWith("::pledge::Badge"))?.objectId,
+    materialAccessId: created.find((o) => o.type?.endsWith("::material::MaterialAccess"))?.objectId,
   };
 }
 
@@ -620,5 +622,84 @@ export function allowedMoveCallTargets(): string[] {
     "seal_approve_journal",
   ].map((fn) => `${packageId()}::pledge::${fn}`);
   targets.push(`${deepbookPackageId()}::pool::swap_exact_base_for_quote`);
+  for (const fn of ["create_material","add_member_operator","remove_member_operator","report_material","remove_material_operator","restore_material_operator","seal_approve_material"])
+    targets.push(`${packageId()}::material::${fn}`);
   return targets;
+}
+
+/** Material access (kanji::material, package v3). Operator = verifier. */
+function materialTx(sender: string, fn: string, args: (tx: Transaction) => unknown[]) {
+  const tx = new Transaction();
+  tx.setSender(sender);
+  tx.moveCall({ target: `${packageId()}::material::${fn}`, arguments: args(tx) as never[] });
+  return tx;
+}
+export const buildCreateMaterialTx = (sender: string, owner: string, sha256Hex: string) =>
+  materialTx(sender, "create_material", (tx) => [
+    tx.pure.address(owner),
+    tx.pure.vector("u8", [...Buffer.from(sha256Hex, "hex")]),
+  ]);
+export const buildAddMaterialMemberTx = (sender: string, accessId: string, member: string) =>
+  materialTx(sender, "add_member_operator", (tx) => [
+    tx.object(configId()), tx.object(accessId), tx.pure.address(member),
+  ]);
+export const buildRemoveMaterialMemberTx = (sender: string, accessId: string, member: string) =>
+  materialTx(sender, "remove_member_operator", (tx) => [
+    tx.object(configId()), tx.object(accessId), tx.pure.address(member),
+  ]);
+export const buildReportMaterialTx = (sender: string, accessId: string) =>
+  materialTx(sender, "report_material", (tx) => [tx.object(accessId)]);
+export const buildRemoveMaterialTx = (sender: string, accessId: string) =>
+  materialTx(sender, "remove_material_operator", (tx) => [
+    tx.object(configId()), tx.object(accessId),
+  ]);
+export const buildRestoreMaterialTx = (sender: string, accessId: string) =>
+  materialTx(sender, "restore_material_operator", (tx) => [
+    tx.object(configId()), tx.object(accessId),
+  ]);
+
+/** Seal-encrypt an uploaded-material bundle under its access object id. */
+export async function sealEncryptMaterial(accessObjectId: string, data: Uint8Array): Promise<Uint8Array> {
+  const serverConfigs = sealServerConfigs();
+  const { SealClient } = await import("@mysten/seal");
+  const client = new SealClient({
+    suiClient: suiClient() as never, serverConfigs, verifyKeyServers: false, timeout: 90_000,
+  } as never);
+  const { encryptedObject } = await client.encrypt({
+    threshold: Math.min(2, serverConfigs.length),
+    packageId: packageId(),
+    id: accessObjectId.replace(/^0x/, ""),
+    data,
+  });
+  return encryptedObject;
+}
+export async function buildSealApproveMaterialTxBytes(sender: string, accessObjectId: string): Promise<Uint8Array> {
+  const tx = new Transaction();
+  tx.setSender(sender);
+  tx.moveCall({
+    target: `${packageId()}::material::seal_approve_material`,
+    arguments: [
+      tx.pure.vector("u8", [...Buffer.from(accessObjectId.replace(/^0x/, ""), "hex")]),
+      tx.object(configId()),
+      tx.object(accessObjectId),
+    ],
+  });
+  return tx.build({ client: suiClient() as never, onlyTransactionKind: true });
+}
+/** Decrypt a material bundle. Signer must pass seal_approve_material. */
+export async function sealDecryptMaterial(
+  encrypted: Uint8Array, accessObjectId: string, signer: Ed25519Keypair,
+): Promise<Uint8Array> {
+  const serverConfigs = sealServerConfigs();
+  const { SealClient, SessionKey } = await import("@mysten/seal");
+  const client = suiClient();
+  const seal = new SealClient({
+    suiClient: client as never, serverConfigs, verifyKeyServers: false, timeout: 90_000,
+  } as never);
+  const sessionKey = await SessionKey.create({
+    address: signer.toSuiAddress(), packageId: packageId(), ttlMin: 10,
+    signer: signer as never, suiClient: client as never,
+  });
+  const txBytes = await buildSealApproveMaterialTxBytes(signer.toSuiAddress(), accessObjectId);
+  return seal.decrypt({ data: encrypted, sessionKey, txBytes });
 }

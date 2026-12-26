@@ -4,6 +4,7 @@ import { getState, saveState } from "@/lib/store";
 import { evaluatePage, heartbeatDelta } from "@/lib/rules";
 import { bookById } from "@/lib/books-data";
 import { pageWordCount } from "@/lib/books-text";
+import { canReadMaterial } from "@/lib/materials";
 /**
  * Server-timed page counting. The client only reports which page is open,
  * whether it scrolled to the end, and whether the tab is hidden or idle.
@@ -22,15 +23,25 @@ export async function POST(req: Request) {
   const page = Number(b.page);
   if (!Number.isInteger(page) || page < 1 || page > goal.totalPages)
     return err(`Page must be between 1 and ${goal.totalPages} for this goal`, 400);
-  const book = bookById(goal.bookId);
-  if (!book) return err("Book not found", 404);
   let words: number;
-  try {
-    const counted = await pageWordCount(book, page);
-    if (!counted) return err(`Page ${page} does not exist in this book`, 400);
-    words = counted.words;
-  } catch {
-    return err("Could not load the book text to time this page. Try again shortly.", 502);
+  if (goal.materialId) {
+    const material = state.materials.find((m) => m.id === goal.materialId);
+    if (!material || material.status === "removed")
+      return err("That material was removed, so reading is closed. Your pledge keeps its normal rules: cancel inside the window, or shares settle after the deadline and grace.", 410);
+    if (!canReadMaterial(state, material, user.id))
+      return err("That material is no longer shared with you.", 403);
+    words = material.pageWords[page - 1] ?? 0;
+    if (!words && page > material.totalPages) return err(`Page ${page} does not exist in this material`, 400);
+  } else {
+    const book = bookById(goal.bookId);
+    if (!book) return err("Book not found", 404);
+    try {
+      const counted = await pageWordCount(book, page);
+      if (!counted) return err(`Page ${page} does not exist in this book`, 400);
+      words = counted.words;
+    } catch {
+      return err("Could not load the book text to time this page. Try again shortly.", 502);
+    }
   }
   const now = Date.now();
   let session = state.sessions.find((s) => s.userId === user.id);

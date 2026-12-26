@@ -9,7 +9,7 @@ describe("legal pages", () => {
     expect(res.headers.get("content-type")).toContain("text/html");
     const html = await res.text();
     expect(html).toContain("<h1>Privacy Policy</h1>");
-    expect(html).toContain("25 December 2026");
+    expect(html).toContain("26 December 2026");
     expect(html).toContain("test money");
     expect(html).toContain("Enoki zkLogin");
     expect(html).toContain("Gemini");
@@ -22,6 +22,9 @@ describe("legal pages", () => {
     expect(html).toContain("shyadez.dev@gmail.com");
     expect(html).toContain("labelled placeholder");
     expect(html).toContain("no LOFI token");
+    expect(html).toContain("right to share this material");
+    expect(html).toContain("text recognition");
+    expect(html).toContain("report");
     expect(html).not.toContain("—");
   });
 
@@ -31,7 +34,7 @@ describe("legal pages", () => {
     expect(res.headers.get("content-type")).toContain("text/html");
     const html = await res.text();
     expect(html).toContain("<h1>Terms of Use</h1>");
-    expect(html).toContain("25 December 2026");
+    expect(html).toContain("26 December 2026");
     expect(html).toContain("Sui test network");
     expect(html).toContain("no real-world value");
     expect(html).toContain("pending payout");

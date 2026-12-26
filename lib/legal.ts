@@ -3,7 +3,7 @@
  * Minimal semantic HTML only: no product UI, branding or artwork.
  * Content describes the app as it actually is on 25 Dec 2026.
  */
-export const LEGAL_DATE = "25 December 2026";
+export const LEGAL_DATE = "26 December 2026";
 export const CONTACT_EMAIL = "shyadez.dev@gmail.com";
 
 interface Section { heading: string; paragraphs: string[] }
@@ -46,6 +46,16 @@ export function privacyHtml(): string {
           "Reading progress: which pages were counted as read or skimmed, active reading time per page, bookmarks, streaks and badges.",
           "Check-ins: the questions asked, your answers, scores and reasons, and any appeal you submit. Check-in transcripts are encrypted with Seal and the encrypted copy is stored on Walrus. Book texts are also stored on Walrus; they are public-domain books from Project Gutenberg.",
           "Pledge records on the Sui test network, such as the pledge object and transaction digests. Testnet records are public and anyone can view them on a testnet explorer.",
+        ],
+      },
+      {
+        heading: "Uploaded material and groups",
+        paragraphs: [
+          "You can upload your own reading material (PDF, EPUB, DOCX or text) and read it alone or share it with a reading group. Before uploading you must confirm: I have the right to share this material with my group in Kanji. Do not upload material you do not have the right to share.",
+          "Uploaded files and their extracted text are encrypted with Seal before storage on Walrus. Only you, and members of a group you share the material with, can open it through Kanji. An on-chain access record lists who may open it; leaving or being removed from a group closes that access. Metadata such as title, file type, size, page and word counts, and a file hash are stored in Kanji's database. Plaintext uploads are not stored in the database.",
+          "Scanned PDFs are sent to Google's Gemini service for text recognition (OCR), and check-in questions and scoring for uploaded material use its extracted text with Gemini, as described below. On the free tier the provider may use prompts to improve its service, so do not upload sensitive personal documents.",
+          "Group members can see each other's reading progress (pages counted, milestones, mountain stage) and vouches. They cannot see your check-in answers, journal, or pledge amounts, and nobody in a group can move anyone else's pledge. Each member locks their own pledge; unfinished shares go to the Lofi Foundation under the same rules as solo goals.",
+          "Anyone who can see material or a group can report it. The owner can remove their own material at any time, and Kanji can remove reported material after review. Removal closes access for everyone, including the owner. Encrypted copies already stored on Walrus and public testnet records cannot be deleted by us, but without access approval they cannot be opened through Kanji.",
         ],
       },
       {
@@ -111,6 +121,14 @@ export function termsHtml(): string {
           "A page counts as read only after you scroll or swipe to the end and spend enough active time on it, timed by the server. Every page in a milestone must count before its check-in opens.",
           "Check-ins are scored with help from Google's Gemini service; Kanji's server computes the pass mark. The checks discourage faking reading; they cannot prove it. AI grading can be wrong, so a human appeal route is provided. In labelled practice mode, no AI grade is claimed and a practice pass does not release a share for a real goal.",
           "Do not put personal details in check-in answers. On Gemini's free tier, the provider may use prompts to improve its service.",
+        ],
+      },
+      {
+        heading: "Uploads and groups",
+        paragraphs: [
+          "You may upload material only if you have the right to share it with your group, and you must confirm that when uploading. You keep whatever rights you hold in your material; you give Kanji permission to store it encrypted, extract and paginate its text, recognise scanned pages, and show it to you and members of groups you share it with, only to run the service.",
+          "Do not upload unlawful material, other people's private documents, or material you have no right to share. Kanji can remove reported material and close group access after review, and the owner can remove their own material at any time. If material behind an active pledge is removed, reading it closes; the pledge keeps its normal rules, including cancel inside the cancel window and settlement after the final deadline and grace period.",
+          "A group creator sets the material, schedule and pledge amount and invites members. Every member locks their own pledge and is responsible for their own reading. One member missing a milestone does not affect any other member's money. Vouches are encouragement only: they do not pass milestones or move money.",
         ],
       },
       {

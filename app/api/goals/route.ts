@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/auth";
 import { getState, saveState, uid, type Goal } from "@/lib/store";
 import { bookById, estPages } from "@/lib/books-data";
 import { fetchBookText } from "@/lib/books-text";
+import { canReadMaterial, materialBookId } from "@/lib/materials";
 import { demoCapError, demoBalanceOk } from "@/lib/demo-caps";
 import { planGoal } from "@/lib/rules";
 import { decorateGoal, pledgeDisclosure, TAGLINE } from "@/lib/lofi";
@@ -46,13 +47,28 @@ export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return err("Sign in first", 401);
   const b = await body(req);
-  const book = bookById(String(b.bookId || ""));
-  if (!book) return err("Book not found", 404);
+  const state0 = await getState();
+  // Group terms: joining a group goal inherits material, schedule, pledge.
+  const club = b.expeditionId ? state0.clubs.find((c) => c.id === String(b.expeditionId)) : undefined;
+  if (b.expeditionId && !club) return err("Expedition not found", 404);
+  if (club && !club.members.includes(user.id))
+    return err("Join that expedition first, then lock your own pledge.", 403);
+  const materialId = String(b.materialId || club?.materialId || "") || undefined;
+  const material = materialId ? state0.materials.find((m) => m.id === materialId) : undefined;
+  if (materialId && !material) return err("Material not found", 404);
+  if (material && !canReadMaterial(state0, material, user.id))
+    return err("That material is not shared with you.", 403);
+  if (material && material.status === "removed")
+    return err("That material was removed, so no new pledge can start on it.", 409);
+  const book = material ? undefined : bookById(String(b.bookId || club?.bookId || ""));
+  if (!material && !book) return err("Book not found", 404);
+  const bookId = material ? materialBookId(material.id) : book!.id;
+  const bookTitle = material ? material.title : book!.title;
   const demo = Boolean(b.demo) || user.demo;
-  const pledgeDollars = Number(b.pledgeDollars ?? 10);
+  const pledgeDollars = Number(b.pledgeDollars ?? club?.pledgeDollars ?? 10);
   if (![5, 10, 20].includes(pledgeDollars))
     return err("Choose a fixed pledge of 5, 10 or 20 test dollars");
-  const milestoneCount = Math.min(12, Math.max(1, Number(b.milestoneCount ?? 4)));
+  const milestoneCount = Math.min(12, Math.max(1, Number(b.milestoneCount ?? club?.schedule?.milestoneCount ?? 4)));
   const ip = clientKey(req);
   if (demo) {
     const limited = rateLimit("demo-goals", user.id, 6, 3600_000) || rateLimit("demo-goals-ip", ip, 20, 3600_000);
@@ -61,9 +77,12 @@ export async function POST(req: Request) {
     if (capError) return err(capError, 429);
   }
   const now = Date.now();
+  const clubDurationMs = club?.schedule?.endDate
+    ? Math.max(3600_000, Date.parse(club.schedule.endDate) - now)
+    : null;
   const durationMs = demo
     ? Math.min(60, Math.max(1, Number(b.demoMinutes ?? 10))) * 60_000
-    : Math.min(90, Math.max(1, Number(b.days ?? 14))) * 86400_000;
+    : clubDurationMs ?? Math.min(90, Math.max(1, Number(b.days ?? 14))) * 86400_000;
   // Real goals: final deadline is goal end plus 3 days. Demo goals use a
   // short grace in minutes so settle can be shown in the demo cycle.
   const graceMs = demo
@@ -72,8 +91,8 @@ export async function POST(req: Request) {
   const finalDeadlineMs = now + durationMs + graceMs;
   // Milestones must cover the real paginated book, not the estimate, or
   // the reading gate could demand pages that do not exist.
-  let totalPages = estPages(book);
-  try { totalPages = (await fetchBookText(book)).pages.length; } catch { /* estimate stands, labelled in library */ }
+  let totalPages = material ? material.totalPages : estPages(book!);
+  if (!material) { try { totalPages = (await fetchBookText(book!)).pages.length; } catch { /* estimate stands, labelled in library */ } }
   const planned = planGoal({
     totalPages,
     milestoneCount,
@@ -84,8 +103,10 @@ export async function POST(req: Request) {
   const goal: Goal = {
     id: uid(),
     userId: user.id,
-    bookId: book.id,
-    bookTitle: book.title,
+    bookId,
+    bookTitle,
+    materialId,
+    expeditionId: club?.id,
     totalPages,
     pledgeMicro: pledgeDollars * 1_000_000,
     milestones: planned,
@@ -125,7 +146,7 @@ export async function POST(req: Request) {
         }
         const tx = buildDemoPledgeTx({
           sender: kp.toSuiAddress(),
-          bookId: book.id,
+          bookId,
           milestoneCount: planned.length,
           finalDeadlineMs,
           amountMist,
@@ -162,7 +183,7 @@ export async function POST(req: Request) {
     try {
       const built = await buildPledgeTx({
         sender: user.address,
-        bookId: book.id,
+        bookId,
         milestoneCount: planned.length,
         finalDeadlineMs,
         suiAmount: Number(b.suiForSwap ?? 1),

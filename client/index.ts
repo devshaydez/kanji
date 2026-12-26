@@ -20,7 +20,7 @@ export interface Milestone { index: number; startPage: number; endPage: number; 
 export interface MountainState { companion: "Lofi the Yeti"; campsReached: number; totalCamps: number; heightPercent: number; stage: "base-camp" | "climbing" | "summit"; label: string; pendingPayoutCamps: number; summitBadge: string; summitReached: boolean }
 export interface PledgeDisclosure { showBeforePledge: true; testMoneyIsFake: true; unfinishedSharesGoTo: "Lofi Foundation"; charityAddress: string; charityIsPlaceholder: boolean; noLofiToken: true; text: string }
 export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: { onChain?: boolean; pledgeId?: string; digest?: string; explorer?: string; coinType?: string; amountRaw?: string; cancelDigest?: string; settleDigest?: string; badgeId?: string; badgeDigest?: string; note: string }; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; mountain?: MountainState; disclosure?: PledgeDisclosure; pendingPayoutMicro?: number; grace?: GraceState; expeditionId?: string }
-export interface CreateGoalInput { bookId: string; pledgeDollars: 5 | 10 | 20; milestoneCount?: number; days?: number; demo?: boolean; demoMinutes?: number; demoGraceMinutes?: number; suiForSwap?: number }
+export interface CreateGoalInput { bookId?: string; materialId?: string; expeditionId?: string; pledgeDollars: 5 | 10 | 20; milestoneCount?: number; days?: number; demo?: boolean; demoMinutes?: number; demoGraceMinutes?: number; suiForSwap?: number }
 /**
  * Demo goals may already be on testnet (onChain.onChain true, with pledge
  * id and digest). Signed-in goals return txKindBytes to sponsor and sign.
@@ -39,7 +39,11 @@ export type AnswerResponse =
 export interface RetryPayoutResponse { checkinId: string; payoutState: "passed" | "pending-payout" | "practice-only" | "passed-local"; milestoneStatus: MilestoneStatus; note: string; shareMicro: number; legs: Record<string, string> | null; goal: Goal; mountain: MountainState; onChain: { onChain: boolean; digest: string | null; explorer: string | null; pledgeId: string | null; transcriptBlobId: string | null } }
 export interface ReconcileResponse { goal: Goal; reconcile: { ok: boolean; changed: boolean; chainStatus: "active" | "settled" | "cancelled" | null; note: string; charityMicro?: number; returnedMicro?: number }; note: string }
 export interface DashboardResponse { user: { id: string; name: string; demo: boolean; streak: number; badges: string[] }; totals: { lockedMicro: number; returnedMicro: number; charityMicro: number; pendingPayoutMicro: number }; tagline: string; goals: (Goal & { mountain: MountainState; progress: { pagesCounted: number; totalPages: number; percent: number }; nextDeadline: string | null })[] }
-export interface Club { id: string; name: string; kind: "Yeti expedition"; bookId: string; bookTitle?: string; members: string[]; memberCount: number; note: string; ownerId?: string; inviteCode?: string; cap?: number }
+export interface GroupSchedule { pagesPerSession: number; days: string[]; endDate: string; milestoneCount: number }
+export interface Club { id: string; name: string; kind: "Yeti expedition"; bookId: string; bookTitle?: string; materialId?: string | null; material?: Material | null; members?: string[]; memberCount: number; note: string; ownerId?: string | null; isCreator?: boolean; inviteCode?: string; cap?: number; schedule?: GroupSchedule | null; pledgeDollars?: number | null; pledgeNote?: string; invites?: { id: string; code: string; status: string; createdAt: string }[] }
+export interface Material { id: string; title: string; format: string; filename: string; sizeBytes: number; sha256: string; totalPages: number; totalWords: number; pageWords: number[]; ocr: boolean; ocrNote: string | null; warnings: string[]; status: "active" | "reported" | "removed"; reportCount: number; ownerId: string; isOwner: boolean; memberCount: number; sharedExpeditionIds: string[]; accessObjectId: string | null; accessDigest: string | null; accessExplorer: string | null; blobId: string; storage: string; createdAt: string }
+export interface GroupProgressRow { userId: string; name: string; isCreator: boolean; goalId: string | null; goalStatus: string; pagesCounted: number; totalPages: number; milestonesPassed: number; milestonesTotal: number; mountain: MountainState | null; vouchesReceived: number }
+export const RIGHTS_CONFIRMATION_TEXT = "I have the right to share this material with my group in Kanji.";
 export interface GraceState { finalDeadline: string; graceEndsAt: string; settleOpensAt: string; inGrace: boolean; disputeWindowOpen: boolean; settleTimeReached: boolean; graceHours: 48; note: string }
 export interface Dispute { id: string; userId: string; goalId: string; milestoneIndex: number; checkinId?: string; reason: string; status: "open" | "under-review" | "resolved-upheld" | "resolved-rejected"; createdAt: string; resolvedAt?: string; onChain: { onChain: boolean; digest?: string; explorer?: string; resolveDigest?: string; note: string } }
 export interface Vouch { id: string; expeditionId: string; fromUserId: string; toUserId: string; goalId: string; milestoneIndex: number; note?: string; at: string }
@@ -117,8 +121,40 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
     confirmDispute: (disputeId: string, digest: string) =>
       call<{ dispute: Dispute }>(`/api/disputes/${disputeId}`, { method: "PATCH", body: JSON.stringify({ digest }) }),
     expeditions: () => call<{ kind: "Yeti expedition"; vouchNote: string; expeditions: Club[] }>("/api/expeditions"),
-    createExpedition: (bookId: string, name?: string, note?: string) =>
-      post<{ expedition: Club; vouchNote: string }>("/api/expeditions", { bookId, name, note }),
+    /** Creator sets material (bookId or materialId), schedule and pledge amount. */
+    createExpedition: (input: { bookId?: string; materialId?: string; name?: string; note?: string; pledgeDollars?: 5 | 10 | 20; pagesPerSession?: number; days?: string[]; endDate?: string; milestoneCount?: number }) =>
+      post<{ expedition: Club; vouchNote: string }>("/api/expeditions", input),
+    expedition: (expeditionId: string) =>
+      call<{ expedition: Club; progress: GroupProgressRow[] | null; vouchNote: string }>(`/api/expeditions/${expeditionId}`),
+    inviteToExpedition: (expeditionId: string) =>
+      post<{ invite: { id: string; code: string; status: string }; expedition: Club; note: string }>(`/api/expeditions/${expeditionId}/invite`, {}),
+    declineInvite: (expeditionId: string, inviteCode: string) =>
+      call<{ declined: boolean; note: string }>(`/api/expeditions/${expeditionId}/invite`, { method: "PATCH", body: JSON.stringify({ inviteCode }) }),
+    removeExpeditionMember: (expeditionId: string, userId: string) =>
+      post<{ expedition: Club; progress: GroupProgressRow[]; note: string }>(`/api/expeditions/${expeditionId}/members`, { userId }),
+    reportExpedition: (expeditionId: string, reason: string) =>
+      post<{ report: Record<string, unknown>; note: string }>(`/api/expeditions/${expeditionId}`, { action: "report", reason }),
+    materials: () => call<{ materials: Material[]; rightsText: string }>("/api/materials"),
+    /** Upload own PDF/EPUB/DOCX/text. Rights confirmation is required. */
+    uploadMaterial: async (file: Blob & { name?: string }, opts: { title?: string; rightsConfirmation: boolean }): Promise<{ material: Material; note: string }> => {
+      const form = new FormData();
+      form.set("file", file, file.name || "material");
+      if (opts.title) form.set("title", opts.title);
+      form.set("rightsConfirmation", String(opts.rightsConfirmation));
+      const r = await doFetch(`${base}/api/materials`, { method: "POST", credentials: "include", body: form });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new KanjiApiError((data as { error?: string }).error || `Request failed (${r.status})`, r.status, data);
+      return data as { material: Material; note: string };
+    },
+    material: (materialId: string) => call<{ material: Material }>(`/api/materials/${materialId}`),
+    materialPages: (materialId: string, from = 1, count = 1) =>
+      call<{ material: Material; totalPages: number; pages: BookPage[] }>(`/api/materials/${materialId}/pages?from=${from}&count=${count}`),
+    shareMaterial: (materialId: string, expeditionId: string) =>
+      post<{ material: Material; expeditionId: string; note: string }>(`/api/materials/${materialId}/share`, { expeditionId }),
+    reportMaterial: (materialId: string, reason: string) =>
+      post<{ report: Record<string, unknown>; note: string }>(`/api/materials/${materialId}/report`, { reason }),
+    removeMaterial: (materialId: string) =>
+      call<{ material: Material; note: string }>(`/api/materials/${materialId}`, { method: "DELETE" }),
     joinExpedition: (expeditionId: string, inviteCode?: string) =>
       post<{ expedition: Club; note: string }>(`/api/expeditions/${expeditionId}/join`, { inviteCode }),
     leaveExpedition: (expeditionId: string) =>

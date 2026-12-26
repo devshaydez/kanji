@@ -11,11 +11,21 @@ import {
 import type { Checkin, Goal } from "./store";
 
 export async function milestoneExcerpt(goal: Goal, milestoneIndex: number): Promise<string> {
-  const book = bookById(goal.bookId);
-  if (!book) return "";
   const m = goal.milestones[milestoneIndex];
   try {
-    const text = await fetchBookText(book);
+    let pages: string[];
+    if (goal.materialId) {
+      const { getState } = await import("./store");
+      const { materialPages } = await import("./materials");
+      const found = await materialPages(await getState(), goal.materialId);
+      if (!found) return "";
+      pages = found.pages;
+    } else {
+      const book = bookById(goal.bookId);
+      if (!book) return "";
+      pages = (await fetchBookText(book)).pages;
+    }
+    const text = { pages };
     const slice = text.pages.slice(Math.max(0, m.startPage - 1), Math.min(text.pages.length, m.endPage));
     const joined = slice.join("\n");
     return joined.length > 14000 ? joined.slice(0, 7000) + "\n" + joined.slice(-7000) : joined;
