@@ -37,7 +37,7 @@ const seed = (): State => ({ users: [], goals: [], sessions: [], pageReads: [], 
   { id: "club-austen", name: "Austen Yeti expedition", bookId: "pride-and-prejudice", members: [], note: "Four milestones, one discussion each." },
   { id: "club-short", name: "Short books Yeti expedition", bookId: "yellow-wallpaper", members: [], note: "For a first finished book this month." },
 ]});
-const g = globalThis as unknown as { __kanjiState?: State; __kanjiLoaded?: Promise<void>; __kanjiStoreOk?: boolean; __kanjiSaveQueue?: Promise<void> };
+const g = globalThis as unknown as { __kanjiState?: State; __kanjiLoaded?: Promise<void>; __kanjiStoreOk?: boolean; __kanjiSaveQueue?: Promise<void>; __kanjiLoadedAt?: number };
 if (!g.__kanjiState) g.__kanjiState = seed();
 /** Actual store in use. Postgres only once a load has succeeded. */
 export const storeKind = () => (process.env.DATABASE_URL && g.__kanjiStoreOk ? "postgres" : process.env.DATABASE_URL ? "postgres-unverified" : "memory");
@@ -57,6 +57,12 @@ async function pgStore() {
  * DATABASE_URL an in-memory store is used and labelled as such.
  */
 export async function getState(): Promise<State> {
+  // Serverless instances each cache a snapshot; without periodic reload
+  // a stale instance can overwrite newer users and goals on save.
+  // Reload at most every 1.5s per instance, at request start.
+  if (process.env.DATABASE_URL && g.__kanjiLoaded && Date.now() - (g.__kanjiLoadedAt ?? 0) > 1500) {
+    g.__kanjiLoaded = undefined;
+  }
   if (process.env.DATABASE_URL && !g.__kanjiLoaded) {
     g.__kanjiLoaded = (async () => {
       const { pool, store } = await pgStore();
@@ -74,6 +80,7 @@ export async function getState(): Promise<State> {
           g.__kanjiState = loaded;
         }
         g.__kanjiStoreOk = true;
+        g.__kanjiLoadedAt = Date.now();
       } finally { await pool.end(); }
     })().catch((e) => { g.__kanjiLoaded = undefined; g.__kanjiStoreOk = false; throw e; });
   }
@@ -95,7 +102,7 @@ export async function saveState(): Promise<void> {
   await getState();
   const run = async () => {
     const { pool, store } = await pgStore();
-    try { await store.save(g.__kanjiState!); g.__kanjiStoreOk = true; }
+    try { await store.save(g.__kanjiState!); g.__kanjiStoreOk = true; g.__kanjiLoadedAt = Date.now(); }
     finally { await pool.end(); }
   };
   g.__kanjiSaveQueue = (g.__kanjiSaveQueue ?? Promise.resolve()).then(run, run);
