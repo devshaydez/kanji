@@ -1,6 +1,33 @@
 # Kanji chain half — deployed state (Sui testnet)
 
-## Package v2 (current): grace, dispute hold, journal Seal
+## Package v3 (current): group uploads material access
+
+- Package: `0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595`
+  publish digest `69g3BNjTzqfAusngjxRHZ6NarvMwTjMnRjtTtti2ra2E`
+  (https://suiscan.xyz/testnet/tx/69g3BNjTzqfAusngjxRHZ6NarvMwTjMnRjtTtti2ra2E)
+- Config (shared): `0x102bfceab3bded87b96d4de27f83de46ef5ad16477dbcfaa62d8b37c030d05ce`
+- VerifierCap (verifier): `0x76af2e2a8a456a0cfda17a6d00a49286fdd193598c40f230c0bde0b254d77c75`
+- ReviewerCap (verifier): `0xbd6ead2b6a366612230b045986fd732b5fa851a58fed28e9495bf603b87fa23d`
+- AdminCap (deployer): `0x2eb17101d0f7ceb9d28f442e569a7b7699ae23898db06a43b369c54acdd8ba45`
+- Setup tx: `{'label': 'set_charity(placeholder)+set_verifier+transfer VerifierCap and ReviewerCap to verifier (server operator)', 'digest': '9m3ZjoWknWkn2gMPWUEvm4r1VezxzGXuXKWRuQBG5pUA', 'explorer': 'https://suiscan.xyz/testnet/tx/9m3ZjoWknWkn2gMPWUEvm4r1VezxzGXuXKWRuQBG5pUA'}`
+- Modules: kanji::pledge (unchanged rules from v2) plus kanji::material.
+  MaterialAccess is a shared object with owner, members (cap 64),
+  removed flag, report count and content hash. seal_approve_material
+  approves owner, member or config verifier only when not removed;
+  a report alone never blocks reading. Operator variants
+  (add/remove member, remove, restore) require owner or config
+  verifier and run only after API session and permission checks.
+  Restore is operator-only so an owner cannot undo a reviewer removal.
+- Seal identity for material: MaterialAccess object id raw bytes hex
+  without 0x. Live scenarios: chain/evidence.json
+  materialScenariosV3 (owner/member decrypt, non-member and removed
+  member denied, removed material denied for owner, restore, pledge
+  create and record_pass rerun on v3).
+- Move unit tests: **43 passed** (27 pledge, 16 material).
+- The v2 deployment below is superseded (tag kanji-v2-76207e0); its
+  pledges remain readable.
+
+## Package v2 (superseded): grace, dispute hold, journal Seal
 
 - Package: `0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933`
   publish digest `AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU`

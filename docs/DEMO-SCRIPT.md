@@ -43,7 +43,7 @@ the mountain."
 
 Screen: settle transaction after a one-minute demo deadline, Lofi Foundation
 placeholder balance change, evidence table in chain/CHAIN.md.
-Say: "After the final deadline anyone can settle. Only unpassed shares move
+Say: "Readers can also upload their own material for a group: rights confirmation first, scanned pages recognised, the file Seal-encrypted on Walrus, and only the owner and group members can open it under the on-chain access rule. Each member locks their own pledge. After the final deadline anyone can settle. Only unpassed shares move
 to the Lofi Foundation. A missed day is never shamed: Lofi is waiting at
 camp. Clubs climb together as a Yeti expedition, and finishing earns the
 summit badge."

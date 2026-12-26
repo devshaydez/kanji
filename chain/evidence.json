@@ -899,7 +899,9 @@
       }
     ],
     "setupDone": true,
-    "at": "2026-12-25T19:55:17.966Z"
+    "at": "2026-12-25T19:55:17.966Z",
+    "supersededBy": "0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595",
+    "supersededNote": "v2 package superseded by v3 group-uploads deployment; v2 pledges remain readable on testnet."
   },
   "scenariosV2": {
     "packageId": "0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933",
@@ -1350,5 +1352,137 @@
       "amountRaw": "500000",
       "coinType": "0xf7152c05930480cd740d7311b5b8b45c6f488e3a53a11c3f74a6fac36a52e0d7::DBUSDC::DBUSDC"
     }
+  },
+  "deploymentV3": {
+    "packageId": "0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595",
+    "packageExplorer": "https://suiscan.xyz/testnet/object/0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595",
+    "configId": "0x102bfceab3bded87b96d4de27f83de46ef5ad16477dbcfaa62d8b37c030d05ce",
+    "verifierCapId": "0x76af2e2a8a456a0cfda17a6d00a49286fdd193598c40f230c0bde0b254d77c75",
+    "reviewerCapId": "0xbd6ead2b6a366612230b045986fd732b5fa851a58fed28e9495bf603b87fa23d",
+    "adminCapId": "0x2eb17101d0f7ceb9d28f442e569a7b7699ae23898db06a43b369c54acdd8ba45",
+    "upgradeCapId": "0x4b69e59acc04784f5d6ccf89302aa26280368560600099c1c80a47a4730c6eb8",
+    "publishDigest": "69g3BNjTzqfAusngjxRHZ6NarvMwTjMnRjtTtti2ra2E",
+    "publishExplorer": "https://suiscan.xyz/testnet/tx/69g3BNjTzqfAusngjxRHZ6NarvMwTjMnRjtTtti2ra2E",
+    "publishMethod": "TS SDK tx.publish of sui move build bytecode (pledge.mv + material.mv), dependencies [0x1, 0x2]",
+    "charityPlaceholder": "0x4642e481cbb3386bdc641dc1711ef1e5ec223cdf226490701553ec6ea61e04ba",
+    "verifier": "0x86719eea9d940308e68f21b94a3310f562a4a7509665e92bcc8e9814de92cc18",
+    "reviewer": "0x86719eea9d940308e68f21b94a3310f562a4a7509665e92bcc8e9814de92cc18",
+    "reviewerNote": "ReviewerCap held by the server operator (verifier address) on testnet.",
+    "graceMs": 172800000,
+    "setupTxs": [
+      {
+        "label": "set_charity(placeholder)+set_verifier+transfer VerifierCap and ReviewerCap to verifier (server operator)",
+        "digest": "9m3ZjoWknWkn2gMPWUEvm4r1VezxzGXuXKWRuQBG5pUA",
+        "explorer": "https://suiscan.xyz/testnet/tx/9m3ZjoWknWkn2gMPWUEvm4r1VezxzGXuXKWRuQBG5pUA"
+      }
+    ],
+    "setupDone": true,
+    "at": "2026-12-26T06:26:45.070Z"
+  },
+  "materialScenariosV3": {
+    "packageId": "0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595",
+    "configId": "0x102bfceab3bded87b96d4de27f83de46ef5ad16477dbcfaa62d8b37c030d05ce",
+    "accessId": "0x4fd0bf3452ec60b31018a6b6fbd90c7ddfff9b5c1359fd51c49fad4d672d0f18",
+    "blobId": "Us1q-EZNEMLwk4MRfo8qddi--5wu2UPJ2TfqR4ngLcQ",
+    "walrusIdentical": true,
+    "identityFormat": "Seal id = MaterialAccess object id raw bytes, hex without 0x",
+    "threshold": 2,
+    "plaintext": "Kanji uploaded material (test): the class notes say the yeti climbs one camp at a time.",
+    "decrypts": {
+      "ownerDecrypt": true,
+      "nonMemberDenied": false,
+      "memberDecrypt": true,
+      "reportedStillReadable": true,
+      "removedMemberDenied": false,
+      "removedMaterialOwnerDenied": false,
+      "restoredOwnerDecrypt": true
+    },
+    "pledgeId": "0x4558e9d1b5db42c74414a61412283fcf5bcbd0c9b629bf9ecb63454e021a5245",
+    "steps": [
+      {
+        "label": "create_material owner=reader",
+        "digest": "EU6znKERwzCRzsUwV5WKMtQy4v9wCHuwiYFaJShzbZMK",
+        "explorer": "https://suiscan.xyz/testnet/tx/EU6znKERwzCRzsUwV5WKMtQy4v9wCHuwiYFaJShzbZMK",
+        "created": [
+          {
+            "objectId": "0x4fd0bf3452ec60b31018a6b6fbd90c7ddfff9b5c1359fd51c49fad4d672d0f18",
+            "type": "0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595::material::MaterialAccess",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "2"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "add_member_operator deployer",
+        "digest": "BCJNGGibxdBVcRLcGMrnLt77pXDPa7LgRbXjNoQaLe9Q",
+        "explorer": "https://suiscan.xyz/testnet/tx/BCJNGGibxdBVcRLcGMrnLt77pXDPa7LgRbXjNoQaLe9Q",
+        "created": []
+      },
+      {
+        "label": "report_material",
+        "digest": "Uvy44PjvuQxA2ePew87Ss6k463gywFXAPz5DpDt8DRu",
+        "explorer": "https://suiscan.xyz/testnet/tx/Uvy44PjvuQxA2ePew87Ss6k463gywFXAPz5DpDt8DRu",
+        "created": []
+      },
+      {
+        "label": "remove_member_operator deployer",
+        "digest": "9nNJUYkGAgDSgivq6ba4NNL6FcwCp1LaRFA7hUobqDhn",
+        "explorer": "https://suiscan.xyz/testnet/tx/9nNJUYkGAgDSgivq6ba4NNL6FcwCp1LaRFA7hUobqDhn",
+        "created": []
+      },
+      {
+        "label": "remove_material_operator",
+        "digest": "4ZBs6THkvKsd3MrVsqNPEThUYGLYJuM24zn8BR6VKuch",
+        "explorer": "https://suiscan.xyz/testnet/tx/4ZBs6THkvKsd3MrVsqNPEThUYGLYJuM24zn8BR6VKuch",
+        "created": []
+      },
+      {
+        "label": "restore_material_operator",
+        "digest": "6u9TE8M1qqiQZjuNG2Ke4vY1sfGY11jX2vcsngmwUMDu",
+        "explorer": "https://suiscan.xyz/testnet/tx/6u9TE8M1qqiQZjuNG2Ke4vY1sfGY11jX2vcsngmwUMDu",
+        "created": []
+      },
+      {
+        "label": "v3 create_pledge",
+        "digest": "6rUZaCorPEsMNw9VxKcz5prWDPJDTcHEBmPbuxy379aH",
+        "explorer": "https://suiscan.xyz/testnet/tx/6rUZaCorPEsMNw9VxKcz5prWDPJDTcHEBmPbuxy379aH",
+        "created": [
+          {
+            "objectId": "0x4558e9d1b5db42c74414a61412283fcf5bcbd0c9b629bf9ecb63454e021a5245",
+            "type": "0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595::pledge::Pledge<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "$kind": "Shared",
+              "Shared": {
+                "initialSharedVersion": "1142610719"
+              }
+            }
+          },
+          {
+            "objectId": "0xf1f75e8d5c3c432bad346e9ed1cf5d78a19d47753ffaa03b15c836cfe85337cf",
+            "owner": null
+          }
+        ]
+      },
+      {
+        "label": "v3 record_pass milestone 0",
+        "digest": "AWVYdfJ1q16sC7eCdzasLo1pCqZ6eQ94A2ZbW6dLWNH2",
+        "explorer": "https://suiscan.xyz/testnet/tx/AWVYdfJ1q16sC7eCdzasLo1pCqZ6eQ94A2ZbW6dLWNH2",
+        "created": [
+          {
+            "objectId": "0x61f6d5ca6f5f5e51331cc9834832a34e419449c3173d099538385eee25e01048",
+            "type": "0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+            "owner": {
+              "AddressOwner": "0x2f75782837ad6024ad0163ecb7c51122469362b6b080b8821ad2ad53e460d5f9",
+              "$kind": "AddressOwner"
+            }
+          }
+        ]
+      }
+    ],
+    "at": "2026-12-26T06:27:28.514Z"
   }
 }

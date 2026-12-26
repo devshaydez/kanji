@@ -19,7 +19,7 @@ Bet on yourself. Rebuild your reading habit with the Yeti. Kanji lets you pledge
 ## Description
 
 ```
-Kanji is a reading pledge app for people rebuilding a reading habit with Lofi the Yeti as reading companion. You pick a free public-domain book, set a goal, and pledge an amount that locks on Sui testnet. The pledge splits equally across milestones. You read inside the app while the server times each page, so skimming and rapid flipping do not count. At each milestone you discuss what you read with Lofi, who scores accuracy, detail and consistency without shaming. A passed check-in becomes pending payout and counts as returned only when the Move contract confirms it, with a retry path if that call fails. Each confirmed milestone moves Lofi one camp up the mountain. Miss the final deadline, and only the unfinished shares go to the Lofi Foundation, shown clearly before pledging. Cancel within 24 hours for a full refund if nothing has passed. Finish the book for the non-transferable summit badge and a shareable completion card. Clubs climb together as Yeti expeditions. There is no LOFI token.
+Kanji is a reading pledge app for people rebuilding a reading habit with Lofi the Yeti as reading companion. You pick a free public-domain book, set a goal, and pledge an amount that locks on Sui testnet. The pledge splits equally across milestones. You read inside the app while the server times each page, so skimming and rapid flipping do not count. At each milestone you discuss what you read with Lofi, who scores accuracy, detail and consistency without shaming. A passed check-in becomes pending payout and counts as returned only when the Move contract confirms it, with a retry path if that call fails. Each confirmed milestone moves Lofi one camp up the mountain. Miss the final deadline, and only the unfinished shares go to the Lofi Foundation, shown clearly before pledging. Cancel within 24 hours for a full refund if nothing has passed. Finish the book for the non-transferable summit badge and a shareable completion card. Clubs climb together as Yeti expeditions, and readers can upload their own PDF, EPUB, DOCX or text material (rights confirmation required, scanned PDFs read with text recognition), Seal-encrypted on Walrus with an on-chain access rule so only the owner and their group can open it. A group creator sets the material, schedule and pledge amount; each member locks their own pledge, so one person missing never touches anyone else's money. There is no LOFI token.
 
 Books live on Walrus testnet (18 Project Gutenberg titles uploaded and served through the API). Check-in transcripts are Seal-encrypted, stored on Walrus, and only a hash goes on-chain. Sign-in is Google through Enoki zkLogin, and the interface never shows account or fee mechanics. Test money is fake and everything runs on testnet.
 
@@ -37,13 +37,14 @@ Demo video: [add YouTube link, 3 to 5 minutes]
 ## Sui package ID
 
 ```
-0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933
+0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595
 ```
 
 ## Proof links
 
 ```
-Package publish: https://suiscan.xyz/testnet/tx/AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU
+Package publish: https://suiscan.xyz/testnet/tx/69g3BNjTzqfAusngjxRHZ6NarvMwTjMnRjtTtti2ra2E
+Material access created: https://suiscan.xyz/testnet/tx/EU6znKERwzCRzsUwV5WKMtQy4v9wCHuwiYFaJShzbZMK
 Pledge created through the API: https://suiscan.xyz/testnet/tx/6fceEL6t3B1UaNs43h5B5diNJhzBZkVE4HeABy2Ar4qN
 Milestone pass paid back: https://suiscan.xyz/testnet/tx/FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK
 DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
@@ -52,8 +53,8 @@ DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHw
 ## What is built
 
 ```
-Move package v2 on Sui testnet with 27 passing unit tests: pledge, pass, 48-hour grace, dispute hold, reviewer resolve, cancel, extend, settle, badge, Seal transcript and journal policies.
-API backend live on Vercel with 80 passing tests: library, goals, server-timed reading, Lofi voice and text check-ins with pending-payout retry, disputes with human review, Yeti Expeditions with vouches, private Seal/Walrus journal, cancel and settle reconcile, dashboard mountain state, streak leaderboard, fail-closed daily cron, delete-my-data. Enoki, Google OAuth, Gemini and Supabase Postgres configured live.
+Move package v3 on Sui testnet with 43 passing unit tests: pledge, pass, 48-hour grace, dispute hold, reviewer resolve, cancel, extend, settle, badge, Seal transcript and journal policies, and the uploaded-material access rule (owner and members only, removed member and removed material denied).
+API backend live on Vercel with 105 passing tests: library, uploaded material with rights confirmation and OCR for scans, group reading with invites, schedule, independent pledges, progress and vouches, goals, server-timed reading, Lofi voice and text check-ins with pending-payout retry, disputes with human review, private Seal/Walrus journal, report and remove, cancel and settle reconcile, dashboard mountain state, streak leaderboard, fail-closed daily cron, delete-my-data. Enoki, Google OAuth, Gemini and Supabase Postgres configured live.
 18 Gutenberg books on Walrus testnet, served with source labels, expiry recorded.
 Seal-encrypted transcripts on Walrus, hash only on-chain, wrong signer denied in testing.
 Demo mode with minute-scale deadlines that runs the full cycle on testnet.
@@ -66,7 +67,7 @@ Typed client SDK and a frontend brief so the design integration is mechanical.
 The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet, so we seeded liquidity ourselves: borrowed DBUSDC from the DeepBook margin pool against faucet SUI collateral and placed a 10 SUI bid at 0.55 DBUSDC (operator-seeded testnet liquidity, labelled as such, margin orders expire within 3 days). A real 1 SUI to 0.55 DBUSDC swap and a 0.5 DBUSDC pledge landed on testnet. Demo pledge proof ran in demo test SUI, labelled as such.
 The charity address is a labelled placeholder until the organisers provide the real Lofi Foundation address.
 Google sign-in, Enoki sponsoring and Gemini grading need their free keys set in env. Without them the API says so and check-ins run in labelled practice mode.
-Frontend design and app screens are supplied by Shay and pending integration. No finished consumer UI is claimed. No Lofi artwork is used; the team will be asked before any artwork use. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.
+Uploads are capped at 4MB by the free hosting request limit, and scanned PDF text recognition is capped at 30 pages. Frontend design and app screens are supplied by Shay and pending integration. No finished consumer UI is claimed. No Lofi artwork is used; the team will be asked before any artwork use. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.
 ```
 
 ## Lead contact

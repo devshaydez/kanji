@@ -6,26 +6,38 @@ Pledge test money to finish a book, prove you read it in a short check-in discus
 
 Live API: https://kanji-api-tau.vercel.app/api/health
 Repo: https://github.com/devshaydez/kanji
-Sui testnet package (v2, grace and dispute hold): `0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933`
+Sui testnet package (v3, grace/dispute hold plus uploaded-material access): `0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595`
 
 Status, plainly: the backend, contracts and evidence below are built and live on testnet. The product frontend design is supplied by Shay and is still to be wired to this API, using docs/FRONTEND-BRIEF.md and the typed client in client/. There is no finished consumer app UI in this repo yet, and the root route returns JSON status on purpose. Test money is fake. Nothing here touches real funds.
 
 ## Proof a judge can open
 
-Package v2 publish:
-https://suiscan.xyz/testnet/tx/AtKnj1cdbd45ZvMGD3S4AyHkknXQGR1MzCjby5Z66dhU
+Package v3 publish:
+https://suiscan.xyz/testnet/tx/69g3BNjTzqfAusngjxRHZ6NarvMwTjMnRjtTtti2ra2E
 
 Config object (shared):
-`0x1012dfb427b14638fd89a5af4072d72d49ff554a4976eeee253a93171938f2ef`
+`0x102bfceab3bded87b96d4de27f83de46ef5ad16477dbcfaa62d8b37c030d05ce`
 
 VerifierCap object:
-`0xae11e99e2b1e3f9c219d4d129966783666b5602ae73249b119054c3de5a279a8`
+`0x76af2e2a8a456a0cfda17a6d00a49286fdd193598c40f230c0bde0b254d77c75`
 
 ReviewerCap object:
-`0xb9e2cfa6596eeb275550b3bf3b80331b060c71be8744e3fbe06a8e1ae1c015e0`
+`0xbd6ead2b6a366612230b045986fd732b5fa851a58fed28e9495bf603b87fa23d`
 
-The v1 package `0x43fbffbc4051d3e958a1ff4105504e05523b9cec3a50b11a7a98c4a5989f4abf`
-is superseded by v2; v1 pledges remain readable on testnet.
+The v2 package `0xfc12983495a40ef4b565f607b8f9a030e7d136b4540b13a28789705e36f1e933`
+is superseded by v3 (evidence tagged kanji-v2-76207e0); v2 pledges remain
+readable on testnet. v3 adds kanji::material: a shared MaterialAccess
+object (owner, members, removed flag) that Seal checks before any
+uploaded file can be decrypted.
+
+Live material access scenarios v3 (chain/evidence.json
+materialScenariosV3): access object created
+https://suiscan.xyz/testnet/tx/EU6znKERwzCRzsUwV5WKMtQy4v9wCHuwiYFaJShzbZMK
+bundle Seal-encrypted to Walrus blob Us1q-EZNEMLwk4MRfo8qddi--5wu2UPJ2TfqR4ngLcQ, fetched back
+byte-identical. Owner decrypted, non-member denied, added member
+decrypted, reported material still readable, removed member denied,
+removed material denied even for the owner, restored owner decrypted
+again. Pledge create and record_pass also reran on v3.
 
 Live expanded cycle through the production API (25 Dec 2026,
 chain/evidence-api.json expandedCycle): expedition created and joined,
@@ -65,7 +77,7 @@ DeepBook: operator-seeded margin bid, real 1 SUI to 0.55 DBUSDC swap and
 limits section below. Earlier 0.5 SUI to 18 DEEP swap:
 https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
 
-Tests: Move 27 passed. Web/API 80 passed across 7 files, including 21 security regression tests and payout, dispute, vouch, voice and reviewer-gate regressions. Typecheck clean.
+Tests: Move 43 passed (27 pledge, 16 material access). Web/API 105 passed across 9 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
 
 ## How it works
@@ -99,6 +111,17 @@ CI runs both suites on push (.github/workflows/ci.yml).
    pledges; members vouch for each other's check-ins as a support signal
    that never passes a milestone or moves money. A private reading journal
    keeps notes Seal-encrypted on Walrus, readable only by the owner session.
+7. Or upload your own material: PDF, EPUB, DOCX or text, with a rights
+   confirmation ("I have the right to share this material with my group in
+   Kanji.") required before anything is stored. The server splits it into
+   pages with server word counts; scanned PDFs are read with text
+   recognition. The file and its text are Seal-encrypted before Walrus,
+   and the on-chain MaterialAccess rule means only the owner and members
+   of a group it is shared with can open it. A group creator sets the
+   material, schedule and pledge amount and invites classmates; each
+   member locks their own pledge, so one person missing never touches
+   anyone else's money. Members see each other's progress and vouch.
+   Report and remove options exist for material and groups.
 
 The contract, not the AI or an admin, decides where money can go. The server
 holds a VerifierCap that can record passes and extend deadlines later only,
@@ -211,6 +234,14 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   can run. A payout still unconfirmed after grace with no dispute open
   could still be settled to charity by a direct settle call; the API and
   cron retry pending payouts first and refuse to settle while one pends.
+- Uploads are capped at 4MB because the free hosting tier limits request
+  bodies to about 4.5MB. Scanned PDF text recognition is capped at 30
+  pages and the same 4MB, and recognised text can misread names and
+  numbers; uploads that use it are labelled. Material access changes are
+  executed by the operator key after API session and permission checks,
+  so the operator is trusted to mirror membership honestly; the Seal
+  rule itself is enforced by the contract. Reported material stays
+  readable until an owner or reviewer removes it.
 - The verifier and reviewer are single server keys held by the operator
   on testnet. They can wrongly pass, withhold, or resolve, which is
   disclosed. Real money is out of scope and would need legal review, a
