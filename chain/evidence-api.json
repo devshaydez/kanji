@@ -274,5 +274,162 @@
       "charityMicro": 0,
       "pendingPayoutMicro": 0
     }
+  },
+  "materialsCycle": {
+    "at": "2026-12-26T06:42:37.006Z",
+    "base": "https://kanji-api-tau.vercel.app",
+    "health": {
+      "packageId": "0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595",
+      "store": "postgres"
+    },
+    "rightsRefusal": {
+      "status": 400,
+      "error": "Confirm first: \"I have the right to share this material with my group in Kanji.\" Uploads without that confirmation are refused."
+    },
+    "uploads": {
+      "text": {
+        "status": 201,
+        "id": "359e5064-f886-4000-ab40-676388f11f4a",
+        "pages": 1,
+        "access": "0x87c4ad880d1c6b344f82312515fb7e8ea10d9fda92123e0f37d4d6168c0c57c9",
+        "digest": "8dmTNAYR38XmN25htKHw6rMW5dgqFxy2b77b1WvNsHKh"
+      },
+      "pdf": {
+        "status": 201,
+        "id": "99b55000-48c3-4003-acf3-9af2fc433d2f",
+        "pages": 1,
+        "words": 265
+      },
+      "epub": {
+        "status": 201,
+        "id": "8196ba3a-293f-48de-bd1d-3e34c132a081",
+        "pages": 1,
+        "words": 269
+      },
+      "docx": {
+        "status": 201,
+        "id": "04d77fbd-df71-4c15-aee0-ab57b25df199",
+        "pages": 1,
+        "words": 265
+      },
+      "scannedPdfOcr": {
+        "status": 201,
+        "id": "c204e741-351d-4be8-bf19-9228be550720",
+        "ocr": true,
+        "pages": 1,
+        "words": 213
+      }
+    },
+    "nonMemberPagesStatus": 404,
+    "group": {
+      "id": "7f327d95-4a4a-4762-a225-90ee8480dab4",
+      "inviteStatus": "pending",
+      "members": 2,
+      "materialAccessDigest": null
+    },
+    "memberPagesStatus": 200,
+    "goals": {
+      "creator": {
+        "id": "13afb69d-c6a6-41a2-9246-4e12a91d9ff5",
+        "pledgeId": "0x08f14a4ec441885d5911e678b5d8f5d4097cd90e4af23c64e9f5f27342eed308",
+        "digest": "79ZGdtwmtRFpVovUn8sejRCfcu6aN4Ar1Fz4YKC73Qt",
+        "milestones": 1
+      },
+      "mate": {
+        "id": "35846fdd-74a4-411f-912f-653d82338d22",
+        "pledgeId": "0xd57ca26d7145951b9bdf76786ead83613e8bb6783df3d049d8af48b25fa11463",
+        "digest": "HLFVy5UVzBqtJ5EAxuPg8RHDG4Q7VXXxXw7Efzd7Dq4v"
+      },
+      "independentPledges": true
+    },
+    "vouch": {
+      "count": 1,
+      "milestoneStatus": "open"
+    },
+    "checkin": {
+      "mode": "ai",
+      "questions": [
+        "What special item did Mara find in her grandmother's coat pocket, and what did she and her friends decide to do with it?",
+        "Why do you think the friends decided to keep their reading promises separate from one another?",
+        "How do you feel about the rule that friends should vouch for each other but never climb in their place?"
+      ]
+    },
+    "checkinResult": {
+      "passed": true,
+      "percent": 100,
+      "milestoneStatus": "passed",
+      "payoutState": "passed",
+      "onChain": {
+        "onChain": true,
+        "digest": "2Q73eb7FgwgnLMgGhoRDXrXSWp2rm1a41JjtRvbtwctG",
+        "explorer": "https://suiscan.xyz/testnet/tx/2Q73eb7FgwgnLMgGhoRDXrXSWp2rm1a41JjtRvbtwctG",
+        "pledgeId": "0x08f14a4ec441885d5911e678b5d8f5d4097cd90e4af23c64e9f5f27342eed308",
+        "transcriptBlobId": "e0f_YJKOv9MQYXzeqUkJzHZ8pm3zijc6uVoVFV8vqUQ"
+      }
+    },
+    "progress": [
+      {
+        "userId": "86b6979a-649a-4a65-9566-a2df04b16e63",
+        "name": "Group creator",
+        "isCreator": true,
+        "goalId": "13afb69d-c6a6-41a2-9246-4e12a91d9ff5",
+        "goalStatus": "completed",
+        "pagesCounted": 1,
+        "totalPages": 1,
+        "milestonesPassed": 1,
+        "milestonesTotal": 1,
+        "mountain": {
+          "companion": "Lofi the Yeti",
+          "campsReached": 1,
+          "totalCamps": 1,
+          "heightPercent": 100,
+          "stage": "summit",
+          "label": "Lofi reached the summit with you.",
+          "pendingPayoutCamps": 0,
+          "summitBadge": "Summit badge",
+          "summitReached": true
+        },
+        "vouchesReceived": 1
+      },
+      {
+        "userId": "efb2808a-2644-49c5-bb4c-0713a0526f27",
+        "name": "Class mate",
+        "isCreator": false,
+        "goalId": "35846fdd-74a4-411f-912f-653d82338d22",
+        "goalStatus": "active",
+        "pagesCounted": 0,
+        "totalPages": 1,
+        "milestonesPassed": 0,
+        "milestonesTotal": 1,
+        "mountain": {
+          "companion": "Lofi the Yeti",
+          "campsReached": 0,
+          "totalCamps": 1,
+          "heightPercent": 0,
+          "stage": "base-camp",
+          "label": "Lofi is waiting at base camp.",
+          "pendingPayoutCamps": 0,
+          "summitBadge": "Summit badge",
+          "summitReached": false
+        },
+        "vouchesReceived": 0
+      }
+    ],
+    "report": {
+      "id": "588fa3db-87ee-4e64-8d89-970861541342",
+      "onChain": {
+        "onChain": true,
+        "digest": "7Jk9hJdvk5VSimqgKMFap6XsAyUHgign4sVkVUP6UH1X"
+      }
+    },
+    "ownerRemove": {
+      "status": 200,
+      "onChain": {
+        "onChain": true,
+        "digest": "AU2nRApc6WmTFkwPAYzeQ2p1WmikSCMqf6sS299H1ftY",
+        "explorer": "https://suiscan.xyz/testnet/tx/AU2nRApc6WmTFkwPAYzeQ2p1WmikSCMqf6sS299H1ftY"
+      }
+    },
+    "memberPagesAfterRemoveStatus": 404
   }
 }

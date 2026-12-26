@@ -17,7 +17,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function client() {
   let cookie = "";
   async function call(path: string, init?: RequestInit, ok: number[] = []) {
-    const r = await fetch(`${BASE}${path}`, { headers: { cookie }, ...init });
+    const r = await fetch(`${BASE}${path}`, { ...init, headers: { cookie, ...(init?.headers as Record<string,string> | undefined) } });
     const set = r.headers.get("set-cookie");
     if (set) cookie = set.split(";")[0];
     const data = await r.json().catch(() => ({}));

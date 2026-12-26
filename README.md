@@ -51,6 +51,20 @@ opened, reviewer uphold paid on testnet
 https://suiscan.xyz/testnet/tx/6npeikPcKgf1riYtf1Nt8sDSiJzz5yPvd2Tricj1s9Wm
 Earlier v1 API cycle digests remain in the same evidence file.
 
+Live group-uploads cycle through the production API (26 Dec 2026,
+chain/evidence-api.json materialsCycle): upload without rights
+confirmation refused 400, text/PDF/EPUB/DOCX uploads 201 with server
+pages, scanned image-only PDF recognised by OCR (213 words), non-member
+pages 404, group created with material, schedule and pledge amount,
+invite accepted, member pages 200, two members locked independent demo
+pledges, page read for real server-timed seconds, vouch recorded,
+Lofi check-in questions came from the uploaded text and passed at 100
+percent with record_pass
+https://suiscan.xyz/testnet/tx/2Q73eb7FgwgnLMgGhoRDXrXSWp2rm1a41JjtRvbtwctG
+progress board showed summit for the creator and base camp for the
+mate, report landed on-chain, owner remove landed on-chain and member
+pages closed with 404.
+
 Live contract scenarios v2 (pass, dispute in grace, settle held with a real
 aborted transaction, reviewer uphold pays, pass during grace, badge, dispute
 reject clears hold, extend, cancel): chain/evidence.json scenariosV2, digests
