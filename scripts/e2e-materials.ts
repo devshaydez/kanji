@@ -9,7 +9,7 @@
  * Writes chain/evidence-api.json materialsCycle.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { deflateSync } from "node:zlib";
+import { deflateRawSync } from "node:zlib";
 
 const BASE = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -56,7 +56,7 @@ function zip(entries: { name: string; data: string; store?: boolean }[]): Uint8A
     const name = Buffer.from(e.name);
     const raw = Buffer.from(e.data);
     const method = e.store ? 0 : 8;
-    const comp = e.store ? raw : deflateSync(raw);
+    const comp = e.store ? raw : deflateRawSync(raw);
     const crc = crc32(raw);
     const head = Buffer.alloc(30);
     head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(20, 4);

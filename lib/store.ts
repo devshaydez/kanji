@@ -80,6 +80,16 @@ export async function getState(): Promise<State> {
   if (g.__kanjiLoaded) await g.__kanjiLoaded;
   return g.__kanjiState!;
 }
+/**
+ * Force a fresh snapshot load. Serverless instances cache state, so a
+ * user created on one instance can be missing on another; auth calls
+ * this once when a valid session user is not found locally.
+ */
+export async function reloadState(): Promise<State> {
+  if (!process.env.DATABASE_URL) return getState();
+  g.__kanjiLoaded = undefined;
+  return getState();
+}
 export async function saveState(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   await getState();

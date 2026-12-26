@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
-import { getState, type User } from "./store";
+import { getState, reloadState, type User } from "./store";
 const secret = () => process.env.SESSION_SECRET || "dev-only-fallback-change-me";
 export const sessionSecretIsDevFallback = () => !process.env.SESSION_SECRET;
 function sign(payload: string) { return createHmac("sha256", secret()).update(payload).digest("base64url"); }
@@ -20,7 +20,14 @@ export async function currentUser(): Promise<User | null> {
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (data.exp < Date.now()) return null;
-    const state = await getState();
-    return state.users.find((u) => u.id === data.userId) ?? null;
+    let state = await getState();
+    let user = state.users.find((u) => u.id === data.userId);
+    if (!user) {
+      // Another serverless instance may have created this user after
+      // this instance cached its snapshot. Reload once before refusing.
+      state = await reloadState();
+      user = state.users.find((u) => u.id === data.userId);
+    }
+    return user ?? null;
   } catch { return null; }
 }
