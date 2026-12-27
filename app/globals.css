@@ -307,7 +307,9 @@ a{color:inherit;text-decoration:none}
   .mount .climber{transition:none!important}
 }
 
-.yeti-walk{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px #0008)}
+/* Frames face right; the trail climbs up-left, so mirror him to face the summit. */
+.yeti-walk{display:block;width:100%;height:auto;transform:scaleX(-1);filter:drop-shadow(0 8px 10px #0008)}
+.mate.you img{transform:scaleX(-1)}
 /* Dynamic checkpoints: dense mountains shrink labels to one line,
    the camp Lofi rests at during Watch climb lights up full size. */
 .mount.dense .camp i{width:24px;height:24px;left:-12px;top:-38px;font-size:13px}

@@ -104,7 +104,7 @@ every capture). The landing matches the prototype hero at both sizes.
 
 ## Verification
 
-- `npm run typecheck`, `npm test` (127 tests), `npm run build`: green.
+- `npm run typecheck`, `npm test` (128 tests), `npm run build`: green.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.

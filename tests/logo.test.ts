@@ -19,4 +19,9 @@ describe("original supplied logo, prototype placement", () => {
     expect(walk).toContain("105");
     expect(walk).toContain("prefers-reduced-motion");
   });
+  it("climb yeti faces the summit: flipbook and expedition marker mirrored", () => {
+    const css = read("app/globals.css");
+    expect(css).toMatch(/\.yeti-walk\{[^}]*transform:scaleX\(-1\)/);
+    expect(css).toMatch(/\.mate\.you img\{transform:scaleX\(-1\)\}/);
+  });
 });
