@@ -1,7 +1,7 @@
 "use client";
 import { mountain } from "@/frontend/data";
 import { clampPercent, fullTrailPath, trailPath, trailPoint } from "@/frontend/trail";
-import LofiYeti from "./LofiYeti";
+import { logo } from "@/frontend/data";
 import SnowWind from "./SnowWind";
 
 export type Member = {
@@ -39,7 +39,7 @@ export default function Mountain({ members }: { members: Member[] }) {
             title={label}
             style={{ left: `${Math.min(92, Math.max(6, at[0] + spread))}%`, top: `${at[1]}%` }}
           >
-            {m.you ? <LofiYeti walking={progress > 0 && progress < 100} label={label} /> : m.name[0]}
+            {m.you ? <img src={logo} alt="" /> : m.name[0]}
             <small>{m.name} · {Math.round(progress)}%</small>
           </span>
         );

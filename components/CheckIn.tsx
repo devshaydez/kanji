@@ -5,9 +5,8 @@ import {
   api, errData, errStatus, errText,
   type AnswerResponse, type Goal, type StartCheckinResponse,
 } from "@/frontend/api";
-import type { Book } from "@/frontend/data";
+import { logo, type Book } from "@/frontend/data";
 import Climb from "./Climb";
-import LofiYeti from "./LofiYeti";
 import { sponsorSignExecute } from "@/frontend/enoki";
 import { dollars, fmtWhen } from "@/frontend/format";
 import { loadMe, useMe } from "@/frontend/session";
@@ -233,7 +232,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
     } catch (e) { setStatus(errText(e)); }
   };
 
-  const face = <LofiYeti className="lofi-face" walking={step === "grading"} celebrating={step === "passed" || step === "summit"} label="Lofi the Yeti" />;
+  const face = <img className="lofi-face" src={logo} alt="Lofi" />;
   const to = (label: string, className?: string) => onBack
     ? <button className={className} onClick={onBack}>{label}</button>
     : <Link className={className} href={`/books/${book.slug}/read${goalId ? `?goal=${goalId}` : ""}`}>{label}</Link>;

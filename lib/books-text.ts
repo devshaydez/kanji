@@ -12,6 +12,25 @@ export function stripGutenberg(raw: string): string {
   if (end >= 0) text = text.slice(0, end);
   return text.trim();
 }
+
+/** First story line per book. Display/reading starts here; stored copy unchanged. */
+export const STORY_START: Record<string, string> = {'pride-and-prejudice': 'It is a truth universally acknowledged', 'alice': 'Alice was beginning to get very tired', 'frankenstein': 'You will rejoice to hear that no disaster', 'sherlock': 'To Sherlock Holmes she is always the woman', 'dracula': '3 May. Bistritz', 'great-expectations': 'My father’s family name being Pirrip', 'moby-dick': 'Call me Ishmael', 'treasure-island': 'Squire Trelawney, Dr. Livesey', 'jane-eyre': 'There was no possibility of taking a walk that day', 'time-machine': 'The Time Traveller (for so it will be convenient', 'war-of-the-worlds': 'No one would have believed in the last years', 'meditations': 'From my grandfather Verus I learned', 'art-of-war': 'Sun Tzu said: The art of war is of vital importance', 'picture-of-dorian-gray': 'The studio was filled with the rich odour of roses', 'heart-of-darkness': 'The Nellie, a cruising yawl', 'yellow-wallpaper': 'It is very seldom that mere ordinary people', 'metamorphosis': 'One morning, when Gregor Samsa woke', 'siddhartha': 'In the shade of the house, in the sunshine of the riverbank'};
+/**
+ * Strip licence/title/edition/contents/preface front matter so page 1
+ * and the preview start at the actual story. Falls back to removing
+ * illustration tags and the stored licence header when no anchor hits.
+ */
+export function stripFrontMatter(text: string, bookId = ""): string {
+  let out = text.replace(/\[Illustration[^\]]*\]/gi, " ");
+  const anchor = STORY_START[bookId];
+  if (anchor) {
+    const at = out.toLowerCase().indexOf(anchor.toLowerCase());
+    if (at >= 0) return out.slice(at).trim();
+  }
+  out = out.replace(/^.*?not affiliated with it\.\s*/is, "");
+  return out.trim();
+}
+
 export function paginate(text: string, wordsPerPage = WORDS_PER_PAGE): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const pages: string[] = [];
@@ -44,7 +63,7 @@ export async function fetchBookText(book: BookMeta): Promise<BookText> {
     source = entry?.blobId ? "gutenberg (stored copy was unavailable)" : "gutenberg";
   }
   const licence = "Public domain. Source text: Project Gutenberg, licence header kept in the stored copy.";
-  const result = { pages: paginate(stripGutenberg(raw)), source, licence };
+  const result = { pages: paginate(stripFrontMatter(stripGutenberg(raw), book.id)), source, licence };
   cache.set(book.id, result);
   return result;
 }

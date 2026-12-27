@@ -104,7 +104,7 @@ every capture). The landing matches the prototype hero at both sizes.
 
 ## Verification
 
-- `npm run typecheck`, `npm test` (124 tests), `npm run build`: green.
+- `npm run typecheck`, `npm test` (123 tests), `npm run build`: green.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.
@@ -135,3 +135,31 @@ every capture). The landing matches the prototype hero at both sizes.
   and takes no money.
 - API books without supplied covers use the mountain art until covers
   are supplied.
+
+
+## Book preview story starts (all 18)
+
+Preview and reader page 1 strip licence, title, edition, contents and preface front matter in display; stored Walrus copy unchanged. First story line per book:
+
+| Book | Preview starts |
+|---|---|
+| pride-and-prejudice | It is a truth universally acknowledged |
+| alice | Alice was beginning to get very tired |
+| frankenstein | You will rejoice to hear that no disaster |
+| sherlock | To Sherlock Holmes she is always the woman |
+| dracula | 3 May. Bistritz |
+| great-expectations | My father’s family name being Pirrip |
+| moby-dick | Call me Ishmael |
+| treasure-island | Squire Trelawney, Dr. Livesey |
+| jane-eyre | There was no possibility of taking a walk that day |
+| time-machine | The Time Traveller (for so it will be convenient |
+| war-of-the-worlds | No one would have believed in the last years |
+| meditations | From my grandfather Verus I learned |
+| art-of-war | Sun Tzu said: The art of war is of vital importance |
+| picture-of-dorian-gray | The studio was filled with the rich odour of roses |
+| heart-of-darkness | The Nellie, a cruising yawl |
+| yellow-wallpaper | It is very seldom that mere ordinary people |
+| metamorphosis | One morning, when Gregor Samsa woke |
+| siddhartha | In the shade of the house, in the sunshine of the riverbank |
+
+Logo: original supplied logo restored in prototype placement including top header. Climb uses 3D walk-cycle sprite frames (video generation blocked in region), no 2D SVG character in app UI.

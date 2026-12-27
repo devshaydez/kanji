@@ -108,7 +108,7 @@ each with their own pledge, see each other's progress and vouch for
 effort. Personality research, voice bible and copy bank:
 docs/PERSONALITY.md. No Lofi artwork is used pending team permission.
 
-Tests: Move 43 passed (27 pledge, 16 material access). Web/API 124 passed across 13 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
+Tests: Move 43 passed (27 pledge, 16 material access). Web/API 123 passed across 13 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
 
 ## How it works

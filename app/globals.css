@@ -273,47 +273,6 @@ a{color:inherit;text-decoration:none}
 }
 
 /* Animated Lofi, trail, snow and breeze */
-.lofi-yeti{display:block;overflow:visible;filter:drop-shadow(0 8px 10px #0008)}
-.lofi-yeti .lofi-shadow{fill:#08061a55}
-.lofi-yeti .lofi-body,.lofi-yeti .lofi-head-fur{fill:#f4efff;stroke:#cfc2ff;stroke-width:2}
-.lofi-yeti .lofi-belly{fill:#e4dcff;opacity:.85}
-.lofi-yeti .lofi-ear{fill:#8fb4f2;stroke:#cfc2ff;stroke-width:2}
-.lofi-yeti .lofi-horn{fill:#8d7bff;stroke:#6d55d8;stroke-width:1.5}
-.lofi-yeti .lofi-face-shape{fill:#5b8fe8}
-.lofi-yeti .lofi-muzzle{fill:#8fb4f2}
-.lofi-yeti .lofi-eyes ellipse{fill:#17123a;transform-box:fill-box;transform-origin:center;animation:lofi-blink 4.6s infinite}
-.lofi-yeti .lofi-eyes circle{fill:#fff}
-.lofi-yeti .lofi-brow,.lofi-yeti .lofi-mouth{fill:none;stroke:#24457f;stroke-width:2.4;stroke-linecap:round}
-.lofi-yeti .lofi-nose{fill:#24457f}
-.lofi-yeti .lofi-cheek{fill:#ffc4dc;opacity:.55}
-.lofi-yeti .lofi-leg path{fill:none;stroke:#5b8fe8;stroke-width:11;stroke-linecap:round}
-.lofi-yeti .lofi-leg ellipse{fill:#4778d6}
-.lofi-yeti .lofi-arm path{fill:none;stroke:#5b8fe8;stroke-width:11;stroke-linecap:round}
-.lofi-yeti .lofi-arm circle{fill:#4778d6}
-.lofi-yeti .book-cover{fill:#8a4b2a;stroke:#5f2f18;stroke-width:2;stroke-linejoin:round}
-.lofi-yeti .book-page{fill:#fff3cf}
-.lofi-yeti .book-lines{fill:none;stroke:#b98a3a;stroke-width:2;stroke-linecap:round;opacity:.75}
-.lofi-yeti .book-glow{fill:none;stroke:#ffc98a;stroke-width:3;stroke-linecap:round;opacity:.8}
-.lofi-yeti .scarf-band,.lofi-yeti .scarf-tail{fill:#7c5cff;stroke:#5b45b8;stroke-width:2;stroke-linejoin:round}
-.lofi-yeti .scarf-stripe{fill:none;stroke:#ffc98a;stroke-width:3;stroke-linecap:round}
-.lofi-yeti .fur-tuft{fill:none;stroke:#cfc2ff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:left center}
-.lofi-yeti .lofi-head{transform-box:fill-box;transform-origin:center bottom;animation:lofi-bob 2.8s ease-in-out infinite alternate}
-.lofi-yeti .lofi-book{transform-box:fill-box;transform-origin:center;animation:lofi-book-bob 2.8s ease-in-out infinite alternate}
-.lofi-yeti.windy .scarf-tail{transform-box:fill-box;transform-origin:left center;animation:scarf-flutter 1.15s ease-in-out infinite alternate}
-.lofi-yeti.windy .fur-tuft{animation:fur-flutter 1.3s ease-in-out infinite alternate}
-.lofi-yeti.windy .tuft-b,.lofi-yeti.windy .tuft-d{animation-delay:-.45s}
-.lofi-yeti.windy .tuft-top{animation-delay:-.8s}
-.lofi-yeti .lofi-wind path{fill:none;stroke:#d8f3ff;stroke-width:2.4;stroke-linecap:round;opacity:0;stroke-dasharray:18 22;animation:wind-line 2.6s linear infinite}
-.lofi-yeti .lofi-wind path:nth-child(2){animation-delay:-.9s}
-.lofi-yeti .lofi-wind path:nth-child(3){animation-delay:-1.7s}
-.lofi-yeti.walking .lofi-leg-left{transform-box:fill-box;transform-origin:top center;animation:lofi-step .42s ease-in-out infinite alternate}
-.lofi-yeti.walking .lofi-leg-right{transform-box:fill-box;transform-origin:top center;animation:lofi-step .42s ease-in-out -.42s infinite alternate-reverse}
-.lofi-yeti.walking .lofi-arm-left{transform-box:fill-box;transform-origin:top center;animation:lofi-arm-swing .42s ease-in-out infinite alternate}
-.lofi-yeti.walking .lofi-arm-right{transform-box:fill-box;transform-origin:top center;animation:lofi-arm-swing .42s ease-in-out -.42s infinite alternate-reverse}
-.lofi-yeti.walking .lofi-head{animation-duration:.42s}
-.lofi-yeti.walking .lofi-book{animation-duration:.42s}
-.lofi-yeti.walking.windy .scarf-tail{animation-duration:.55s}
-.lofi-yeti.celebrating{animation:lofi-celebrate .55s ease-in-out infinite alternate}
 @keyframes lofi-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 @keyframes lofi-bob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-3px) rotate(1deg)}}
 @keyframes lofi-book-bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
@@ -323,10 +282,6 @@ a{color:inherit;text-decoration:none}
 @keyframes fur-flutter{from{transform:rotate(-5deg)}to{transform:rotate(7deg) translateX(1px)}}
 @keyframes wind-line{0%{opacity:0;stroke-dashoffset:40;transform:translateX(-8px)}25%{opacity:.55}70%{opacity:.35}100%{opacity:0;stroke-dashoffset:-40;transform:translateX(14px)}}
 @keyframes lofi-celebrate{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-9px) rotate(2deg)}}
-.guide .lofi-yeti{width:74px;flex:none}
-#ck .lofi-yeti.lofi-face{width:150px;margin:0 auto}
-#ck .medal .lofi-yeti{width:150px}
-.track .lofi-yeti{position:absolute;bottom:-6px;width:54px;translate:-50%;transition:left .8s linear}
 .mount .trail-route{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .mount .trail-route .route-base{fill:none;stroke:#ffffff2e;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2.2 2.6}
 .mount .trail-route .route-walked{fill:none;stroke:#ffc98a;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffc98a99)}
@@ -345,11 +300,11 @@ a{color:inherit;text-decoration:none}
 .snow-wind.stronger .wind-streak{animation-duration:3.6s}
 @keyframes snow-fall{0%{transform:translate3d(0,-10px,0)}100%{transform:translate3d(var(--drift,24px),560px,0)}}
 @keyframes wind-gust{0%,72%,100%{opacity:0;transform:translateX(0)}82%{opacity:.65}92%{opacity:.25;transform:translateX(330%)}}
-.mate .lofi-yeti{width:58px;max-width:none}
 .mate.you{background:transparent;border:0;width:58px;height:58px}
-@media(max-width:700px){.guide .lofi-yeti{width:58px}.mount .climber{min-width:50px}.track .lofi-yeti{width:42px}}
+@media(max-width:700px){.mount .climber{min-width:50px}}
 @media(prefers-reduced-motion:reduce){
-  .lofi-yeti,.lofi-yeti *,.snow-wind *{animation:none!important}
   .snow-wind{display:none}
-  .mount .climber,.track .lofi-yeti{transition:none!important}
+  .mount .climber{transition:none!important}
 }
+
+.yeti-walk{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px #0008)}

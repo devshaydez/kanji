@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { mountain } from "@/frontend/data";
 import { dueDates, fmt } from "@/frontend/format";
 import { clampPercent, fullTrailPath, trailPath, trailPoint } from "@/frontend/trail";
-import LofiYeti from "./LofiYeti";
+import YetiWalk from "./YetiWalk";
 import SnowWind from "./SnowWind";
 
 const spots = [[38, 74.2, ""], [65.2, 50, "l"], [46.4, 32.4, ""], [58, 19.1, "l"]] as const;
@@ -137,7 +137,7 @@ export default function Climb({
         </svg>
         <SnowWind stronger={walking} />
         <div className="climber" style={{ left: `${x}%`, top: `${y}%` }}>
-          <LofiYeti walking={walking} celebrating={display >= 99.5} label="Lofi the Yeti walking the trail with his book" />
+          <YetiWalk walking={walking} label="Lofi the Yeti walking the trail with his book" />
         </div>
         {camps.map((c, i) => {
           const fallback = trailPoint(((i + 1) / camps.length) * 100);

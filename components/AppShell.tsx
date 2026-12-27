@@ -25,7 +25,7 @@ export default function AppShell({ children, open = false, showLogo = false }: {
   }, [current]);
   return (
     <div id="lb" style={{ backgroundImage: `linear-gradient(180deg,#0a0724cc,#08061af2 60%),url(${mountain})` }}>
-      {showLogo && (open || signed !== false) && <Link className="home" href="/" aria-label="Kanji, back to the landing page"><img className="logo" src={logo} alt="" /></Link>}
+      <Link className="home" href="/" aria-label="Kanji, back to the landing page"><img className="logo" src={logo} alt="" /></Link>
       <nav className="tab" aria-label="App" ref={nav}>
         {tabs.map(([name, href], i) => <Link key={href} href={href} className={i > 2 ? "extra" : ""} aria-current={href === current ? "page" : undefined}>{name}</Link>)}
         <button data-more data-on={tabs.slice(3).some(([, href]) => href === current) || undefined} onClick={() => setMore(!more)}>More</button>

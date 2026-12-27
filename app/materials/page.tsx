@@ -8,13 +8,13 @@ import DatePicker from "@/components/DatePicker";
 import GoalFlow from "@/components/GoalFlow";
 import Reader from "@/components/Reader";
 import { api, errText, RIGHTS_CONFIRMATION_TEXT, type Club, type Material } from "@/frontend/api";
-import { mountain, type Book } from "@/frontend/data";
+import { logo, type Book } from "@/frontend/data";
 import { bookLengthShort, countLabel, iso, positive } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
 
 const asBook = (m: Material): Book => ({
   slug: m.id, title: m.title, author: "Your upload", theme: "", pages: Math.round(positive(m.totalPages)),
-  minutes: positive(m.totalWords) ? Math.round(positive(m.totalWords) / 230) : 0, about: "", cover: mountain, spine: "",
+  minutes: positive(m.totalWords) ? Math.round(positive(m.totalWords) / 230) : 0, about: "", cover: logo, spine: "",
 });
 
 export default function Materials() {

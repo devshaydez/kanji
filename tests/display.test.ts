@@ -6,7 +6,7 @@ import type { Book as ApiBook } from "../client/index";
 
 describe("book display guards", () => {
   it("every catalogue book carries page and minute estimates", () => {
-    for (const book of BOOKS) {
+    for (const book of ALL_BOOKS) {
       const view = publicBook(book);
       expect(view.approxPages).toBeGreaterThan(0);
       expect(view.approxMinutes).toBeGreaterThan(0);
@@ -51,5 +51,21 @@ describe("book display guards", () => {
     expect(preview.startsWith("Frankenstein; or, the Modern Prometheus")).toBe(true);
     expect(preview).not.toMatch(/Public domain|licence header|not affiliated/);
     expect(previewText("Chapter 1. It was a bright day.", "Emma", "Jane Austen")).toBe("Chapter 1. It was a bright day.");
+  });
+});
+
+import { STORY_START, stripFrontMatter } from "../lib/books-text";
+import { BOOKS as ALL_BOOKS } from "../lib/books-data";
+describe("every book preview starts at the story", () => {
+  it("all 18 books have a story anchor and strip front matter clean", () => {
+    expect(ALL_BOOKS).toHaveLength(18);
+    for (const book of ALL_BOOKS) {
+      const anchor = STORY_START[book.id];
+      expect(anchor, book.id).toBeTruthy();
+      const dirty = `[Illustration] ${book.title} by ${book.author} Public domain text from Project Gutenberg. Kanji is not affiliated with it. THE MILLENNIUM FULCRUM EDITION 3.0 Contents CHAPTER I. CHAPTER II. Preface words. ${anchor} and the story goes on.`;
+      const clean = stripFrontMatter(dirty, book.id);
+      expect(clean.startsWith(anchor), book.id).toBe(true);
+      expect(clean).not.toMatch(/Illustration|Contents|EDITION|Public domain/i);
+    }
   });
 });

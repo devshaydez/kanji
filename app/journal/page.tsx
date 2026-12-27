@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { logo } from "@/frontend/data";
 import AppShell from "@/components/AppShell";
 import Guide from "@/components/Guide";
 import { api, errText, type JournalNoteMeta } from "@/frontend/api";
@@ -54,7 +55,7 @@ export default function Journal() {
         <p role="status">{status}</p>
         <div className="notes">{(notes ?? []).map((n) => (
           <button key={n.id} onClick={() => void read(n.id)}>
-            <span className="note-mark" aria-hidden="true">{(n.title.trim()[0] ?? "N").toUpperCase()}</span>
+            <img src={logo} alt="" />
             <span><b>{n.title}</b><small>{fmtWhen(n.createdAt)}</small></span>
           </button>
         ))}</div>
