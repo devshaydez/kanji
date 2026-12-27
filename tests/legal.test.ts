@@ -19,7 +19,8 @@ describe("legal pages", () => {
     expect(html).toContain("Supabase Postgres");
     expect(html).toContain("does not sell your data");
     expect(html).toContain("delete-my-data");
-    expect(html).toContain("shyadez.dev@gmail.com");
+    expect(html).toContain("github.com/devshaydez/kanji/issues");
+    expect(html).not.toContain("@gmail.com");
     expect(html).toContain("labelled placeholder");
     expect(html).toContain("no LOFI token");
     expect(html).toContain("right to share this material");
@@ -42,7 +43,8 @@ describe("legal pages", () => {
     expect(html).toContain("labelled placeholder");
     expect(html).toContain("discourage faking");
     expect(html).toContain("provided as-is");
-    expect(html).toContain("shyadez.dev@gmail.com");
+    expect(html).toContain("github.com/devshaydez/kanji/issues");
+    expect(html).not.toContain("@gmail.com");
     expect(html).not.toContain("—");
   });
 });

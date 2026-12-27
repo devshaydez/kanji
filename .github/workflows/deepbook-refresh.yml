@@ -1,0 +1,42 @@
+name: DeepBook bid refresh
+# Operator-seeded testnet margin bid expires within 3 days. Refresh
+# every 2 days so real sign-in pledges keep working through judging.
+# Requires repository secret KANJI_KEYS_JSON: the contents of the
+# operator keys file (deployer/verifier/reader/charityPlaceholder).
+# Without the secret the job reports the blocker and does nothing.
+on:
+  schedule:
+    - cron: "17 6 */2 * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Refresh bid
+        env:
+          KANJI_KEYS_JSON: ${{ secrets.KANJI_KEYS_JSON }}
+        run: |
+          if [ -z "$KANJI_KEYS_JSON" ]; then
+            echo "::warning::KANJI_KEYS_JSON secret not set. DeepBook bid cannot refresh in CI. Add the operator keys file contents as a repository secret, or refresh locally with FORCE_BID_REFRESH=1."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/kanji-secrets"
+          printf '%s' "$KANJI_KEYS_JSON" > "$RUNNER_TEMP/kanji-secrets/keys.json"
+          chmod 600 "$RUNNER_TEMP/kanji-secrets/keys.json"
+          KANJI_KEYS_FILE="$RUNNER_TEMP/kanji-secrets/keys.json" FORCE_BID_REFRESH=1 npx tsx chain/scripts/10-deepbook-margin.ts
+      - name: Commit refreshed evidence
+        run: |
+          if git diff --quiet chain/evidence.json; then echo "No evidence change"; exit 0; fi
+          git config user.name "kanji-deepbook-refresh"
+          git config user.email "actions@github.com"
+          git add chain/evidence.json
+          git commit -m "Refresh DeepBook margin bid (scheduled)"
+          git push

@@ -16,12 +16,13 @@ describe("original supplied logo, prototype placement", () => {
     const walk = read("components/YetiWalk.tsx");
     expect(walk).toContain("yeti-flip-");
     expect(walk).toContain("[1, 2, 3, 4, 5, 6, 7, 8]");
-    expect(walk).toContain("105");
+    expect(walk).toContain("STRIDE_PERCENT");
+    expect(walk).toContain("yeti-rest.webp");
     expect(walk).toContain("prefers-reduced-motion");
   });
-  it("climb yeti faces the summit: flipbook and expedition marker mirrored", () => {
+  it("climb yeti faces the summit: rendered frames face up-left, expedition marker mirrored", () => {
     const css = read("app/globals.css");
-    expect(css).toMatch(/\.yeti-walk\{[^}]*transform:scaleX\(-1\)/);
+    expect(css).not.toMatch(/\.yeti-walk\{[^}]*transform:scaleX\(-1\)/);
     expect(css).toMatch(/\.mate\.you img\{transform:scaleX\(-1\)\}/);
   });
 });

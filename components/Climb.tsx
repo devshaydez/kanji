@@ -176,7 +176,7 @@ export default function Climb({
         </svg>
         <SnowWind stronger={walking} />
         <div className="climber" style={{ left: `${x}%`, top: `${y}%` }}>
-          <YetiWalk walking={walking} label="Lofi the Yeti walking the trail with his book" />
+          <YetiWalk walking={walking} progress={display} label="Lofi the Yeti walking the trail with his book" />
         </div>
         {camps.map((c, i) => {
           const spot = spots[i];

@@ -436,7 +436,7 @@
     "at": "2026-12-27",
     "base": "https://kanji-api-tau.vercel.app",
     "harness": "/dev/zklogin (gated dev harness, closed after proof)",
-    "account": "shyadez.dev@gmail.com",
+    "account": "operator Google account (redacted)",
     "address": "0x10883d3e11ca80947aafb8272f96848455d26e013bda029efbe8d2ded3551aec",
     "challengeStatus": 200,
     "zkLoginSignatureProduced": true,

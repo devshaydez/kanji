@@ -53,7 +53,7 @@ https://suiscan.xyz/testnet/tx/6npeikPcKgf1riYtf1Nt8sDSiJzz5yPvd2Tricj1s9Wm
 Earlier v1 API cycle digests remain in the same evidence file.
 
 Live Google sign-in proof (27 Dec 2026, chain/evidence-api.json
-zkloginProof): shyadez.dev@gmail.com signed in through Enoki zkLogin
+zkloginProof): the operator Google account signed in through Enoki zkLogin
 at the gated dev harness, address
 0x10883d3e11ca80947aafb8272f96848455d26e013bda029efbe8d2ded3551aec,
 challenge 200, zkLogin signature produced, POST /api/auth/enoki 200
@@ -283,3 +283,17 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
 
 Built for CLAY III (Lofi x Sui), AI product track. Submission copy and demo
 script: docs/SUBMISSION.md and docs/DEMO-SCRIPT.md.
+
+
+## Operations notes
+
+- DeepBook: the operator-seeded testnet bid expires within 3 days.
+  A GitHub Actions workflow (`.github/workflows/deepbook-refresh.yml`)
+  refreshes it every 2 days when the `KANJI_KEYS_JSON` repository
+  secret is set, and a daily Vercel cron (`/api/cron/deepbook`)
+  verifies the quote is still live. Without the secret, refresh
+  locally with `FORCE_BID_REFRESH=1` before expiry.
+- Lofi Foundation address and artwork permission are still open;
+  the copy-ready ask is in `docs/LOFI-ASK.md`. The charity address
+  in the app remains a labelled placeholder until the team replies.
+- Contact: GitHub issues on this repository.

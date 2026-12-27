@@ -4,7 +4,7 @@
  * Content describes the app as it actually is on 25 Dec 2026.
  */
 export const LEGAL_DATE = "26 December 2026";
-export const CONTACT_EMAIL = "shyadez.dev@gmail.com";
+export const CONTACT_ROUTE = "the Kanji GitHub repository issues page (github.com/devshaydez/kanji/issues)";
 
 interface Section { heading: string; paragraphs: string[] }
 
@@ -81,7 +81,7 @@ export function privacyHtml(): string {
         heading: "Deleting your data",
         paragraphs: [
           "Kanji has a delete-my-data route: deleting your account removes your user record, goals, check-ins, reading sessions, page reads and appeals from Kanji's database, and removes you from reading clubs. Anything already recorded on the public Sui test network, and encrypted blobs already stored on Walrus, cannot be deleted by us and may remain there.",
-          `For privacy questions or a deletion request you cannot complete in the app, contact ${CONTACT_EMAIL}.`,
+          `For privacy questions or a deletion request you cannot complete in the app, use ${CONTACT_ROUTE}.`,
         ],
       },
       {
@@ -146,7 +146,7 @@ export function termsHtml(): string {
       {
         heading: "Privacy",
         paragraphs: [
-          `How Kanji handles data is described in the Privacy Policy at /privacy. For questions about these terms, contact ${CONTACT_EMAIL}.`,
+          `How Kanji handles data is described in the Privacy Policy at /privacy. For questions about these terms, use ${CONTACT_ROUTE}.`,
         ],
       },
       {

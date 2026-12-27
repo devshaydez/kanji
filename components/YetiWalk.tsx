@@ -1,20 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 const FRAMES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/assets/yeti-flip-${n}.webp`);
+const REST = "/assets/yeti-rest.webp";
+/** One full two-step cycle (8 frames) per this much trail, so cadence
+ * is tied to distance travelled and feet do not slide. */
+export const STRIDE_PERCENT = 6;
 /**
- * Flipbook Lofi for the climb only: eight hand-drawn-style frames of
- * the landing-page yeti, flipped fast like pages of a book so he
- * walks. Idle still frame at rest, and while resting at a checkpoint.
+ * Walk cycle rendered from the rigged enhanced TripoSR yeti model:
+ * left foot forward, passing, right foot forward, passing. Frame is
+ * driven by trail distance, not a timer. Resting frame stands with
+ * feet together.
  */
-export default function YetiWalk({ walking, label }: { walking: boolean; label: string }) {
-  const [frame, setFrame] = useState(0);
+export default function YetiWalk({ walking, progress = 0, label }: { walking: boolean; progress?: number; label: string }) {
   useEffect(() => {
-    FRAMES.forEach((src) => { const img = new Image(); img.src = src; });
+    [...FRAMES, REST].forEach((src) => { const img = new Image(); img.src = src; });
   }, []);
-  useEffect(() => {
-    if (!walking || matchMedia("(prefers-reduced-motion: reduce)").matches) { setFrame(0); return; }
-    const id = setInterval(() => setFrame((f) => (f + 1) % FRAMES.length), 105);
-    return () => clearInterval(id);
-  }, [walking]);
-  return <img className="yeti-walk" src={FRAMES[frame]} alt={label} draggable={false} />;
+  const reduced = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const frame = Math.floor(Math.abs(progress) / (STRIDE_PERCENT / FRAMES.length)) % FRAMES.length;
+  return <img className="yeti-walk" src={walking && !reduced ? FRAMES[frame] : REST} alt={label} draggable={false} />;
 }
