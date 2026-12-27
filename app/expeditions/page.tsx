@@ -86,7 +86,7 @@ export default function Expeditions() {
         {list === null ? <p>Loading expeditions…</p> : list.length === 0 ? <p>No expeditions yet. Start the first one above.</p> :
           list.map((c) => (
             <div className="row" key={c.id}>
-              <span><b>{c.name}</b><br />{c.bookTitle ?? c.bookId} · {c.memberCount} of {c.cap ?? 8} climbers{c.pledgeDollars ? ` · $${c.pledgeDollars} test dollars each` : ""}</span>
+              <span><b>{c.name}</b><br />{c.bookTitle ?? "A book"} · {c.memberCount} of {c.cap ?? 8} climbers{c.pledgeDollars ? ` · $${c.pledgeDollars} test dollars each` : ""}</span>
               <button onClick={() => void openDetail(c)}>Open</button>
             </div>
           ))}
@@ -94,7 +94,7 @@ export default function Expeditions() {
       </>) : (<>
         <button onClick={() => { setOpen(null); setProgress(null); load(); }}>← Expeditions</button>
         <h3>{open.name}</h3>
-        <p>{open.bookTitle ?? open.bookId}. {open.note}</p>
+        <p>{open.bookTitle ?? "A book"}. {open.note}</p>
         {open.schedule && <p>{open.schedule.pagesPerSession} pages a session, {open.schedule.days.join(", ")}, ends {fmtWhen(open.schedule.endDate)}.</p>}
         {open.pledgeNote && <p>{open.pledgeNote} Test money is fake.</p>}
         {progress ? (<>

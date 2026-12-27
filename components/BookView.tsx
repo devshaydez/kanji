@@ -5,6 +5,7 @@ import AppShell from "@/components/AppShell";
 import BookCover from "@/components/BookCover";
 import { api, errText, type Goal } from "@/frontend/api";
 import { mergeBook, type Book } from "@/frontend/data";
+import { bookLengthLabel, countLabel, previewText, sourceLabel } from "@/frontend/format";
 import { returnTo, useMe, useSigned } from "@/frontend/session";
 
 export default function BookView({ slug }: { slug: string }) {
@@ -24,7 +25,8 @@ export default function BookView({ slug }: { slug: string }) {
       setTotalPages(r.totalPages);
       setSource(r.source);
       setLicence(r.licence);
-      setPreview((r.pages[0]?.text ?? "").replace(/\s+/g, " ").slice(0, 320));
+      const merged = mergeBook(r.book);
+      setPreview(previewText(r.pages[0]?.text ?? "", merged.title, merged.author));
     }).catch((e) => setError(errText(e, "This book could not be loaded.")));
   }, [slug]);
   const goal: Goal | undefined = me?.goals.find((g) => g.bookId === slug && g.status === "active");
@@ -41,8 +43,8 @@ export default function BookView({ slug }: { slug: string }) {
           <h3>{book.title}</h3>
           <p>{book.author} · {book.theme}</p>
           <p>{book.about}</p>
-          <p>About {book.pages} pages, about {Math.max(1, Math.round(book.minutes / 60))} hours of reading. Lengths are approximate.</p>
-          {totalPages > 0 && <p>{totalPages} reading pages here. {source}</p>}
+          {bookLengthLabel(totalPages || book.pages, book.minutes) && <p>{bookLengthLabel(totalPages || book.pages, book.minutes)}</p>}
+          {countLabel(totalPages, "reading page") && <p>{countLabel(totalPages, "reading page")} here.{sourceLabel(source) ? ` ${sourceLabel(source)}` : ""}</p>}
           <h4>Preview</h4>
           <blockquote>{preview || "Open the book to read its first page."}</blockquote>
           <div className="acts">

@@ -1,5 +1,5 @@
 import { json, err } from "@/lib/http";
-import { bookById } from "@/lib/books-data";
+import { bookById, publicBook } from "@/lib/books-data";
 import { fetchBookText } from "@/lib/books-text";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -12,6 +12,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   try {
     const text = await fetchBookText(book);
     const pages = text.pages.slice(from - 1, from - 1 + count).map((t, i) => ({ page: from + i, text: t, words: t.split(/\s+/).filter(Boolean).length }));
-    return json({ book, totalPages: text.pages.length, source: text.source, licence: text.licence, pages });
+    return json({ book: publicBook(book), totalPages: text.pages.length, source: text.source, licence: text.licence, pages });
   } catch (e) { return err(e instanceof Error ? e.message : "Could not load the book", 502); }
 }

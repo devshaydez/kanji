@@ -7,6 +7,7 @@ import BookCover from "@/components/BookCover";
 import { api, errText } from "@/frontend/api";
 import { mergeBook, type Book } from "@/frontend/data";
 import { useMe } from "@/frontend/session";
+import { bookLengthShort } from "@/frontend/format";
 
 export default function Library() {
   const me = useMe();
@@ -43,7 +44,7 @@ export default function Library() {
           {books.map((b) => (
             <Link className="book" key={b.slug} href={`/books/${b.slug}`}>
               <BookCover book={b} />
-              <small><b>{b.title}</b><br />{b.author}<br />About {b.pages} pages · {Math.max(1, Math.round(b.minutes / 60))} hours</small>
+              <small><b>{b.title}</b><br />{b.author}{bookLengthShort(b.pages, b.minutes) && <><br />{bookLengthShort(b.pages, b.minutes)}</>}</small>
             </Link>
           ))}
         </div>

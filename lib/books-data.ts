@@ -24,3 +24,5 @@ export const BOOKS: BookMeta[] = [
 export const bookById = (id: string) => BOOKS.find((x) => x.id === id);
 export const estPages = (book: BookMeta) => Math.max(1, Math.ceil(book.approxWords / 450));
 export const estMinutes = (book: BookMeta) => Math.round(book.approxWords / 230);
+/** Catalogue shape every book endpoint returns, so lengths never go missing. */
+export const publicBook = (book: BookMeta) => ({ ...book, approxPages: estPages(book), approxMinutes: estMinutes(book), wordCountLabel: "approximate" });

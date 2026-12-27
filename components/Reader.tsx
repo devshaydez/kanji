@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errText, type Goal } from "@/frontend/api";
 import { logo, type Book } from "@/frontend/data";
-import { dollars } from "@/frontend/format";
+import { dollars, previewText } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
 
 /**
@@ -189,7 +189,8 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
   if (text === null && !totalPages) return <main className="signpage"><p>Opening your book…</p></main>;
 
   const marked = marks.includes(page);
-  const paragraphs = (text ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const shownText = !materialId && page === 1 ? previewText(text ?? "", book.title, book.author, 100000) : text ?? "";
+  const paragraphs = shownText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   return (
     <div id="rd" className={`${light ? "light" : ""} ${wide ? "wide" : ""}`}>
       <header>

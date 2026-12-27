@@ -32,13 +32,13 @@ export default function History() {
         {[...data.checkins].reverse().map((c) => (
           <div className="row" key={c.id}>
             <span><b>{titleFor(c.goalId)}</b> · camp {c.milestoneIndex + 1} · {c.mode === "practice" ? "practice" : "with Lofi"}<br /><small>{fmtWhen(c.createdAt)}</small></span>
-            <b>{c.status}{c.scorePercent !== null ? ` · ${c.scorePercent}%` : ""}</b>
+            <b>{c.status}{c.scorePercent !== null && Number.isFinite(c.scorePercent) ? ` · ${Math.round(c.scorePercent)}%` : ""}</b>
           </div>
         ))}
         {badges && (<>
           <h4>Badges</h4>
           <p>{badges.streak} day streak.</p>
-          {badges.catalog.map((b) => <p className="badge" key={b.id}>{b.earned ? "⛺" : "○"} {b.id}: {b.how}</p>)}
+          {badges.catalog.map((b) => <p className="badge" key={b.id}>{b.earned ? "⛺" : "○"} {b.id.replaceAll("-", " ")}: {b.how}</p>)}
         </>)}
       </>)}
     </AppShell>

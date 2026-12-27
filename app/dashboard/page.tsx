@@ -50,7 +50,7 @@ export default function Dashboard() {
         setStatus("A Google popup may appear so you can approve this.");
         const signedTx = await sponsorSignExecute(r.txKindBytes);
         if (kind === "badge") {
-          note = `${r.note} Transaction ${signedTx.digest}.`;
+          note = r.note;
         } else {
           const rec = await api.reconcileGoal(goal.id, signedTx.digest);
           note = rec.note;

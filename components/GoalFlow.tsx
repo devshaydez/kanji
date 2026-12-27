@@ -8,7 +8,7 @@ import DatePicker from "@/components/DatePicker";
 import { api, errText, type CreateGoalResponse, type PledgeDisclosure } from "@/frontend/api";
 import { logo, type Book } from "@/frontend/data";
 import { sponsorSignExecute } from "@/frontend/enoki";
-import { dollars, fmt, fmtWhen, iso } from "@/frontend/format";
+import { dollars, fmt, fmtWhen, iso, positive } from "@/frontend/format";
 import { loadMe, returnTo, useMe, useSigned } from "@/frontend/session";
 
 type Step = "setup" | "amount" | "review" | "locking" | "locked" | "failed";
@@ -46,7 +46,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
   const [result, setResult] = useState<CreateGoalResponse | null>(null);
   const [disclosure, setDisclosure] = useState<PledgeDisclosure | null>(null);
   const title = book?.title ?? materialTitle ?? "Your material";
-  const pages = book?.pages ?? materialPages ?? 40;
+  const pages = Math.round(positive(book?.pages ?? materialPages)) || 40;
   const demo = Boolean(me?.user.demo);
   const suggested = finishDate(pages, perSession, days.length ? days : ["Mon"]);
   const end = chosen || suggested;
@@ -73,7 +73,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         // A Google popup may appear while signing.
         const signedTx = await sponsorSignExecute(created.txKindBytes);
         setProgress(2);
-        if (!signedTx.pledgeId) throw new Error("The pledge landed but its id could not be read back. Nothing was attached yet. Open your climb and try again, or ask for help with this transaction: " + signedTx.digest);
+        if (!signedTx.pledgeId) throw new Error("The pledge landed but could not be read back. Nothing was attached yet. Open your climb and try again.");
         await api.updateGoal(created.goal.id, { pledgeId: signedTx.pledgeId, digest: signedTx.digest });
       }
       setProgress(2);

@@ -9,12 +9,12 @@ import GoalFlow from "@/components/GoalFlow";
 import Reader from "@/components/Reader";
 import { api, errText, RIGHTS_CONFIRMATION_TEXT, type Club, type Material } from "@/frontend/api";
 import { logo, type Book } from "@/frontend/data";
-import { iso } from "@/frontend/format";
+import { bookLengthShort, countLabel, iso, positive } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
 
 const asBook = (m: Material): Book => ({
-  slug: m.id, title: m.title, author: "Your upload", theme: "", pages: m.totalPages,
-  minutes: 0, about: "", cover: logo, spine: "",
+  slug: m.id, title: m.title, author: "Your upload", theme: "", pages: Math.round(positive(m.totalPages)),
+  minutes: positive(m.totalWords) ? Math.round(positive(m.totalWords) / 230) : 0, about: "", cover: logo, spine: "",
 });
 
 export default function Materials() {
@@ -88,7 +88,7 @@ export default function Materials() {
         <p role="status">{status}</p>
         {list === null ? <p>Loading your materials…</p> : list.map((m) => (
           <div className="row" key={m.id}>
-            <span><b>{m.title}</b> · {m.totalPages} pages{m.isOwner ? "" : " · shared with you"}{m.status !== "active" ? ` · ${m.status}` : ""}
+            <span><b>{m.title}</b>{bookLengthShort(m.totalPages, positive(m.totalWords) ? positive(m.totalWords) / 230 : 0) ? ` · ${bookLengthShort(m.totalPages, positive(m.totalWords) ? positive(m.totalWords) / 230 : 0)}` : ""}{m.isOwner ? "" : " · shared with you"}{m.status !== "active" ? ` · ${m.status}` : ""}
               {m.ocrNote && <><br /><small>{m.ocrNote}</small></>}
               <br /><small>{m.storage}</small></span>
             <span className="acts2">
@@ -134,7 +134,7 @@ export default function Materials() {
         <h3>Share with a group</h3><p>{target.title}</p>
         {expeditions.length === 0 ? <p>You are not in an expedition yet. Create a group first.</p> :
           expeditions.map((c) => (
-            <div className="row" key={c.id}><span><b>{c.name}</b> · {c.memberCount} climbers</span>
+            <div className="row" key={c.id}><span><b>{c.name}</b>{countLabel(c.memberCount, "climber") ? ` · ${countLabel(c.memberCount, "climber")}` : ""}</span>
               <button disabled={busy} onClick={() => void run(async () => (await api.shareMaterial(target.id, c.id)).note)}>Share</button></div>
           ))}
         <p role="status">{status}</p>

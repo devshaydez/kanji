@@ -50,13 +50,16 @@ const SPINES = ["#3f7d3a", "#8a7440", "#a3342c", "#2d5f78", "#6e2a1c", "#b98a3a"
 
 export function mergeBook(b: ApiBook, index = 0): Book {
   const art = ART[b.id];
+  const words = Number.isFinite(b.approxWords) && b.approxWords > 0 ? b.approxWords : 0;
+  const pages = Number.isFinite(b.approxPages) && b.approxPages > 0 ? Math.round(b.approxPages) : words ? Math.ceil(words / 450) : 0;
+  const minutes = Number.isFinite(b.approxMinutes) && b.approxMinutes > 0 ? Math.round(b.approxMinutes) : words ? Math.round(words / 230) : 0;
   return {
     slug: b.id,
     title: b.title,
     author: b.author,
     theme: b.category,
-    pages: b.approxPages,
-    minutes: b.approxMinutes,
+    pages,
+    minutes,
     about: b.blurb,
     cover: art?.cover ?? mountain,
     spine: art?.spine ?? SPINES[index % SPINES.length],
