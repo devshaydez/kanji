@@ -34,7 +34,7 @@ describe("mountain checkpoints follow the goal", () => {
       expect(spots).toHaveLength(count);
       // Every checkpoint higher than the one before, summit at the top.
       for (let i = 1; i < count; i++) expect(spots[i].y).toBeLessThan(spots[i - 1].y);
-      expect(spots[count - 1].y).toBeCloseTo(21, 0);
+      expect(spots[count - 1].y).toBeCloseTo(20, 0);
       // Dense mountains go compact so one-line labels cannot overlap:
       // neighbouring labels are either on opposite sides or a full
       // compact-label height apart vertically.

@@ -1,21 +1,20 @@
-/** Shared mountain trail geometry, in percent coordinates over the art. */
+/** Shared mountain trail geometry, percent coordinates over the lantern mountain art: bottom path, past each lantern bend, to the summit flag lantern. */
 export const TRAIL_WAYPOINTS = [
-  [66.4, 96.9],
-  [60, 90],
-  [52, 84],
-  [43, 77],
-  [50, 72],
-  [60, 68],
-  [68, 66],
-  [66, 59],
-  [62.5, 50.8],
-  [55, 47],
-  [49, 43],
-  [47, 37],
-  [54, 33],
-  [65, 29],
-  [61, 25],
-  [56.6, 21],
+  [54, 99],
+  [55, 93],
+  [58, 87],
+  [64, 80],
+  [67, 73],
+  [66, 66],
+  [69, 60],
+  [62, 55],
+  [52, 51],
+  [47, 45],
+  [49, 40],
+  [56, 35],
+  [64, 31],
+  [63, 26],
+  [60, 20],
 ] as const;
 
 const SEGMENTS = TRAIL_WAYPOINTS.slice(1).map((point, i) => {

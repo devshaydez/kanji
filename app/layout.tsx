@@ -14,9 +14,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kanji, lock a pledge and finish the book",
     description: "Bet on yourself. Rebuild your reading habit with the Yeti.",
-    images: [{ url: "/assets/img-03-a7359434.jpg", width: 1280, height: 720, alt: "Lofi the Yeti reading by lantern light" }],
+    images: [{ url: "/assets/share-yeti.jpg", width: 1200, height: 630, alt: "Lofi the Yeti reading by lantern light" }],
   },
-  twitter: { card: "summary_large_image", images: ["/assets/img-03-a7359434.jpg"] },
+  twitter: { card: "summary_large_image", images: ["/assets/share-yeti.jpg"] },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#08061a" };
 

@@ -18,9 +18,9 @@ export type Book = {
   spine: string;
 };
 
-export const logo = "/assets/img-04-905d8dd2.webp";
+export const logo = "/assets/logo-yeti.webp";
 export const hero = "/assets/img-03-a7359434.jpg";
-export const mountain = "/assets/img-11-41b46516.jpg";
+export const mountain = "/assets/mountain-lantern.webp";
 
 /** Zip slug -> API book id. Old zip links keep working via these aliases. */
 export const BOOK_ALIASES: Record<string, string> = {

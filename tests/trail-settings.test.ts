@@ -40,8 +40,8 @@ describe("live trail position", () => {
   });
 
   it("interpolates continuously along the trail", () => {
-    expect(trailPoint(0)).toEqual([66.4, 96.9]);
-    expect(trailPoint(100)).toEqual([56.6, 21]);
+    expect(trailPoint(0)).toEqual([54, 99]);
+    expect(trailPoint(100)).toEqual([60, 20]);
     const mid = trailPoint(12.5);
     expect(mid[1]).toBeLessThan(96.9);
     expect(mid[1]).toBeGreaterThan(77);
