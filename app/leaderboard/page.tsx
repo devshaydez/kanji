@@ -24,7 +24,7 @@ export default function Leaderboard() {
     } catch (e) { setStatus(errText(e)); }
   };
   return (
-    <AppShell>
+    <AppShell showLogo>
       <Link href="/dashboard">← My climb</Link><h3>Leaderboard</h3>
       <p>Reading streaks only. No money, books or answers are shown. Joining is opt-in.</p>
       {rows === null ? <p>Loading streaks…</p> : rows.length === 0

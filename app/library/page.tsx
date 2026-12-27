@@ -17,6 +17,7 @@ export default function Library() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("All");
+  const [maxUploadBytes, setMaxUploadBytes] = useState<number | null>(null);
   useEffect(() => {
     const t = setTimeout(() => {
       api.books(query || undefined, theme === "All" ? undefined : theme)
@@ -25,11 +26,15 @@ export default function Library() {
     }, query ? 250 : 0);
     return () => clearTimeout(t);
   }, [query, theme]);
+  useEffect(() => {
+    if (!me) return;
+    api.materials().then((r) => setMaxUploadBytes(r.maxUploadBytes)).catch(() => {});
+  }, [me?.user.id]);
   const active = me?.goals.find((g) => g.status === "active");
   return (
     <AppShell>
       <h3>Library</h3><Guide>Pick a trail. I’ll bring the lantern.</Guide>
-      <div className="acts upbar"><Link className="go" href="/materials">Upload your book <i>↑</i></Link><span id="upmsg">PDF, EPUB, DOCX or text, up to 4MB. Scanned PDFs are read with text recognition.</span></div>
+      <div className="acts upbar"><Link className="go" href="/materials">Upload your book <i>↑</i></Link><span id="upmsg">PDF, EPUB, DOCX or text{maxUploadBytes ? `, up to ${Math.floor(maxUploadBytes / 1024 / 1024)}MB` : ""}. Scanned PDFs are read with text recognition.</span></div>
       <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by title or author" aria-label="Search books" />
       <div className="chips">
         {["All", ...categories].map((t) => <button key={t} aria-pressed={t === theme} onClick={() => setTheme(t)}>{t}</button>)}

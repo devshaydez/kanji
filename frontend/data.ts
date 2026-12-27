@@ -66,24 +66,3 @@ export function mergeBook(b: ApiBook, index = 0): Book {
   };
 }
 export const coverFor = (bookId: string) => ART[bookId]?.cover ?? mountain;
-
-/**
- * First-paint catalogue for the landing row only, mirroring the API ids
- * so links are correct before /api/books answers. Replaced by the live
- * API list as soon as it loads; never used for money, goals or reading.
- */
-export const landingBooks: Book[] = [
-  ["alice", "Alice’s Adventures in Wonderland", "Lewis Carroll"],
-  ["pride-and-prejudice", "Pride and Prejudice", "Jane Austen"],
-  ["frankenstein", "Frankenstein", "Mary Shelley"],
-  ["art-of-war", "The Art of War", "Sun Tzu"],
-  ["sherlock", "The Adventures of Sherlock Holmes", "Arthur Conan Doyle"],
-  ["meditations", "Meditations", "Marcus Aurelius"],
-  ["dracula", "Dracula", "Bram Stoker"],
-  ["treasure-island", "Treasure Island", "R. L. Stevenson"],
-  ["time-machine", "The Time Machine", "H. G. Wells"],
-  ["war-of-the-worlds", "The War of the Worlds", "H. G. Wells"],
-].map(([slug, title, author], i) => ({
-  slug, title, author, theme: "", pages: 0, minutes: 0, about: "",
-  cover: ART[slug].cover, spine: ART[slug].spine ?? SPINES[i % SPINES.length],
-}));

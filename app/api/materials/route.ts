@@ -16,7 +16,7 @@ export async function GET() {
   if (!user) return err("Sign in first", 401);
   const state = await getState();
   const mine = state.materials.filter((m) => canReadMaterial(state, m, user.id));
-  return json({ materials: mine.map((m) => materialView(m, user.id)), rightsText: RIGHTS_TEXT });
+  return json({ materials: mine.map((m) => materialView(m, user.id)), rightsText: RIGHTS_TEXT, maxUploadBytes: MATERIAL_MAX_BYTES, ocrMaxPages: OCR_MAX_PAGES });
 }
 
 /**

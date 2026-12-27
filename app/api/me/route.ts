@@ -1,11 +1,13 @@
 import { json, err, body } from "@/lib/http";
 import { currentUser, clearSession } from "@/lib/auth";
 import { getState, saveState, storeKind } from "@/lib/store";
+import { normalizeSettings, patchSettings } from "@/lib/settings";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await currentUser();
   if (!user) return err("Not signed in", 401);
   const state = await getState();
+  user.settings = normalizeSettings(user.settings);
   return json({ user, goals: state.goals.filter((g) => g.userId === user.id), store: storeKind() });
 }
 export async function PATCH(req: Request) {
@@ -14,10 +16,8 @@ export async function PATCH(req: Request) {
   const b = await body(req);
   if (typeof b.name === "string" && b.name.trim()) user.name = b.name.trim().slice(0, 40);
   const s = b.settings as Record<string, unknown> | undefined;
-  if (s) {
-    for (const k of ["reminders", "leaderboardOptIn", "longerCheckinTime", "darkReader"] as const) if (typeof s[k] === "boolean") user.settings[k] = s[k] as boolean;
-    if (typeof s.fontSize === "number") user.settings.fontSize = Math.min(26, Math.max(15, s.fontSize));
-  }
+  if (s) user.settings = patchSettings(user.settings, s);
+  else user.settings = normalizeSettings(user.settings);
   await saveState();
   return json({ user });
 }

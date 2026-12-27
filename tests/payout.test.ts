@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { defaultSettings } from "../lib/settings";
 import { attemptPayout, hasPendingPayout } from "../lib/payout";
 import { checkCronAuth, secretMatches } from "../lib/cron-auth";
 import { fetchAndReconcileGoal, reconcileGoalFromPledge, verifyTxForPledge } from "../lib/reconcile";
@@ -33,7 +34,7 @@ function checkin(partial: Partial<Checkin> = {}): Checkin {
 const user = (): User => ({
   id: "u1", name: "Reader", address: reader, demo: false, auth: "enoki",
   createdAt: new Date().toISOString(), streak: 0, badges: [],
-  settings: { reminders: true, leaderboardOptIn: false, longerCheckinTime: false, darkReader: false, fontSize: 19 },
+  settings: defaultSettings(),
 });
 
 describe("pending payout state machine", () => {

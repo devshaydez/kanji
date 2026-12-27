@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
+import { defaultSettings, normalizeSettings, type UserSettings } from "./settings";
 export const uid = () => randomUUID();
-export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; lastReadDay?: string; badges: string[]; settings: { reminders: boolean; leaderboardOptIn: boolean; longerCheckinTime: boolean; darkReader: boolean; fontSize: number } }
+export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; lastReadDay?: string; badges: string[]; settings: UserSettings }
 export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: string; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }
 export interface GoalOnChain {
   /** True only when a pledge object exists on testnet. */
@@ -77,6 +78,7 @@ export async function getState(): Promise<State> {
           loaded.reports ??= [];
           loaded.audit ??= [];
           loaded.clubs ??= seed().clubs;
+          for (const user of loaded.users ?? []) user.settings = normalizeSettings(user.settings);
           g.__kanjiState = loaded;
         }
         g.__kanjiStoreOk = true;
@@ -110,5 +112,5 @@ export async function saveState(): Promise<void> {
   await g.__kanjiSaveQueue;
 }
 export function newUser(name: string, demo: boolean, auth: string, address?: string): User {
-  return { id: uid(), name, demo, auth, address, createdAt: new Date().toISOString(), streak: 0, badges: [], settings: { reminders: true, leaderboardOptIn: false, longerCheckinTime: false, darkReader: false, fontSize: 19 } };
+  return { id: uid(), name, demo, auth, address, createdAt: new Date().toISOString(), streak: 0, badges: [], settings: defaultSettings() };
 }

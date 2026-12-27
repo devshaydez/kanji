@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { defaultSettings } from "../lib/settings";
 import { canReadMaterial, materialBookId, materialView, RIGHTS_TEXT } from "../lib/materials";
 import { groupProgress, groupView } from "../lib/groups";
 import { vouchError } from "../lib/expeditions";
@@ -30,8 +31,8 @@ const goal = (over: Partial<Goal> = {}): Goal => ({
 });
 const state = (over: Partial<State> = {}): State => ({
   users: [
-    { id: "owner1", name: "Owner", demo: true, auth: "demo", createdAt: "", streak: 0, badges: [], settings: { reminders: true, leaderboardOptIn: false, longerCheckinTime: false, darkReader: false, fontSize: 19 } },
-    { id: "mate1", name: "Mate", demo: true, auth: "demo", createdAt: "", streak: 0, badges: [], settings: { reminders: true, leaderboardOptIn: false, longerCheckinTime: false, darkReader: false, fontSize: 19 } },
+    { id: "owner1", name: "Owner", demo: true, auth: "demo", createdAt: "", streak: 0, badges: [], settings: defaultSettings() },
+    { id: "mate1", name: "Mate", demo: true, auth: "demo", createdAt: "", streak: 0, badges: [], settings: defaultSettings() },
   ],
   goals: [goal()], sessions: [], pageReads: [], checkins: [], appeals: [],
   clubs: [club()], disputes: [], vouches: [], journal: [], materials: [material()],

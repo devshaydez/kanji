@@ -6,14 +6,13 @@ import AppShell from "@/components/AppShell";
 import Guide from "@/components/Guide";
 import { api, errText, type UserSettings } from "@/frontend/api";
 import { resetEnoki } from "@/frontend/enoki";
-import { useStored } from "@/frontend/prefs";
 import { loadMe, returnTo, setMe, signOut, useMe } from "@/frontend/session";
 
 const reminderLines = [
-  ["Reading day", "Psst. It’s a reading day. I saved you a warm spot."],
-  ["Milestone due", "Camp is close. A few more pages and we’re there."],
-  ["24 hours left", "Lofi’s waiting at camp."],
-  ["Money returned", "You did it. Your share is on its way back."],
+  ["readingDay", "Reading day", "Psst. It’s a reading day. I saved you a warm spot."],
+  ["milestoneDue", "Milestone due", "Camp is close. A few more pages and we’re there."],
+  ["deadlineSoon", "24 hours left", "Lofi’s waiting at camp."],
+  ["moneyReturned", "Money returned", "You did it. Your share is on its way back."],
 ] as const;
 
 export default function Settings() {
@@ -24,9 +23,6 @@ export default function Settings() {
   const [status, setStatus] = useState("");
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
-  // Reminder preview toggles are a harmless UI preference; the account
-  // reminder switch below is the one saved through the API.
-  const [preview, setPreview] = useStored<Record<string, boolean>>("reminder-previews", {});
   useEffect(() => {
     api.settings().then((r) => { setName(r.name); setSettings(r.settings); })
       .catch((e) => setStatus(errText(e, "Settings could not be loaded.")));
@@ -53,8 +49,23 @@ export default function Settings() {
         {me?.user.demo && <p>Demo account. Test money is fake.</p>}
         <h4>Reminders from Lofi</h4>
         {row("Reminders", settings.reminders, () => void patch({ settings: { reminders: !settings.reminders } }))}
-        {reminderLines.map(([label, line]) => row(label, preview[label] !== false, () => setPreview({ ...preview, [label]: preview[label] === false }), line))}
+        {reminderLines.map(([key, label, line]) => row(label, settings.reminderKinds[key], () => void patch({ settings: { reminderKinds: { ...settings.reminderKinds, [key]: !settings.reminderKinds[key] } } }), line))}
         <h4>Reading</h4>
+        <p>
+          {settings.readingGenres.length ? `Genres: ${settings.readingGenres.join(", ")}. ` : "No favourite genres saved yet. "}
+          {settings.readingDays.length ? `Reading days: ${settings.readingDays.join(", ")}. ` : ""}
+          Usual session: {settings.sessionMinutes} minutes. Reminder time: {settings.reminderTime}.
+        </p>
+        <div className="chips" aria-label="Reading days">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+            <button key={d} aria-pressed={settings.readingDays.includes(d)} disabled={busy} onClick={() => void patch({ settings: { readingDays: settings.readingDays.includes(d) ? settings.readingDays.filter((x) => x !== d) : [...settings.readingDays, d] } })}>{d}</button>
+          ))}
+        </div>
+        <div className="chips" aria-label="Usual session length">
+          {[10, 20, 30, 45].map((m) => (
+            <button key={m} aria-pressed={settings.sessionMinutes === m} disabled={busy} onClick={() => void patch({ settings: { sessionMinutes: m } })}>{m} min</button>
+          ))}
+        </div>
         {row("Extra answer time", settings.longerCheckinTime, () => void patch({ settings: { longerCheckinTime: !settings.longerCheckinTime } }))}
         {row("Cream paper", !settings.darkReader, () => void patch({ settings: { darkReader: !settings.darkReader } }))}
         {row("Leaderboard", settings.leaderboardOptIn, () => void patch({ settings: { leaderboardOptIn: !settings.leaderboardOptIn } }))}

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import Guide from "@/components/Guide";
 import { api, errText, type JournalNoteMeta } from "@/frontend/api";
-import { logo } from "@/frontend/data";
 import { fmtWhen } from "@/frontend/format";
 
 export default function Journal() {
@@ -43,7 +42,7 @@ export default function Journal() {
     } catch (e) { setStatus(errText(e)); }
   };
   return (
-    <AppShell>
+    <AppShell showLogo={open !== null}>
       {open === null && (<>
         <h3>Reading journal</h3><Guide>Save the lines you don’t want to lose.</Guide>
         <p>Lofi does not read your journal. Notes are encrypted and only your account can open them.</p>
@@ -55,7 +54,7 @@ export default function Journal() {
         <p role="status">{status}</p>
         <div className="notes">{(notes ?? []).map((n) => (
           <button key={n.id} onClick={() => void read(n.id)}>
-            <img src={logo} alt="" />
+            <span className="note-mark" aria-hidden="true">{(n.title.trim()[0] ?? "N").toUpperCase()}</span>
             <span><b>{n.title}</b><small>{fmtWhen(n.createdAt)}</small></span>
           </button>
         ))}</div>

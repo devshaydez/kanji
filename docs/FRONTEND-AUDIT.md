@@ -29,7 +29,7 @@ terms pages are unchanged.
 | Journal `/journal` | Note list, write, read, delete | localStorage notes | Journal API: list, add, read, delete, export | Wired | Encrypted notes from the API, storage label shown, delete with confirm, export downloads the decrypted journal; copy says Lofi does not read it |
 | History `/history` | Check-in records and badges | localStorage history | `GET /api/history`, `GET /api/badges` | Wired | Real goals, check-ins with scores, badge catalogue and streak |
 | Leaderboard `/leaderboard` | Streak rows, join and leave | Demo rows | `GET /api/leaderboard`, settings opt-in | Wired | Opt-in streaks only, never money |
-| Settings `/settings` | Profile, reminders, reading, privacy, sign out, delete | localStorage prefs, fake delete | `GET` and `PATCH /api/settings`, faucet, logout, `DELETE /api/me` | Wired | Name, reminders, extra time, cream paper, leaderboard, text size saved through the API; reminder lines kept as previews; test money faucet with the fake-money note; sign out clears the real session; delete shows the public test network note before confirming |
+| Settings `/settings` | Profile, reminders, reading, privacy, sign out, delete | localStorage prefs, fake delete | `GET` and `PATCH /api/settings`, faucet, logout, `DELETE /api/me` | Wired | Name, reminders and reminder kinds, genres, reading days, session length, reminder time, extra time, cream paper, leaderboard and text size saved through the API; test money faucet with the fake-money note; sign out clears the real session; delete shows the public test network note before confirming |
 | Error and not found | Offline and error bars | Error page only | n/a | Wired | Error page with retry and landing link; not-found page added in the same gate style; offline bar kept from the zip |
 
 ## Book slug reconciliation
@@ -62,9 +62,25 @@ comes from the API.
   group create and settings.
 - The Lofi Foundation address is labelled an unfinished placeholder
   before pledging and in goal details, driven by the API disclosure.
-- No em dashes in UI copy. No local money, session, grading or upload
-  state remains: localStorage holds only onboarding picks and reminder
-  preview toggles, sessionStorage only the post-sign-in return path.
+- No em dashes in UI copy. No local money, session, grading, upload or
+  preference state remains: onboarding picks, reminder kinds, reading
+  days, session length and reminder time save to the account through
+  the API; sessionStorage holds only the post-sign-in return path.
+- Animated Lofi: the climb, expedition mountain, companion, check-in
+  and reader track use a code-drawn SVG Yeti with book, scarf and fur
+  fluttering in a light snow breeze, not the static logo image. His
+  trail position is the API trailPercent, counted pages inside the
+  current camp included, with the walked route and footprints behind
+  him. Watch Yeti climb walks the route; reduced motion is respected.
+- Static-state sweep: landing deal shows the signed-in reader's real
+  goal or a labelled example with chosen pledge and camps; landing and
+  picker book lists come only from the live catalogue; upload limits
+  come from the materials API; goal setup camps, sessions and dates
+  recompute from the reader's pace and days.
+- Logo rule: one logo or yeti mark per screen. The AppShell header
+  logo is opt-in only where no companion, climb, avatar or gate mark
+  is present; the landing hero, goal-locked and journal screens no
+  longer repeat it.
 - Artwork: the supplied hero, logo, mountain and covers are used as
   Shay gave them. Permission to use Lofi artwork is still open with
   the Lofi team and is named as a gap below, not assumed.
@@ -88,7 +104,7 @@ every capture). The landing matches the prototype hero at both sizes.
 
 ## Verification
 
-- `npm run typecheck`, `npm test` (115 tests), `npm run build`: green.
+- `npm run typecheck`, `npm test` (124 tests), `npm run build`: green.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.

@@ -20,7 +20,7 @@ export default function Page({ params }: { params: Promise<{ slug: string }> }) 
       else setError("That book is not in the library.");
     }).catch((e) => setError(errText(e, "That book could not be loaded.")));
   }, [resolved]);
-  if (error) return <AppShell><p role="alert">{error}</p></AppShell>;
-  if (!book) return <AppShell><p>Opening the book…</p></AppShell>;
+  if (error) return <AppShell showLogo><p role="alert">{error}</p></AppShell>;
+  if (!book) return <AppShell showLogo><p>Opening the book…</p></AppShell>;
   return <GoalFlow book={book} />;
 }

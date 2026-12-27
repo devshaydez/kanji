@@ -18,7 +18,8 @@ export default function Expeditions() {
   const [open, setOpen] = useState<Club | null>(null);
   const [progress, setProgress] = useState<GroupProgressRow[] | null>(null);
   const [name, setName] = useState("");
-  const [bookId, setBookId] = useState("alice");
+  const [bookId, setBookId] = useState("");
+  const [bookPages, setBookPages] = useState<Record<string, number>>({});
   const [days, setDays] = useState(["Mon", "Wed", "Fri"]);
   const [end, setEnd] = useState(iso(new Date(Date.now() + 28 * 86400000)));
   const [amount, setAmount] = useState<5 | 10 | 20>(10);
@@ -34,6 +35,17 @@ export default function Expeditions() {
       .catch((e) => setStatus(errText(e, "Expeditions could not be loaded.")));
   }, []);
   useEffect(load, [load]);
+  useEffect(() => {
+    api.books().then((r) => setBookPages(Object.fromEntries(r.books.map((b) => [b.id, b.approxPages])))).catch(() => {});
+  }, []);
+  useEffect(() => {
+    const s = me?.user.settings;
+    if (!s) return;
+    if (s.readingDays?.length) setDays(s.readingDays);
+    if (s.sessionMinutes) setPerSession(Math.min(50, Math.max(5, Math.round(s.sessionMinutes / 2))));
+    // Saved reading choices seed the setup once per account.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.user.id]);
 
   const openDetail = async (club: Club) => {
     setStatus("");
@@ -54,13 +66,13 @@ export default function Expeditions() {
 
   if (locking && open) {
     return <GoalFlow expeditionId={open.id} materialTitle={open.bookTitle ?? open.name}
-      materialPages={open.material?.totalPages ?? 40}
+      materialPages={open.material?.totalPages ?? open.bookPages ?? undefined}
       presetAmount={(open.pledgeDollars as 5 | 10 | 20) ?? 10}
       onRead={() => { setLocking(false); void openDetail(open); }} />;
   }
 
   return (
-    <AppShell>
+    <AppShell showLogo={Boolean(open && !progress)}>
       {!open ? (<>
         <h3>Expeditions</h3><Guide>Mountains feel smaller with company.</Guide>
         <p>Climb with friends and see each other’s progress on one mountain. Each member locks their own pledge. One person missing does not affect anyone else’s money. Test money is fake.</p>
@@ -78,7 +90,7 @@ export default function Expeditions() {
         <h4>Pledge each (test dollars)</h4>
         <div className="chips">{([5, 10, 20] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
         <div className="acts"><button className="go" disabled={busy || !name.trim() || !days.length} onClick={() => void run(async () => {
-          const r = await api.createExpedition({ bookId, name: name.trim(), pledgeDollars: amount, pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: 4 });
+          const r = await api.createExpedition({ bookId, name: name.trim(), pledgeDollars: amount, pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: Math.max(1, Math.min(4, bookPages[bookId] || 4)) });
           await openDetail(r.expedition);
           return `Created. Invite code: ${r.expedition.inviteCode ?? "shown in the group"}.`;
         })}>Create <i>→</i></button></div>
@@ -101,12 +113,15 @@ export default function Expeditions() {
           <Mountain members={progress.map((p) => ({
             name: p.userId === me?.user.id ? "You" : p.name,
             heightPercent: p.mountain?.heightPercent ?? 0,
+            trailPercent: p.mountain?.trailPercent ?? 0,
+            pagesCounted: p.pagesCounted,
+            totalPages: p.totalPages,
             you: p.userId === me?.user.id,
           }))} />
           <h4>Members</h4>
           {progress.map((p) => (
             <div className="row" key={p.userId}>
-              <span><b>{p.userId === me?.user.id ? "You" : p.name}</b> · {p.mountain?.label ?? "At the start"} · {p.pagesCounted} pages counted · {p.vouchesReceived} vouches</span>
+              <span><b>{p.userId === me?.user.id ? "You" : p.name}</b> · {p.mountain?.label ?? "At the start"} · {p.pagesCounted} of {p.totalPages} pages counted · {p.milestonesPassed} of {p.milestonesTotal} camps · {Math.round(p.mountain?.trailPercent ?? 0)}% of trail · {p.vouchesReceived} vouches</span>
               <span className="acts2">
                 {p.userId !== me?.user.id && p.goalId && (
                   <button disabled={busy} onClick={() => void run(async () => {

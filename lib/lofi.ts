@@ -13,6 +13,13 @@ export interface MountainState {
   campsReached: number;
   totalCamps: number;
   heightPercent: number;
+  /** Continuous trail position: passed camps plus counted pages in the current camp. */
+  trailPercent: number;
+  pagesCounted: number;
+  totalPages: number;
+  currentMilestoneIndex: number | null;
+  currentCampPagesCounted: number;
+  currentCampPages: number;
   stage: "base-camp" | "climbing" | "summit";
   label: string;
   pendingPayoutCamps: number;
@@ -28,17 +35,39 @@ export function mountainState(goal: Goal): MountainState {
   const campsReached = goal.milestones.filter((m) => m.status === "passed").length;
   const pendingPayoutCamps = goal.milestones.filter((m) => m.status === "pending-payout").length;
   const summitReached = totalCamps > 0 && campsReached === totalCamps;
+  const counted = new Set((goal.pagesRead ?? []).filter((page) => page >= 1 && page <= goal.totalPages));
+  const current = goal.milestones.find((m) => m.status !== "passed") ?? null;
+  const currentCampPages = current ? Math.max(1, current.endPage - current.startPage + 1) : 0;
+  const currentCampPagesCounted = current
+    ? [...counted].filter((page) => page >= current.startPage && page <= current.endPage).length
+    : 0;
+  // Walk between camps as pages count. He reaches the next camp only
+  // when its check-in passes, so an unpassed camp caps just short of it.
+  const withinCamp = current ? Math.min(0.98, currentCampPagesCounted / currentCampPages) : 0;
+  const trailPercent = summitReached
+    ? 100
+    : totalCamps
+      ? Math.round(((campsReached + withinCamp) / totalCamps) * 1000) / 10
+      : 0;
   return {
     companion: "Lofi the Yeti",
     campsReached,
     totalCamps,
     heightPercent: totalCamps ? Math.round((campsReached / totalCamps) * 100) : 0,
+    trailPercent,
+    pagesCounted: counted.size,
+    totalPages: goal.totalPages,
+    currentMilestoneIndex: current?.index ?? null,
+    currentCampPagesCounted,
+    currentCampPages,
     stage: summitReached ? "summit" : campsReached ? "climbing" : "base-camp",
     label: summitReached
       ? "Lofi reached the summit with you."
-      : campsReached
-        ? `Lofi is at camp ${campsReached} of ${totalCamps}.`
-        : "Lofi is waiting at base camp.",
+      : currentCampPagesCounted
+        ? `Lofi is walking to camp ${campsReached + 1} of ${totalCamps}, ${currentCampPagesCounted} of ${currentCampPages} pages counted.`
+        : campsReached
+          ? `Lofi is at camp ${campsReached} of ${totalCamps}.`
+          : "Lofi is waiting at base camp.",
     pendingPayoutCamps,
     summitBadge: SUMMIT_BADGE,
     summitReached,

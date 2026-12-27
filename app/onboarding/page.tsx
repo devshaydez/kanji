@@ -1,9 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "@/frontend/api";
+import { api, errText } from "@/frontend/api";
 import { hero } from "@/frontend/data";
-import { useStored } from "@/frontend/prefs";
 import { loadMe, useMe } from "@/frontend/session";
 
 type Key = "genre" | "days" | "length" | "reminder";
@@ -13,10 +12,25 @@ export default function Onboarding() {
   const me = useMe();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
-  // Genre, days and session length are harmless UI preferences. The name
-  // and the reminder choice are saved to the account through the API.
-  const [picked, setPicked] = useStored<Record<Key, string[]>>("onboarding", { genre: [], days: [], length: ["20 min"], reminder: ["Evening"] });
+  // Every pick is saved to the account through the API, so settings
+  // shows the same choices on any device. Nothing lives in localStorage.
+  const [picked, setPicked] = useState<Record<Key, string[]>>({ genre: [], days: [], length: ["20 min"], reminder: ["Evening"] });
+  const [genres, setGenres] = useState<string[]>([]);
+  const [status, setStatus] = useState("");
   useEffect(() => { if (me?.user.name) setName(me.user.name); }, [me?.user.name]);
+  useEffect(() => {
+    api.books().then((r) => setGenres(r.categories)).catch(() => setGenres([]));
+  }, []);
+  useEffect(() => {
+    const s = me?.user.settings;
+    if (!s) return;
+    setPicked({
+      genre: s.readingGenres ?? [],
+      days: s.readingDays ?? [],
+      length: [`${s.sessionMinutes ?? 20} min`],
+      reminder: [s.reminders ? (s.reminderTime < "12:00" ? "Morning" : s.reminderTime < "17:00" ? "Afternoon" : "Evening") : "None"],
+    });
+  }, [me?.user.id]);
   const chips = (key: Key, list: string[], single = false) => (
     <div className="chips">
       {list.map((v) => (
@@ -25,16 +39,27 @@ export default function Onboarding() {
     </div>
   );
   const save = async () => {
+    const reminder = picked.reminder[0] ?? "Evening";
     try {
       await api.updateSettings({
         ...(name.trim() ? { name: name.trim() } : {}),
-        settings: { reminders: picked.reminder[0] !== "None" },
+        settings: {
+          reminders: reminder !== "None",
+          reminderTime: reminder === "Morning" ? "08:00" : reminder === "Afternoon" ? "14:00" : "19:00",
+          readingGenres: picked.genre,
+          readingDays: picked.days,
+          sessionMinutes: Number.parseInt(picked.length[0] ?? "20", 10) || 20,
+        },
       });
       await loadMe(true);
-    } catch {}
+      setStatus("");
+    } catch (e) {
+      setStatus(errText(e, "Your choices could not be saved. Try again."));
+      throw e;
+    }
   };
   const next = async () => {
-    if (step === 2) { await save(); router.push("/library"); }
+    if (step === 2) { try { await save(); router.push("/library"); } catch {} }
     else setStep(step + 1);
   };
   return (
@@ -45,7 +70,7 @@ export default function Onboarding() {
         {step === 0 && (<>
           <h3>What do you like to read?</h3>
           <h4>Your name</h4><input value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
-          <h4>Favourite genres</h4>{chips("genre", ["Fiction", "Fantasy", "Mystery", "Romance", "History", "Science", "Self-growth"])}
+          <h4>Favourite genres</h4>{genres.length ? chips("genre", genres) : <p>Loading genres from the library…</p>}
         </>)}
         {step === 1 && (<>
           <h3>When do you read?</h3>
@@ -64,6 +89,7 @@ export default function Onboarding() {
           <h4>AI and your data</h4>
           <p>AI asks the check-in questions and grades your answers. Answers are sent to the AI provider to score, and on the free tier the provider may use prompts to improve its service, so keep personal details out. The chat is saved encrypted, and you can ask for a human review.</p>
         </>)}
+        <p role="status">{status}</p>
         <div className="acts">
           <button className="go" onClick={() => void next()}>{step === 2 ? "I agree" : "Next"} <i>→</i></button>
           {step > 0 && <button onClick={() => setStep(step - 1)}>Back</button>}

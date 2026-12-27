@@ -1,5 +1,5 @@
 import type { Club, State } from "./store";
-import { bookById } from "./books-data";
+import { bookById, publicBook } from "./books-data";
 import { EXPEDITION_CAP } from "./expeditions";
 import { EXPEDITION_KIND, expeditionName, mountainState } from "./lofi";
 import { materialView } from "./materials";
@@ -14,6 +14,7 @@ export function groupView(state: State, c: Club, userId?: string) {
     kind: EXPEDITION_KIND,
     bookId: c.bookId,
     bookTitle: material?.title ?? bookById(c.bookId)?.title,
+    bookPages: material?.totalPages ?? (bookById(c.bookId) ? publicBook(bookById(c.bookId)!).approxPages : null),
     materialId: c.materialId ?? null,
     material: material && member ? materialView(material, userId) : null,
     note: c.note,

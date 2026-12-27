@@ -8,19 +8,20 @@ import DatePicker from "@/components/DatePicker";
 import GoalFlow from "@/components/GoalFlow";
 import Reader from "@/components/Reader";
 import { api, errText, RIGHTS_CONFIRMATION_TEXT, type Club, type Material } from "@/frontend/api";
-import { logo, type Book } from "@/frontend/data";
+import { mountain, type Book } from "@/frontend/data";
 import { bookLengthShort, countLabel, iso, positive } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
 
 const asBook = (m: Material): Book => ({
   slug: m.id, title: m.title, author: "Your upload", theme: "", pages: Math.round(positive(m.totalPages)),
-  minutes: positive(m.totalWords) ? Math.round(positive(m.totalWords) / 230) : 0, about: "", cover: logo, spine: "",
+  minutes: positive(m.totalWords) ? Math.round(positive(m.totalWords) / 230) : 0, about: "", cover: mountain, spine: "",
 });
 
 export default function Materials() {
   const me = useMe();
   const [list, setList] = useState<Material[] | null>(null);
   const [rightsText, setRightsText] = useState(RIGHTS_CONFIRMATION_TEXT);
+  const [limits, setLimits] = useState<{ maxUploadBytes: number; ocrMaxPages: number } | null>(null);
   const [agree, setAgree] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,11 +40,19 @@ export default function Materials() {
   const [expeditions, setExpeditions] = useState<Club[]>([]);
 
   const load = useCallback(() => {
-    api.materials().then((r) => { setList(r.materials); setRightsText(r.rightsText); })
+    api.materials().then((r) => { setList(r.materials); setRightsText(r.rightsText); setLimits({ maxUploadBytes: r.maxUploadBytes, ocrMaxPages: r.ocrMaxPages }); })
       .catch((e) => setStatus(errText(e, "Your materials could not be loaded.")));
     api.expeditions().then((r) => setExpeditions(r.expeditions.filter((c) => c.inviteCode))).catch(() => {});
   }, []);
   useEffect(load, [load]);
+  useEffect(() => {
+    const s = me?.user.settings;
+    if (!s) return;
+    if (s.readingDays?.length) setDays(s.readingDays);
+    if (s.sessionMinutes) setPerSession(Math.min(50, Math.max(5, Math.round(s.sessionMinutes / 2))));
+    // Saved reading choices seed the setup once per account.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.user.id]);
 
   if (reading) {
     const book = asBook(reading);
@@ -78,13 +87,14 @@ export default function Materials() {
   };
 
   return (
-    <AppShell>
+    <AppShell showLogo={step !== "list"}>
       {step === "list" && (<>
         <h3>My materials</h3><Guide>Bring your own reading. I’ll climb it with you.</Guide>
         <p>Uploads are stored encrypted. Only you, and members of a group you share with, can open them.</p>
         <label className="agree"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> {rightsText}</label>
         <label className="pick">{busy ? "Working…" : agree ? "Choose a PDF, EPUB, DOCX or text file" : "Tick the box to upload"}
           <input type="file" accept=".pdf,.epub,.docx,.txt,.md" hidden disabled={!agree || busy} onChange={(e) => void choose(e.target.files?.[0])} /></label>
+        {limits && <p>Up to {Math.floor(limits.maxUploadBytes / 1024 / 1024)}MB per file. Scanned PDFs are read with text recognition up to {limits.ocrMaxPages} pages.</p>}
         <p role="status">{status}</p>
         {list === null ? <p>Loading your materials…</p> : list.map((m) => (
           <div className="row" key={m.id}>
@@ -123,7 +133,7 @@ export default function Materials() {
           <button className="go" disabled={busy || !days.length} onClick={() => void run(async () => {
             const r = await api.createExpedition({
               materialId: target.id, name: `${target.title} climbers`, pledgeDollars: amount,
-              pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: 4,
+              pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: Math.max(1, Math.min(4, target.totalPages || 4)),
             });
             return `Group created. Invite code: ${r.expedition.inviteCode ?? "see Expeditions"}. Open Expeditions to invite classmates and lock your pledge.`;
           })}>Create group <i>→</i></button>

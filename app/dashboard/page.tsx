@@ -22,8 +22,8 @@ export default function Dashboard() {
       .catch((e) => setError(errText(e, "Your climb could not be loaded.")));
   }, []);
   useEffect(load, [load]);
-  if (error) return <AppShell><p role="alert">{error}</p><div className="acts"><button className="go" onClick={load}>Try again <i>→</i></button></div></AppShell>;
-  if (!data) return <AppShell><p>Loading your climb…</p></AppShell>;
+  if (error) return <AppShell showLogo><p role="alert">{error}</p><div className="acts"><button className="go" onClick={load}>Try again <i>→</i></button></div></AppShell>;
+  if (!data) return <AppShell showLogo><p>Loading your climb…</p></AppShell>;
 
   const goal: DashboardGoal | undefined =
     data.goals.find((g) => g.id === selected) ??
@@ -76,7 +76,7 @@ export default function Dashboard() {
 
   const campLabel = (i: number) => (i === goal.milestones.length - 1 ? "Summit" : `Camp ${i + 1}`);
   return (
-    <AppShell>
+    <AppShell showLogo={view === "cancel"}>
       {view === "main" && (<>
         <h3>Your climb</h3><Guide>{goal.mountain.lofiLine}</Guide>
         <div className="pick"><img src={coverFor(goal.bookId)} alt="" /><span><b>{goal.bookTitle}</b>{goal.demo ? "Demo goal. Test money is fake." : "Test money is fake."}</span></div>
@@ -88,7 +88,7 @@ export default function Dashboard() {
         <div className="stats">
           <div><b>{goal.progress.pagesCounted}</b>pages counted</div>
           <div><b>{data.user.streak}</b>day streak</div>
-          <div><b>{goal.mountain.heightPercent}%</b>climbed</div>
+          <div><b>{Math.round(goal.mountain.trailPercent)}%</b>of trail walked</div>
           <div><b>{dollars(data.totals.lockedMicro)}</b>locked</div>
           <div><b>{dollars(data.totals.returnedMicro)}</b>returned</div>
           <div><b>{dollars(data.totals.pendingPayoutMicro)}</b>payout pending</div>
@@ -115,7 +115,7 @@ export default function Dashboard() {
             <b>{m.status === "pending-payout" ? "Passed, payout pending" : m.status}</b>
           </li>
         ))}</ul>
-        <Climb pages={goal.totalPages} end={goal.goalEnd.slice(0, 10)} milestones={goal.milestones} heightPercent={goal.mountain.heightPercent} />
+        <Climb pages={goal.totalPages} end={goal.goalEnd.slice(0, 10)} milestones={goal.milestones} trailPercent={goal.mountain.trailPercent} pagesCounted={goal.mountain.pagesCounted} totalPages={goal.mountain.totalPages} />
         <p>{goal.onChain.note}</p>
         {goal.onChain.explorer && <p><a href={goal.onChain.explorer} target="_blank" rel="noreferrer">See the pledge transaction</a></p>}
         {goal.skimmedPages.length > 0 && <p>Pages to revisit: {goal.skimmedPages.join(", ")}</p>}

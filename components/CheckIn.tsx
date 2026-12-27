@@ -5,7 +5,9 @@ import {
   api, errData, errStatus, errText,
   type AnswerResponse, type Goal, type StartCheckinResponse,
 } from "@/frontend/api";
-import { logo, type Book } from "@/frontend/data";
+import type { Book } from "@/frontend/data";
+import Climb from "./Climb";
+import LofiYeti from "./LofiYeti";
 import { sponsorSignExecute } from "@/frontend/enoki";
 import { dollars, fmtWhen } from "@/frontend/format";
 import { loadMe, useMe } from "@/frontend/session";
@@ -35,6 +37,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
   const [transcript, setTranscript] = useState("");
   const [left, setLeft] = useState(90);
   const [final, setFinal] = useState<Final | null>(null);
+  const [prePassTrail, setPrePassTrail] = useState<number | undefined>(undefined);
   const [reason, setReason] = useState("My answer was right");
   const [disputeText, setDisputeText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,6 +58,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
   useEffect(() => () => { recorder.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
 
   const showFinal = useCallback((r: Final) => {
+    setPrePassTrail((prev) => prev ?? goal?.mountain?.trailPercent);
     setFinal(r);
     setGoal(r.goal);
     void loadMe(true);
@@ -62,7 +66,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
     else if (r.passed && r.mountain.summitReached) setStep("summit");
     else if (r.passed) setStep("passed");
     else setStep("failed");
-  }, []);
+  }, [goal?.mountain?.trailPercent]);
 
   const begin = async (useVoice: boolean) => {
     if (!goalId) return;
@@ -181,7 +185,9 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
       const r = await api.retryPayout(id);
       setStatus(r.note);
       if (r.payoutState === "passed") {
+        setPrePassTrail((prev) => prev ?? goal?.mountain?.trailPercent);
         setGoal(r.goal);
+        setFinal((prev) => prev ? { ...prev, goal: r.goal, mountain: r.mountain, payoutState: "passed", milestoneStatus: r.milestoneStatus, onChain: r.onChain } : prev);
         setStep(r.mountain.summitReached ? "summit" : "passed");
         void loadMe(true);
       }
@@ -227,7 +233,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
     } catch (e) { setStatus(errText(e)); }
   };
 
-  const face = <img className="lofi-face" src={logo} alt="Lofi" />;
+  const face = <LofiYeti className="lofi-face" walking={step === "grading"} celebrating={step === "passed" || step === "summit"} label="Lofi the Yeti" />;
   const to = (label: string, className?: string) => onBack
     ? <button className={className} onClick={onBack}>{label}</button>
     : <Link className={className} href={`/books/${book.slug}/read${goalId ? `?goal=${goalId}` : ""}`}>{label}</Link>;
@@ -235,6 +241,17 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
   const campName = milestone && goal
     ? milestone.index === goal.milestones.length - 1 ? "the summit" : `Camp ${milestone.index + 1}`
     : "Camp 1";
+  const climb = (sourceGoal: Goal | null, mountainState = sourceGoal?.mountain) => sourceGoal && mountainState ? (
+    <Climb
+      pages={sourceGoal.totalPages}
+      end={sourceGoal.goalEnd}
+      milestones={sourceGoal.milestones}
+      trailPercent={mountainState.trailPercent}
+      pagesCounted={mountainState.pagesCounted}
+      totalPages={mountainState.totalPages}
+      animateFromPercent={prePassTrail}
+    />
+  ) : face;
 
   if (!goalId) return (
     <div id="ck"><div id="ckb">
@@ -278,7 +295,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
       </>)}
       {step === "grading" && (<>{face}<h3>Lofi is checking</h3><div className="spin" /></>)}
       {step === "passed" && final && (<>
-        {face}<h3>You reached {campName === "the summit" ? "the summit" : campName}</h3>
+        {climb(final.goal, final.mountain)}<h3>You reached {campName === "the summit" ? "the summit" : campName}</h3>
         <p>{final.percent} percent. {final.payoutState === "practice-only" || final.mode === "practice"
           ? (final.practiceNote ?? "Practice pass. No share moves for a practice check-in.")
           : `${dollars(final.shareMicro)} of test money has been returned to you. Test money is fake.`}</p>
@@ -287,7 +304,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
         <div className="acts">{to("Continue reading →", "go")}<Link href="/dashboard">My climb</Link></div>
       </>)}
       {step === "pending" && (<>
-        {face}<h3>You passed. Payout is catching up.</h3>
+        {climb(final?.goal ?? goal, final?.mountain ?? goal?.mountain)}<h3>You passed. Payout is catching up.</h3>
         <p>{final?.payoutNote ?? status ?? "Your share is not counted as returned yet. Do not redo the check-in."}</p>
         <p role="status">{status}</p>
         <div className="acts">
@@ -328,9 +345,9 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
         <div className="acts">{to("Reread →", "go")}<Link href="/dashboard">My climb</Link></div>
       </>)}
       {step === "summit" && goal && (<>
-        <div className="medal">{face}</div><h3>Summit reached!</h3>
+        {climb(goal)}<h3>Summit reached!</h3>
         <p>You have earned the Summit badge for {goal.bookTitle}.</p>
-        <div className="stats"><div><b>1</b>book</div><div><b>{goal.totalPages}</b>pages</div><div><b>{dollars(goal.returnedMicro)}</b>returned</div></div>
+        <div className="stats"><div><b>{goal.milestones.filter((m) => m.status === "passed").length}/{goal.milestones.length}</b>camps</div><div><b>{goal.pagesRead.length}</b>pages counted</div><div><b>{dollars(goal.returnedMicro)}</b>returned</div></div>
         <p>{goal.mountain?.lofiLine}</p>
         <div className="acts"><Link className="go" href="/library">Next book <i>→</i></Link><button onClick={() => void share()}>Share</button><Link href="/dashboard">My climb</Link></div>
         <p role="status">{status}</p>

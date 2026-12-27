@@ -2,7 +2,7 @@
 
 Bet on yourself. Rebuild your reading habit with the Yeti.
 
-Pledge test money to finish a book, prove you read it in a short check-in discussion with Lofi the Yeti, and earn the pledge back milestone by milestone. Each confirmed milestone moves Lofi one camp up the mountain. Finishing is the summit.
+Pledge test money to finish a book, prove you read it in a short check-in discussion with Lofi the Yeti, and earn the pledge back milestone by milestone. Lofi walks the trail as pages count and reaches each camp when its milestone confirms. Finishing is the summit.
 
 Live app: https://kanji-api-tau.vercel.app
 Live API health: https://kanji-api-tau.vercel.app/api/health
@@ -108,7 +108,7 @@ each with their own pledge, see each other's progress and vouch for
 effort. Personality research, voice bible and copy bank:
 docs/PERSONALITY.md. No Lofi artwork is used pending team permission.
 
-Tests: Move 43 passed (27 pledge, 16 material access). Web/API 115 passed across 11 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
+Tests: Move 43 passed (27 pledge, 16 material access). Web/API 124 passed across 13 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
 
 ## How it works

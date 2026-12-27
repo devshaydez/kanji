@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errText, type Goal } from "@/frontend/api";
-import { logo, type Book } from "@/frontend/data";
+import type { Book } from "@/frontend/data";
+import LofiYeti from "./LofiYeti";
 import { dollars, previewText } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
 
@@ -223,7 +224,7 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
         </div>
       )}
       {goal && milestone ? (<>
-        <div className="track"><img id="ryeti" src={logo} alt="" style={{ left: `${campPages ? (Math.min(campCounted, campPages) / campPages) * 100 : 0}%` }} /><i>{milestone.index === goal.milestones.length - 1 ? "Summit" : `Camp ${milestone.index + 1}`}</i></div>
+        <div className="track"><span style={{ position: "absolute", bottom: -6, left: `${campPages ? (Math.min(campCounted, campPages) / campPages) * 100 : 0}%`, translate: "-50%", transition: "left .8s linear" }}><LofiYeti walking={campCounted > 0 && campCounted < campPages} label="Lofi walking to the next camp" /></span><i>{milestone.index === goal.milestones.length - 1 ? "Summit" : `Camp ${milestone.index + 1}`}</i></div>
         <p id="rsum">{Math.min(campCounted, campPages)} of {campPages} pages to {milestone.index === goal.milestones.length - 1 ? "the summit" : `Camp ${milestone.index + 1}`}</p>
       </>) : <p id="rsum">{goal ? "Every camp is settled. Well climbed." : "Reading without a pledge."}</p>}
       <p id="rnote" role="status">{note}</p>

@@ -6,7 +6,7 @@ import AppShell from "@/components/AppShell";
 import Climb from "@/components/Climb";
 import DatePicker from "@/components/DatePicker";
 import { api, errText, type CreateGoalResponse, type PledgeDisclosure } from "@/frontend/api";
-import { logo, type Book } from "@/frontend/data";
+import type { Book } from "@/frontend/data";
 import { sponsorSignExecute } from "@/frontend/enoki";
 import { dollars, fmt, fmtWhen, iso, positive } from "@/frontend/format";
 import { loadMe, returnTo, useMe, useSigned } from "@/frontend/session";
@@ -50,11 +50,31 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
   const demo = Boolean(me?.user.demo);
   const suggested = finishDate(pages, perSession, days.length ? days : ["Mon"]);
   const end = chosen || suggested;
+  const milestoneCount = Math.max(1, Math.min(4, pages));
+  const sessionsNeeded = Math.ceil(pages / Math.max(1, perSession));
+  const previewDurationMs = demo
+    ? demoMinutes * 60000
+    : Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)) * 86400000;
+  const previewStart = Date.now();
+  const previewMilestones = Array.from({ length: milestoneCount }, (_, i) => ({
+    startPage: Math.floor((i * pages) / milestoneCount) + 1,
+    endPage: Math.floor(((i + 1) * pages) / milestoneCount),
+    deadline: new Date(previewStart + Math.round(((i + 1) * previewDurationMs) / milestoneCount)).toISOString(),
+    status: "open",
+  }));
 
   useEffect(() => { if (signed === false) { returnTo(location.pathname + location.search); router.replace("/signin"); } }, [signed, router]);
+  useEffect(() => {
+    const s = me?.user.settings;
+    if (!s) return;
+    if (s.readingDays?.length) setDays(s.readingDays);
+    if (s.sessionMinutes) setPerSession(Math.min(50, Math.max(5, Math.round(s.sessionMinutes / 2))));
+    // Saved reading choices seed the setup once per account.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.user.id]);
   useEffect(() => { if (signed) api.goals().then((r) => setDisclosure(r.disclosure)).catch(() => {}); }, [signed]);
 
-  if (!signed) return <AppShell><p>Loading…</p></AppShell>;
+  if (!signed) return <AppShell showLogo><p>Loading…</p></AppShell>;
 
   const lock = async () => {
     setError("");
@@ -65,7 +85,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
       const created = await api.createGoal({
         ...(expeditionId ? { expeditionId } : materialId ? { materialId } : { bookId: book!.slug }),
         pledgeDollars: amount,
-        milestoneCount: 4,
+        milestoneCount,
         ...(demo ? { demo: true, demoMinutes } : { days: daysCount }),
       });
       setProgress(1);
@@ -89,7 +109,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
 
   const goal = result?.goal;
   return (
-    <AppShell>
+    <AppShell showLogo={step !== "setup" && step !== "locked"}>
       <p className="demo">{demo ? "Demo money only. Test money is fake." : "Test money is fake. It has no real value."}</p>
       {step === "setup" && (<>
         <h3>Set your goal</h3><p>{title}</p>
@@ -111,14 +131,23 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
           {end < suggested && <p className="warn">That date is tight. At this pace you would finish around {fmt(new Date(`${suggested}T12:00`))}.</p>}
         </>)}
         <h4>Your climb</h4>
-        <Climb pages={pages} end={demo ? iso(new Date(Date.now() + demoMinutes * 60000)) : end} />
+        <Climb
+          pages={pages}
+          end={demo ? iso(new Date(Date.now() + demoMinutes * 60000)) : end}
+          milestones={previewMilestones}
+          trailPercent={0}
+          pagesCounted={0}
+          totalPages={pages}
+          preview
+          statusLine={`${sessionsNeeded} sessions at ${perSession} pages, ${days.length} reading day${days.length === 1 ? "" : "s"} a week, ${milestoneCount} camps across ${pages} pages. At this pace you finish around ${fmt(new Date(`${suggested}T12:00`))}.`}
+        />
         <div className="acts"><button className="go" disabled={!days.length} onClick={() => setStep("amount")}>Next <i>→</i></button></div>
       </>)}
       {step === "amount" && (<>
         <h3>How much will you lock?</h3>
         <p>Fixed pledge choices in test dollars. Test money is fake, it has no real value.</p>
         <div className="chips">{([5, 10, 20] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
-        <p>${(amount / 4).toFixed(2)} comes back at each of the 4 milestones you pass.</p>
+        <p>${(amount / milestoneCount).toFixed(2)} comes back at each of the {milestoneCount} milestones you pass.</p>
         {disclosure && <p>{disclosure.text}</p>}
         {disclosure?.charityIsPlaceholder && <p>The Lofi Foundation receiving address is unfinished: a labelled placeholder stands in until the Lofi team confirms the real address.</p>}
         <div className="acts">
@@ -135,7 +164,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
           <dt>Amount</dt><dd>${amount} in test dollars. Test money is fake.</dd>
         </dl>
         <h4>The rules</h4>
-        <p>Your pledge splits into 4 equal shares, with any rounding remainder in the last share. Chat with Lofi at each milestone. Pass and that share comes back.</p>
+        <p>Your pledge splits into {milestoneCount} equal shares, with any rounding remainder in the last share. Chat with Lofi at each milestone. Pass and that share comes back.</p>
         <p>You can cancel in the first 24 hours for a full refund if nothing has passed yet.</p>
         <p>Shares not passed by the final deadline (goal end plus 3 days, then a 48-hour grace period to dispute a result) go to the Lofi Foundation. What you can lose is the unpassed shares, and nothing else.</p>
         {disclosure && <p>{disclosure.text}</p>}
@@ -161,7 +190,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         <h3>Locked. Start climbing.</h3>
         <p>{dollars(goal.pledgeMicro)} of test money is locked{goal.demo ? " in demo mode" : ""}. Test money is fake.</p>
         <p>First camp: page {goal.milestones[0]?.endPage}, due {goal.milestones[0] ? fmtWhen(goal.milestones[0].deadline) : ""}.</p>
-        <Climb pages={goal.totalPages} end={iso(new Date(goal.goalEnd))} milestones={goal.milestones} heightPercent={goal.mountain?.heightPercent} />
+        <Climb pages={goal.totalPages} end={iso(new Date(goal.goalEnd))} milestones={goal.milestones} trailPercent={goal.mountain?.trailPercent} pagesCounted={goal.mountain?.pagesCounted ?? goal.pagesRead.length} totalPages={goal.totalPages} />
         <details><summary>Details</summary>
           <p>{goal.onChain.note}</p>
           {goal.onChain.explorer && <p><a href={goal.onChain.explorer} target="_blank" rel="noreferrer">See the pledge transaction</a></p>}
@@ -172,7 +201,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
             : book ? <Link className="go" href={`/books/${book.slug}/read?goal=${goal.id}`}>Start reading <i>→</i></Link>
             : <Link className="go" href="/dashboard">Open my climb <i>→</i></Link>}
         </div>
-        <p><img className="lofi-face" src={logo} alt="" /> {goal.mountain?.lofiLine ?? "I will meet you at base camp."}</p>
+        <p>{goal.mountain?.lofiLine ?? "I will meet you at base camp."}</p>
       </>)}
     </AppShell>
   );
