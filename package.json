@@ -12,23 +12,25 @@
     "demo-cycle": "tsx scripts/demo-cycle.ts"
   },
   "dependencies": {
+    "@mysten/deepbook-v3": "3.5.0",
+    "@mysten/enoki": "2.0.6",
+    "@mysten/seal": "2.0.6",
+    "@mysten/sui": "3.2.0",
+    "@mysten/walrus": "2.0.6",
     "next": "16.5.3",
+    "pg": "8.16.3",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "@mysten/sui": "3.2.0",
-    "@mysten/deepbook-v3": "3.5.0",
-    "@mysten/walrus": "2.0.6",
-    "@mysten/seal": "2.0.6",
-    "@mysten/enoki": "2.0.6",
-    "pg": "8.16.3"
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
     "@types/node": "24.10.1",
+    "@types/pg": "8.15.6",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
-    "@types/pg": "8.15.6",
-    "vitest": "4.0.16",
-    "tsx": "4.21.0"
+    "@types/three": "^0.188.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vitest": "4.0.16"
   }
 }

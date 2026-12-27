@@ -282,17 +282,16 @@ a{color:inherit;text-decoration:none}
 @keyframes fur-flutter{from{transform:rotate(-5deg)}to{transform:rotate(7deg) translateX(1px)}}
 @keyframes wind-line{0%{opacity:0;stroke-dashoffset:40;transform:translateX(-8px)}25%{opacity:.55}70%{opacity:.35}100%{opacity:0;stroke-dashoffset:-40;transform:translateX(14px)}}
 @keyframes lofi-celebrate{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-9px) rotate(2deg)}}
-.mount .trail-route{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.mount .trail-route .route-base{fill:none;stroke:#ffffff2e;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2.2 2.6}
-.mount .trail-route .route-walked{fill:none;stroke:#ffc98a;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffc98a99)}
-.mount .trail-route .footprint{fill:#fff3cf;opacity:.85}
+.mount .yeti-3d{position:absolute;inset:0;z-index:3;pointer-events:none}
+.mount .yeti-3d-canvas{display:block;width:100%;height:100%}
+.mount .yeti-3d-fallback{position:absolute;width:17%;min-width:58px;translate:-50% -88%;z-index:3;pointer-events:none}
 .mount .climber{position:absolute;width:17%;min-width:58px;z-index:3;translate:-50% -88%;pointer-events:none}
-.mount .camp{z-index:2}
+.mount .camp{z-index:5}
 .mount .camp.done i{background:#3fae78}
 .mount .camp.next i{border-color:#ffc98a;box-shadow:0 0 0 5px #ffc98a33}
 .climb-status{text-align:center;color:var(--mute);margin:12px auto 0}
 .climb-status b{color:var(--snow)}
-.snow-wind{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.snow-wind{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
 .snow-wind .snowflake{position:absolute;top:-3%;border-radius:50%;background:#fff;opacity:.55;animation-name:snow-fall;animation-timing-function:linear;animation-iteration-count:infinite}
 .snow-wind.stronger .snowflake{opacity:.8}
 .snow-wind .wind-streak{position:absolute;left:-18%;width:34%;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#d8f3ff88,transparent);opacity:0;animation:wind-gust 5.5s ease-in-out infinite}
@@ -307,8 +306,6 @@ a{color:inherit;text-decoration:none}
   .mount .climber{transition:none!important}
 }
 
-/* Frames face right; the trail climbs up-left, so mirror him to face the summit. */
-.yeti-walk{display:block;width:100%;height:auto;transform:scaleX(-1);filter:drop-shadow(0 8px 10px #0008)}
 .mate.you img{transform:scaleX(-1)}
 /* Dynamic checkpoints: dense mountains shrink labels to one line,
    the camp Lofi rests at during Watch climb lights up full size. */
