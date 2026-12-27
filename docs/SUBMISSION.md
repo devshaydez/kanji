@@ -23,13 +23,13 @@ Kanji is a reading pledge app for people rebuilding a reading habit with Lofi th
 
 Books live on Walrus testnet (18 Project Gutenberg titles uploaded and served through the API). Check-in transcripts are Seal-encrypted, stored on Walrus, and only a hash goes on-chain. Sign-in is Google through Enoki zkLogin, and the interface never shows account or fee mechanics. Test money is fake and everything runs on testnet.
 
-Current state, stated plainly: the full app is live at https://kanji-api-tau.vercel.app. Shay's supplied frontend is wired to the backend, Move contracts, Walrus library and Seal transcripts, proven with testnet transactions and a live demo cycle through the screens.
+Current state, stated plainly: the full app is live at https://kanji-yeti.vercel.app. Shay's supplied frontend is wired to the backend, Move contracts, Walrus library and Seal transcripts, proven with testnet transactions and a live demo cycle through the screens.
 ```
 
 ## Links
 
 ```
-Live API health: https://kanji-api-tau.vercel.app/api/health
+Live API health: https://kanji-yeti.vercel.app/api/health
 GitHub repo: https://github.com/devshaydez/kanji
 Demo video: [add YouTube link, 3 to 5 minutes]
 ```

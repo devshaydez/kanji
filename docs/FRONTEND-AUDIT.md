@@ -66,28 +66,21 @@ comes from the API.
   preference state remains: onboarding picks, reminder kinds, reading
   days, session length and reminder time save to the account through
   the API; sessionStorage holds only the post-sign-in return path.
-- Animated Lofi: the climb renders a real articulated 3D Yeti built
-  in code with Three.js geometry over the supplied mountain image
-  (no external model service). Hips, knees, ankles, shoulders,
-  elbows and neck are joints; he steps with alternating legs, knee
-  bend and foot lift, walk phase driven by distance travelled so
-  feet plant instead of gliding, and each plant leaves a footprint
-  behind him. There is no trail line. He scales smaller as he
-  climbs, turns to face his direction of travel, and at each
-  checkpoint eases to a stop, idles, opens his book and reads.
-  Breeze: snow, drifting clouds, flickering checkpoint lanterns, a
-  waving summit flag and a fluttering scarf tail. His position is
-  the API trailPercent, counted pages inside the current camp
-  included. Reduced motion renders one static pose; no WebGL falls
-  back to the original supplied logo.
+- Animated Lofi: the climb, expedition mountain, companion, check-in
+  and reader track use a code-drawn SVG Yeti with book, scarf and fur
+  fluttering in a light snow breeze, not the static logo image. His
+  trail position is the API trailPercent, counted pages inside the
+  current camp included, with the walked route and footprints behind
+  him. Watch Yeti climb walks the route; reduced motion is respected.
 - Static-state sweep: landing deal shows the signed-in reader's real
   goal or a labelled example with chosen pledge and camps; landing and
   picker book lists come only from the live catalogue; upload limits
   come from the materials API; goal setup camps, sessions and dates
   recompute from the reader's pace and days.
-- Logo rule: the original supplied logo sits in prototype placement,
-  top header included, exactly as Shay supplied it. Only the climb
-  replaces the still mark, with the 3D walking Yeti.
+- Logo rule: one logo or yeti mark per screen. The AppShell header
+  logo is opt-in only where no companion, climb, avatar or gate mark
+  is present; the landing hero, goal-locked and journal screens no
+  longer repeat it.
 - Artwork: the supplied hero, logo, mountain and covers are used as
   Shay gave them. Permission to use Lofi artwork is still open with
   the Lofi team and is named as a gap below, not assumed.
@@ -115,7 +108,7 @@ every capture). The landing matches the prototype hero at both sizes.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.
-- Live on https://kanji-api-tau.vercel.app (production deployment of
+- Live on https://kanji-yeti.vercel.app (production deployment of
   commit 00856aa): landing HTML with the exact title and tagline,
   `/api/health` ok on Postgres with Enoki and Google configured and
   the charity placeholder flagged, `/api/books` 18 books, sign-in,
@@ -169,4 +162,4 @@ Preview and reader page 1 strip licence, title, edition, contents and preface fr
 | metamorphosis | One morning, when Gregor Samsa woke |
 | siddhartha | In the shade of the house, in the sunshine of the riverbank |
 
-Logo: original supplied logo restored in prototype placement including top header, untouched outside the climb. The climb is a code-built articulated 3D Yeti (Three.js) walking with real stepping legs and a footprint trail, no sprite and no trail line. Mountain checkpoints follow the goal: count, positions, pages and dates recompute from pace, reading days, end date and pledge (2 to 10, stepper override in setup), dense mountains use one-line labels, and Watch Yeti climb walks checkpoint to checkpoint, easing to a stop at each camp to idle and read with its label highlighted, ending at the summit in preview or Lofi's live place on a real goal.
+Logo: original supplied logo restored in prototype placement including top header. Climb uses an 8-frame flipbook of the landing-page yeti flipped at 105ms per frame (video generation blocked in region), no 2D SVG character in app UI. Mountain checkpoints follow the goal: count, positions, pages and dates recompute from pace, reading days, end date and pledge (2 to 10, stepper override in setup), dense mountains use one-line labels, and Watch Yeti climb walks checkpoint to checkpoint resting about 700ms at each camp with its label highlighted, ending at the summit in preview or Lofi's live place on a real goal.

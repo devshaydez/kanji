@@ -3,7 +3,7 @@
 Order follows the brief: problem, sign in and pledge, read and discuss and
 get money back, missed goal to charity, then the stack with the package ID.
 Record one continuous session in the live app at
-https://kanji-api-tau.vercel.app. Show every claim on screen, not only in
+https://kanji-yeti.vercel.app. Show every claim on screen, not only in
 narration. Captions clear of the terminal.
 Do not call practice mode an AI grade, and do not call the charity
 placeholder the Lofi address.

@@ -4,8 +4,8 @@ Bet on yourself. Rebuild your reading habit with the Yeti.
 
 Pledge test money to finish a book, prove you read it in a short check-in discussion with Lofi the Yeti, and earn the pledge back milestone by milestone. Lofi walks the trail as pages count and reaches each camp when its milestone confirms. Finishing is the summit.
 
-Live app: https://kanji-api-tau.vercel.app
-Live API health: https://kanji-api-tau.vercel.app/api/health
+Live app: https://kanji-yeti.vercel.app
+Live API health: https://kanji-yeti.vercel.app/api/health
 Repo: https://github.com/devshaydez/kanji
 Sui testnet package (v3, grace/dispute hold plus uploaded-material access): `0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595`
 

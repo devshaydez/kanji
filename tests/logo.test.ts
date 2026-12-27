@@ -9,22 +9,19 @@ describe("original supplied logo, prototype placement", () => {
       expect(read(f)).toContain("src={logo}");
     expect(read("app/materials/page.tsx")).toContain("cover: logo");
   });
-  it("no 2D character anywhere; climb is a real articulated 3D model", () => {
+  it("no 2D SVG character anywhere; climb uses 8-frame flipbook only", () => {
     for (const f of ["components/Climb.tsx","components/Guide.tsx","components/CheckIn.tsx","components/Reader.tsx","components/Mountain.tsx","components/Hero.tsx"])
       expect(read(f)).not.toContain("LofiYeti");
-    expect(read("components/Climb.tsx")).toContain("Yeti3D");
-    expect(read("components/Climb.tsx")).not.toContain("trail-route");
-    const yeti = read("components/Yeti3D.tsx");
-    expect(yeti).toContain('import("three")');
-    expect(yeti).toContain("poseLeg");
-    expect(yeti).toContain("CYCLE_PERCENT");
-    expect(yeti).toContain("InstancedMesh"); // footprint trail, not a line
-    expect(yeti).toContain("prefers-reduced-motion");
-    expect(yeti).toContain("src={logo}"); // WebGL fallback is the original logo
+    expect(read("components/Climb.tsx")).toContain("YetiWalk");
+    const walk = read("components/YetiWalk.tsx");
+    expect(walk).toContain("yeti-flip-");
+    expect(walk).toContain("[1, 2, 3, 4, 5, 6, 7, 8]");
+    expect(walk).toContain("105");
+    expect(walk).toContain("prefers-reduced-motion");
   });
-  it("expedition marker still mirrored toward its summit", () => {
+  it("climb yeti faces the summit: flipbook and expedition marker mirrored", () => {
     const css = read("app/globals.css");
+    expect(css).toMatch(/\.yeti-walk\{[^}]*transform:scaleX\(-1\)/);
     expect(css).toMatch(/\.mate\.you img\{transform:scaleX\(-1\)\}/);
-    expect(css).not.toContain("route-walked");
   });
 });

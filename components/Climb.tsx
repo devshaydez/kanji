@@ -2,10 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mountain } from "@/frontend/data";
 import { dueDates, fmt } from "@/frontend/format";
-import { clampPercent } from "@/frontend/trail";
-import { checkpointPercents } from "@/frontend/checkpoints";
+import { clampPercent, trailPoint } from "@/frontend/trail";
 import { checkpointSpots, watchStops } from "@/frontend/checkpoints";
-import Yeti3D from "./Yeti3D";
+import YetiWalk from "./YetiWalk";
 import SnowWind from "./SnowWind";
 
 export interface ClimbMilestone {
@@ -16,13 +15,11 @@ export interface ClimbMilestone {
 }
 
 /**
- * The supplied mountain with a real articulated 3D Lofi walking it
- * like a game character, leaving footprints, not a trail line.
+ * The supplied mountain with Lofi walking the trail flipbook-style.
  * Checkpoints come from the goal itself, so their count, positions,
  * pages and dates move when the goal changes. His position is the
  * live trailPercent from the API. Watch Yeti climb walks checkpoint
- * to checkpoint, easing to a stop at each camp to idle and read
- * before moving on.
+ * to checkpoint, resting and highlighting each camp before moving on.
  */
 export default function Climb({
   pages,
@@ -92,7 +89,7 @@ export default function Climb({
       const distance = Math.abs(to - fromValue);
       if (distance < 0.15) { setAt(to); resolve(runRef.current === run); return; }
       setWalking(true);
-      const duration = Math.min(3400, Math.max(750, distance * 80));
+      const duration = Math.min(2400, Math.max(650, distance * 58));
       const start = performance.now();
       const tick = () => {
         if (runRef.current !== run) { clearInterval(id); resolve(false); return; }
@@ -149,12 +146,15 @@ export default function Climb({
       if (!(await walkLeg(run, stop.percent))) return;
       if (stop.checkpoint !== null) {
         setResting(stop.checkpoint);
-        if (!(await rest(run, 1600))) return;
+        if (!(await rest(run, 700))) return;
       }
     }
     setWalking(false);
   };
 
+  const [x, y] = trailPoint(display);
+  const footprints: [number, number][] = [];
+  for (let p = 3; p < display; p += 4) { const [fx, fy] = trailPoint(p); footprints.push([fx + (footprints.length % 2 ? 0.7 : -0.7), fy]); }
   const restingCamp = resting !== null ? camps[resting] : null;
   const defaultStatus = preview
     ? `${camps.length} checkpoints across ${pages} pages. Lofi starts at base camp when you lock the pledge.`
@@ -162,21 +162,22 @@ export default function Climb({
       ? `${pagesCounted} of ${totalPages} pages counted, camp ${campsReached} of ${camps.length} reached, ${Math.round(live)}% of the trail walked.`
       : `Camp ${campsReached} of ${camps.length} reached, ${Math.round(live)}% of the trail walked.`;
   const shownStatus = watching && restingCamp
-    ? `Resting and reading at ${restingCamp.name} · Page ${restingCamp.page} · ${fmt(restingCamp.due)}`
+    ? `Resting at ${restingCamp.name} · Page ${restingCamp.page} · ${fmt(restingCamp.due)}`
     : statusLine ?? defaultStatus;
 
   return (
     <>
       <div className={`mount ${camps.length > 6 ? "dense" : ""}`}>
         <img src={mountain} alt="A mountain trail with lantern camps, the last on the summit" />
+        <svg className="trail-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {footprints.map(([fx, fy], i) => (
+            <ellipse key={i} className="footprint" cx={fx} cy={fy} rx="0.55" ry="0.32" transform={`rotate(-24 ${fx} ${fy})`} />
+          ))}
+        </svg>
         <SnowWind stronger={walking} />
-        <Yeti3D
-          percent={display}
-          walking={walking}
-          resting={resting !== null}
-          checkpoints={checkpointPercents(camps.length)}
-          label="Lofi the Yeti walking the mountain trail with his book, leaving footprints"
-        />
+        <div className="climber" style={{ left: `${x}%`, top: `${y}%` }}>
+          <YetiWalk walking={walking} label="Lofi the Yeti walking the trail with his book" />
+        </div>
         {camps.map((c, i) => {
           const spot = spots[i];
           const done = c.status === "passed";
