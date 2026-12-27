@@ -10,6 +10,7 @@ import type { Book } from "@/frontend/data";
 import { sponsorSignExecute } from "@/frontend/enoki";
 import { dollars, fmt, fmtWhen, iso, positive } from "@/frontend/format";
 import { loadMe, returnTo, useMe, useSigned } from "@/frontend/session";
+import { clampCheckpointCount, suggestedCheckpointCount } from "@/frontend/checkpoints";
 
 type Step = "setup" | "amount" | "review" | "locking" | "locked" | "failed";
 const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -41,6 +42,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
   const [chosen, setChosen] = useState("");
   const [amount, setAmount] = useState<5 | 10 | 20>(presetAmount ?? 10);
   const [demoMinutes, setDemoMinutes] = useState(30);
+  const [checkpointChoice, setCheckpointChoice] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
   const [result, setResult] = useState<CreateGoalResponse | null>(null);
@@ -50,7 +52,16 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
   const demo = Boolean(me?.user.demo);
   const suggested = finishDate(pages, perSession, days.length ? days : ["Mon"]);
   const end = chosen || suggested;
-  const milestoneCount = Math.max(1, Math.min(4, pages));
+  // Checkpoints follow the goal: pace, reading days, end date and
+  // pledge move the suggested count, the stepper overrides it.
+  const suggestedCheckpoints = suggestedCheckpointCount({
+    pages,
+    perSession,
+    readingDaysPerWeek: days.length,
+    durationDays: demo ? undefined : Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)),
+    pledgeDollars: amount,
+  });
+  const milestoneCount = clampCheckpointCount(checkpointChoice ?? suggestedCheckpoints, pages);
   const sessionsNeeded = Math.ceil(pages / Math.max(1, perSession));
   const previewDurationMs = demo
     ? demoMinutes * 60000
@@ -130,6 +141,15 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
           <DatePicker value={end} min={iso(new Date(Date.now() + 86400000))} onChange={setChosen} />
           {end < suggested && <p className="warn">That date is tight. At this pace you would finish around {fmt(new Date(`${suggested}T12:00`))}.</p>}
         </>)}
+        <h4>Checkpoints: <b>{milestoneCount}</b></h4>
+        <div className="chips">
+          <button aria-label="Fewer checkpoints" disabled={milestoneCount <= Math.min(2, pages)} onClick={() => setCheckpointChoice(clampCheckpointCount(milestoneCount - 1, pages))}>−</button>
+          <button aria-label="More checkpoints" disabled={milestoneCount >= Math.min(10, pages)} onClick={() => setCheckpointChoice(clampCheckpointCount(milestoneCount + 1, pages))}>+</button>
+          {checkpointChoice !== null && checkpointChoice !== suggestedCheckpoints && (
+            <button onClick={() => setCheckpointChoice(null)}>Use {suggestedCheckpoints} for this goal</button>
+          )}
+        </div>
+        <p>Checkpoints follow your goal. Change your pace, reading days or end date and the mountain adjusts. Each checkpoint is one chat with Lofi and one share back.</p>
         <h4>Your climb</h4>
         <Climb
           pages={pages}
@@ -139,7 +159,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
           pagesCounted={0}
           totalPages={pages}
           preview
-          statusLine={`${sessionsNeeded} sessions at ${perSession} pages, ${days.length} reading day${days.length === 1 ? "" : "s"} a week, ${milestoneCount} camps across ${pages} pages. At this pace you finish around ${fmt(new Date(`${suggested}T12:00`))}.`}
+          statusLine={`${sessionsNeeded} sessions at ${perSession} pages, ${days.length} reading day${days.length === 1 ? "" : "s"} a week, ${milestoneCount} checkpoints across ${pages} pages. At this pace you finish around ${fmt(new Date(`${suggested}T12:00`))}.`}
         />
         <div className="acts"><button className="go" disabled={!days.length} onClick={() => setStep("amount")}>Next <i>→</i></button></div>
       </>)}
@@ -147,7 +167,17 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         <h3>How much will you lock?</h3>
         <p>Fixed pledge choices in test dollars. Test money is fake, it has no real value.</p>
         <div className="chips">{([5, 10, 20] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
-        <p>${(amount / milestoneCount).toFixed(2)} comes back at each of the {milestoneCount} milestones you pass.</p>
+        <p>${(amount / milestoneCount).toFixed(2)} comes back at each of the {milestoneCount} checkpoints you pass.</p>
+        <Climb
+          pages={pages}
+          end={demo ? iso(new Date(Date.now() + demoMinutes * 60000)) : end}
+          milestones={previewMilestones}
+          trailPercent={0}
+          pagesCounted={0}
+          totalPages={pages}
+          preview
+          statusLine={`${milestoneCount} checkpoints for a $${amount} pledge across ${pages} pages.`}
+        />
         {disclosure && <p>{disclosure.text}</p>}
         {disclosure?.charityIsPlaceholder && <p>The Lofi Foundation receiving address is unfinished: a labelled placeholder stands in until the Lofi team confirms the real address.</p>}
         <div className="acts">

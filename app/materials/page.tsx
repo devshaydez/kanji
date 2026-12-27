@@ -11,6 +11,7 @@ import { api, errText, RIGHTS_CONFIRMATION_TEXT, type Club, type Material } from
 import { logo, type Book } from "@/frontend/data";
 import { bookLengthShort, countLabel, iso, positive } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
+import { suggestedCheckpointCount } from "@/frontend/checkpoints";
 
 const asBook = (m: Material): Book => ({
   slug: m.id, title: m.title, author: "Your upload", theme: "", pages: Math.round(positive(m.totalPages)),
@@ -128,12 +129,13 @@ export default function Materials() {
         <input type="range" min={5} max={50} step={5} value={perSession} onChange={(e) => setPerSession(+e.target.value)} aria-label="Pages per session" />
         <h4>Pledge each (test dollars)</h4>
         <div className="chips">{([5, 10, 20] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
+        <p>{suggestedCheckpointCount({ pages: target.totalPages || 40, perSession, readingDaysPerWeek: days.length, durationDays: Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)), pledgeDollars: amount })} checkpoints on this mountain. They adjust with pace, days, end date and pledge.</p>
         <p role="status">{status}</p>
         <div className="acts">
           <button className="go" disabled={busy || !days.length} onClick={() => void run(async () => {
             const r = await api.createExpedition({
               materialId: target.id, name: `${target.title} climbers`, pledgeDollars: amount,
-              pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: Math.max(1, Math.min(4, target.totalPages || 4)),
+              pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: suggestedCheckpointCount({ pages: target.totalPages || 40, perSession, readingDaysPerWeek: days.length, durationDays: Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)), pledgeDollars: amount }),
             });
             return `Group created. Invite code: ${r.expedition.inviteCode ?? "see Expeditions"}. Open Expeditions to invite classmates and lock your pledge.`;
           })}>Create group <i>→</i></button>

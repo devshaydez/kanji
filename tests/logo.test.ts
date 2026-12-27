@@ -9,11 +9,14 @@ describe("original supplied logo, prototype placement", () => {
       expect(read(f)).toContain("src={logo}");
     expect(read("app/materials/page.tsx")).toContain("cover: logo");
   });
-  it("no 2D SVG character anywhere; climb uses 3D walk sprite only", () => {
+  it("no 2D SVG character anywhere; climb uses 8-frame flipbook only", () => {
     for (const f of ["components/Climb.tsx","components/Guide.tsx","components/CheckIn.tsx","components/Reader.tsx","components/Mountain.tsx","components/Hero.tsx"])
       expect(read(f)).not.toContain("LofiYeti");
     expect(read("components/Climb.tsx")).toContain("YetiWalk");
-    expect(read("components/YetiWalk.tsx")).toContain("yeti-walk-");
-    expect(read("components/YetiWalk.tsx")).toContain("prefers-reduced-motion");
+    const walk = read("components/YetiWalk.tsx");
+    expect(walk).toContain("yeti-flip-");
+    expect(walk).toContain("[1, 2, 3, 4, 5, 6, 7, 8]");
+    expect(walk).toContain("105");
+    expect(walk).toContain("prefers-reduced-motion");
   });
 });

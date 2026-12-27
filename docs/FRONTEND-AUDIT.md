@@ -104,7 +104,7 @@ every capture). The landing matches the prototype hero at both sizes.
 
 ## Verification
 
-- `npm run typecheck`, `npm test` (123 tests), `npm run build`: green.
+- `npm run typecheck`, `npm test` (127 tests), `npm run build`: green.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.
@@ -162,4 +162,4 @@ Preview and reader page 1 strip licence, title, edition, contents and preface fr
 | metamorphosis | One morning, when Gregor Samsa woke |
 | siddhartha | In the shade of the house, in the sunshine of the riverbank |
 
-Logo: original supplied logo restored in prototype placement including top header. Climb uses 3D walk-cycle sprite frames (video generation blocked in region), no 2D SVG character in app UI.
+Logo: original supplied logo restored in prototype placement including top header. Climb uses an 8-frame flipbook of the landing-page yeti flipped at 105ms per frame (video generation blocked in region), no 2D SVG character in app UI. Mountain checkpoints follow the goal: count, positions, pages and dates recompute from pace, reading days, end date and pledge (2 to 10, stepper override in setup), dense mountains use one-line labels, and Watch Yeti climb walks checkpoint to checkpoint resting about 700ms at each camp with its label highlighted, ending at the summit in preview or Lofi's live place on a real goal.

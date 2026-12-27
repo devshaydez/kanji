@@ -3,6 +3,7 @@ import { mountain } from "@/frontend/data";
 import { clampPercent, fullTrailPath, trailPath, trailPoint } from "@/frontend/trail";
 import { logo } from "@/frontend/data";
 import SnowWind from "./SnowWind";
+import { checkpointSpots } from "@/frontend/checkpoints";
 
 export type Member = {
   name: string;
@@ -13,8 +14,9 @@ export type Member = {
   you?: boolean;
 };
 
-/** Expedition mountain: every member sits at their live trail position. */
-export default function Mountain({ members }: { members: Member[] }) {
+/** Expedition mountain: checkpoints from the group schedule, every
+ * member at their live trail position. */
+export default function Mountain({ members, checkpointCount }: { members: Member[]; checkpointCount?: number }) {
   const you = members.find((m) => m.you);
   const yourTrail = clampPercent(you?.trailPercent ?? you?.heightPercent ?? 0);
   return (
@@ -25,6 +27,14 @@ export default function Mountain({ members }: { members: Member[] }) {
         {yourTrail > 0.2 && <polyline className="route-walked" points={trailPath(yourTrail)} vectorEffect="non-scaling-stroke" />}
       </svg>
       <SnowWind />
+      {checkpointCount ? checkpointSpots(checkpointCount).map((spot, i) => (
+        <span
+          key={`checkpoint-${i}`}
+          className={`checkpoint-dot ${i === checkpointCount - 1 ? "summit" : ""}`}
+          title={i === checkpointCount - 1 ? "Summit" : `Camp ${i + 1}`}
+          style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+        >{i + 1}</span>
+      )) : null}
       {members.map((m, i) => {
         const progress = clampPercent(m.trailPercent ?? m.heightPercent);
         const at = trailPoint(progress);

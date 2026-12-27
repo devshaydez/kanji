@@ -10,6 +10,7 @@ import Mountain from "@/components/Mountain";
 import { api, errText, type Club, type GroupProgressRow } from "@/frontend/api";
 import { fmtWhen, iso } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
+import { suggestedCheckpointCount } from "@/frontend/checkpoints";
 
 export default function Expeditions() {
   const me = useMe();
@@ -89,8 +90,9 @@ export default function Expeditions() {
         <input type="range" min={5} max={50} step={5} value={perSession} onChange={(e) => setPerSession(+e.target.value)} aria-label="Pages per session" />
         <h4>Pledge each (test dollars)</h4>
         <div className="chips">{([5, 10, 20] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
+        <p>{suggestedCheckpointCount({ pages: bookPages[bookId] || 40, perSession, readingDaysPerWeek: days.length, durationDays: Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)), pledgeDollars: amount })} checkpoints on this mountain. They adjust with pace, days, end date and pledge.</p>
         <div className="acts"><button className="go" disabled={busy || !name.trim() || !days.length} onClick={() => void run(async () => {
-          const r = await api.createExpedition({ bookId, name: name.trim(), pledgeDollars: amount, pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: Math.max(1, Math.min(4, bookPages[bookId] || 4)) });
+          const r = await api.createExpedition({ bookId, name: name.trim(), pledgeDollars: amount, pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: suggestedCheckpointCount({ pages: bookPages[bookId] || 40, perSession, readingDaysPerWeek: days.length, durationDays: Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)), pledgeDollars: amount }) });
           await openDetail(r.expedition);
           return `Created. Invite code: ${r.expedition.inviteCode ?? "shown in the group"}.`;
         })}>Create <i>→</i></button></div>
@@ -107,10 +109,10 @@ export default function Expeditions() {
         <button onClick={() => { setOpen(null); setProgress(null); load(); }}>← Expeditions</button>
         <h3>{open.name}</h3>
         <p>{open.bookTitle ?? "A book"}. {open.note}</p>
-        {open.schedule && <p>{open.schedule.pagesPerSession} pages a session, {open.schedule.days.join(", ")}, ends {fmtWhen(open.schedule.endDate)}.</p>}
+        {open.schedule && <p>{open.schedule.pagesPerSession} pages a session, {open.schedule.days.join(", ")}, {open.schedule.milestoneCount} checkpoints, ends {fmtWhen(open.schedule.endDate)}.</p>}
         {open.pledgeNote && <p>{open.pledgeNote} Test money is fake.</p>}
         {progress ? (<>
-          <Mountain members={progress.map((p) => ({
+          <Mountain checkpointCount={open.schedule?.milestoneCount} members={progress.map((p) => ({
             name: p.userId === me?.user.id ? "You" : p.name,
             heightPercent: p.mountain?.heightPercent ?? 0,
             trailPercent: p.mountain?.trailPercent ?? 0,
