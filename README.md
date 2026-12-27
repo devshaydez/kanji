@@ -227,15 +227,17 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
 - The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet
   (the token-request form is closed). We seeded liquidity ourselves:
   borrowed 5.51 DBUSDC from the DeepBook margin pool against 4 faucet SUI
-  collateral and placed a bid of 10 SUI at 0.55 DBUSDC
-  (https://suiscan.xyz/testnet/tx/44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm).
+  collateral and placed a bid of 10 SUI at 0.55 DBUSDC, refreshed
+  27 Dec 2026
+  (https://suiscan.xyz/testnet/tx/6CJst9jhdswe2EDC8SmF2e3sxb4fRdHQxZohXkwxB5Tb).
   This is operator-seeded testnet liquidity, not organic market liquidity.
   Margin orders expire within 3 days, so the bid must be refreshed by
-  28 Dec 2026 (chain/scripts/10-deepbook-margin.ts). A real 1 SUI to
+  30 Dec 2026 (chain/scripts/10-deepbook-margin.ts with
+  FORCE_BID_REFRESH=1 while a bid is still live). A real 1 SUI to
   0.55 DBUSDC swap then landed
-  (https://suiscan.xyz/testnet/tx/6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3)
+  (https://suiscan.xyz/testnet/tx/CnHmqEX6VeDp6prsxpedfSY7ncTgxVXAm7L9aogmEV6P)
   and a 0.5 DBUSDC pledge was created from it
-  (https://suiscan.xyz/testnet/tx/EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR).
+  (https://suiscan.xyz/testnet/tx/DGmJpswJ7DWrBPXYZaVogGg2cGkEvJFrfyRzV5parApq).
   The swap builder stays quote-first with minimum output and refuses
   plainly, taking no money, if the bid lapses. The taker side needs a
   small DEEP balance for the pool fee. Demo pledges still run in demo

@@ -186,7 +186,7 @@ signer denied (no digest exists for decrypt). Full detail: `evidence.json`.
 
 ## Known limits (honest)
 
-- **DBUSDC leg proven live 25 Dec 2026**: operator-seeded margin bid 10 SUI @ 0.55 (digest 44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm, expires within 3 days), swap 1 SUI to 0.55 DBUSDC (6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3), 0.5 DBUSDC pledge 0x6a10881c5c0c4b0df71389bb3ed0e0a038290d912409e84c5851f2dcd42274f4. Evidence deepbookMargin.
+- **DBUSDC leg proven live 25 Dec 2026, bid refreshed 27 Dec 2026**: operator-seeded margin bid 10 SUI @ 0.55 (digest 6CJst9jhdswe2EDC8SmF2e3sxb4fRdHQxZohXkwxB5Tb, expires within 3 days, refresh by 30 Dec 2026 with `FORCE_BID_REFRESH=1`), swap 1 SUI to 0.55 DBUSDC (CnHmqEX6VeDp6prsxpedfSY7ncTgxVXAm7L9aogmEV6P), 0.5 DBUSDC pledge 0x1952746f510cc45a9d74b7f5c40c4107f17993498ae09e728d65bb1a18398fcb. Previous 25 Dec bid kept in evidence as previousBid. Evidence deepbookMargin.
   Needs DeepBook token-request form DBUSDC or seeded bid liquidity,
   then re-run `scripts/05-scenarios.ts` (it auto-selects DBUSDC if the
   deployer holds >= 0.09). Pledge swap minimum is 1 SUI.

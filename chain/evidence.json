@@ -1304,7 +1304,7 @@
     "wrongSignerError": "User does not have access to one or more of the requested keys"
   },
   "deepbookMargin": {
-    "at": "2026-12-25T20:47:44.027Z",
+    "at": "2026-12-27T09:04:06.005Z",
     "note": "Operator-seeded testnet liquidity: DBUSDC borrowed from DeepBook margin pool against faucet SUI collateral. Not organic market liquidity.",
     "bookBefore": "Cannot read properties of undefined (reading 'returnValues')",
     "quoteBefore": {
@@ -1314,7 +1314,7 @@
       "quoteOut": 0.55,
       "deepRequired": 0.016971
     },
-    "bid": {
+    "previousBid": {
       "digest": "44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm",
       "explorer": "https://suiscan.xyz/testnet/tx/44w1ChB9QzG3JwPaAJWzJsgg1tgVpcPvraeSt2ChsUgm",
       "collateralSui": 4,
@@ -1322,7 +1322,16 @@
       "bidPrice": 0.55,
       "bidQuantitySui": 10
     },
-    "marginManager": "0x904750338b17ef84e835628713163b07b8ff7f7ca56a27c0edde6bd7e3388c49",
+    "previousMarginManager": "0x904750338b17ef84e835628713163b07b8ff7f7ca56a27c0edde6bd7e3388c49",
+    "bid": {
+      "digest": "6CJst9jhdswe2EDC8SmF2e3sxb4fRdHQxZohXkwxB5Tb",
+      "explorer": "https://suiscan.xyz/testnet/tx/6CJst9jhdswe2EDC8SmF2e3sxb4fRdHQxZohXkwxB5Tb",
+      "collateralSui": 4,
+      "borrowedDbusdc": 5.51,
+      "bidPrice": 0.55,
+      "bidQuantitySui": 10
+    },
+    "marginManager": "0x86fd88a5dfaacd4aaef0e4aebd7f6b750b689f2d9c535c0d2b2b6f951e827fd0",
     "quoteAfter": {
       "baseQuantity": 1,
       "quoteQuantity": 0,
@@ -1331,12 +1340,12 @@
       "deepRequired": 0.016971
     },
     "deepBuy": {
-      "digest": "6J2xykafFtT73Et3DW5DBBxU2zUGTysJNX2fTrwJSZe5",
-      "explorer": "https://suiscan.xyz/testnet/tx/6J2xykafFtT73Et3DW5DBBxU2zUGTysJNX2fTrwJSZe5"
+      "digest": "4Sa3YXsGa4ZUJcTtZVdJ46fiWBoPVyqjTJLxP84ziimF",
+      "explorer": "https://suiscan.xyz/testnet/tx/4Sa3YXsGa4ZUJcTtZVdJ46fiWBoPVyqjTJLxP84ziimF"
     },
     "swap": {
-      "digest": "6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3",
-      "explorer": "https://suiscan.xyz/testnet/tx/6gP8vFuosATqeQuE3HpqMHqGHbLW8XLyYQLPVitGFTo3",
+      "digest": "CnHmqEX6VeDp6prsxpedfSY7ncTgxVXAm7L9aogmEV6P",
+      "explorer": "https://suiscan.xyz/testnet/tx/CnHmqEX6VeDp6prsxpedfSY7ncTgxVXAm7L9aogmEV6P",
       "quote": {
         "baseQuantity": 1,
         "quoteQuantity": 0,
@@ -1346,9 +1355,9 @@
       }
     },
     "dbusdcPledge": {
-      "digest": "EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR",
-      "explorer": "https://suiscan.xyz/testnet/tx/EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR",
-      "pledgeId": "0x6a10881c5c0c4b0df71389bb3ed0e0a038290d912409e84c5851f2dcd42274f4",
+      "digest": "DGmJpswJ7DWrBPXYZaVogGg2cGkEvJFrfyRzV5parApq",
+      "explorer": "https://suiscan.xyz/testnet/tx/DGmJpswJ7DWrBPXYZaVogGg2cGkEvJFrfyRzV5parApq",
+      "pledgeId": "0x1952746f510cc45a9d74b7f5c40c4107f17993498ae09e728d65bb1a18398fcb",
       "amountRaw": "500000",
       "coinType": "0xf7152c05930480cd740d7311b5b8b45c6f488e3a53a11c3f74a6fac36a52e0d7::DBUSDC::DBUSDC"
     }

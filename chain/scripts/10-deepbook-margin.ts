@@ -2,7 +2,10 @@
 // collateral, place a bid on SUI_DBUSDC, then prove a real SUI->DBUSDC
 // swap and a DBUSDC pledge. Operator-seeded testnet liquidity, labelled
 // as such everywhere. Margin orders expire within 3 days; refresh by
-// rerunning the bid leg (cancel/repay first if unwinding).
+// rerunning the bid leg (cancel/repay first if unwinding). While a bid
+// is still live the margin leg is skipped; set FORCE_BID_REFRESH=1 to
+// place a fresh bid before the live one expires (the previous bid is
+// kept in evidence as previousBid).
 import { Transaction } from '@mysten/sui/transactions';
 import { requestSuiFromFaucetV3, getFaucetHost } from '@mysten/sui/faucet';
 import { DeepBookClient, testnetCoins } from '@mysten/deepbook-v3';
@@ -55,8 +58,10 @@ async function fund(role: 'deployer' | 'reader', targetMist: bigint) {
   return bal;
 }
 
+const forceRefresh = process.env.FORCE_BID_REFRESH === '1';
 const out: Record<string, any> = { at: new Date().toISOString(), note: 'Operator-seeded testnet liquidity: DBUSDC borrowed from DeepBook margin pool against faucet SUI collateral. Not organic market liquidity.' };
-await fund('deployer', 2_000_000_000n);
+// A fresh bid deposits 4 SUI collateral, so fund past that plus gas.
+await fund('deployer', forceRefresh ? 6_000_000_000n : 2_000_000_000n);
 await fund('reader', 2_000_000_000n);
 
 const dbDeployer = new DeepBookClient({ client: client as never, address: keys.deployer.address, network: 'testnet' });
@@ -64,12 +69,17 @@ out.bookBefore = await dbDeployer.getLevel2Range('SUI_DBUSDC', 0, 1000, true).ca
 out.quoteBefore = await dbDeployer.getQuantityOut('SUI_DBUSDC', 1, 0);
 console.log('quote before', out.quoteBefore);
 const existingBid = loadEvidence().deepbookMargin?.bid;
-if (out.quoteBefore.quoteOut > 0 && existingBid) {
+if (out.quoteBefore.quoteOut > 0 && existingBid && !forceRefresh) {
   console.log('bid already live, skipping margin leg');
   out.bid = existingBid;
   out.marginManager = loadEvidence().deepbookMargin.marginManager;
   out.quoteAfter = out.quoteBefore;
 } else {
+if (existingBid) {
+  out.previousBid = existingBid;
+  out.previousMarginManager = loadEvidence().deepbookMargin.marginManager;
+  console.log('force refresh: placing fresh bid, previous bid kept in evidence');
+}
 
 // Margin manager: deposit 4 SUI, borrow 5.51 DBUSDC, bid 10 SUI @ 0.55.
 const tx = new Transaction();

@@ -163,3 +163,20 @@ https://suiscan.xyz/testnet/tx/EAsPt6SKwnjPYCAXV7sL5j7ryiec7eR9WU37P2ojAhAR
 Operator-seeded testnet liquidity, not organic. Margin orders expire
 within 3 days; refresh with chain/scripts/10-deepbook-margin.ts.
 Unwind: cancel bid, repay_quote, withdraw collateral.
+
+## Update 27 Dec 2026: bid refreshed before expiry
+
+The 25 Dec bid was still live (quote 0.55 DBUSDC per SUI, 9 SUI left)
+but would expire within 3 days of 25 Dec, before the 30 Dec submission
+aim. Placed a fresh 10 SUI bid at 0.55 DBUSDC against another 5.51
+DBUSDC margin borrow (4 faucet SUI collateral, margin manager
+`0x86fd88a5dfaacd4aaef0e4aebd7f6b750b689f2d9c535c0d2b2b6f951e827fd0`):
+https://suiscan.xyz/testnet/tx/6CJst9jhdswe2EDC8SmF2e3sxb4fRdHQxZohXkwxB5Tb
+Quote after: 1 SUI to 0.55 DBUSDC, 18 SUI total depth across both bids.
+Real swap 1 SUI to DBUSDC:
+https://suiscan.xyz/testnet/tx/CnHmqEX6VeDp6prsxpedfSY7ncTgxVXAm7L9aogmEV6P
+0.5 DBUSDC pledge from swapped funds:
+https://suiscan.xyz/testnet/tx/DGmJpswJ7DWrBPXYZaVogGg2cGkEvJFrfyRzV5parApq
+Refresh again by 30 Dec 2026. While a bid is live the script skips the
+margin leg, so refresh early with FORCE_BID_REFRESH=1; the previous bid
+stays in evidence as previousBid.
