@@ -54,7 +54,7 @@ DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHw
 
 ```
 Move package v3 on Sui testnet with 43 passing unit tests: pledge, pass, 48-hour grace, dispute hold, reviewer resolve, cancel, extend, settle, badge, Seal transcript and journal policies, and the uploaded-material access rule (owner and members only, removed member and removed material denied).
-API backend live on Vercel with 105 passing tests: library, uploaded material with rights confirmation and OCR for scans, group reading with invites, schedule, independent pledges, progress and vouches, goals, server-timed reading, Lofi voice and text check-ins with pending-payout retry, disputes with human review, private Seal/Walrus journal, report and remove, cancel and settle reconcile, dashboard mountain state, streak leaderboard, fail-closed daily cron, delete-my-data. Enoki, Google OAuth, Gemini and Supabase Postgres configured live.
+API backend live on Vercel with 111 passing tests: library, uploaded material with rights confirmation and OCR for scans, group reading with invites, schedule, independent pledges, progress and vouches, goals, server-timed reading, Lofi voice and text check-ins with pending-payout retry, disputes with human review, private Seal/Walrus journal, report and remove, cancel and settle reconcile, dashboard mountain state, streak leaderboard, fail-closed daily cron, delete-my-data. Enoki, Google OAuth, Gemini and Supabase Postgres configured live.
 18 Gutenberg books on Walrus testnet, served with source labels, expiry recorded.
 Seal-encrypted transcripts on Walrus, hash only on-chain, wrong signer denied in testing.
 Demo mode with minute-scale deadlines that runs the full cycle on testnet.
@@ -83,3 +83,5 @@ Contact handle: [Shay to fill]
 ```
 [Shay to supply square JPG or PNG. No Lofi artwork or logo is used without asking the Lofi team first.]
 ```
+
+Personality: Lofi is the trail companion and check-in host, warm and never shaming, waiting at camp on missed days, holding your place in grace and disputes, climbing camp by camp to the summit. Community: classmates climb shared material as a Yeti expedition, own pledges, progress and vouches. Research and bible in docs/PERSONALITY.md. No Lofi artwork pending team permission.

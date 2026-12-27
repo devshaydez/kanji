@@ -91,7 +91,15 @@ DeepBook: operator-seeded margin bid, real 1 SUI to 0.55 DBUSDC swap and
 limits section below. Earlier 0.5 SUI to 18 DEEP swap:
 https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
 
-Tests: Move 43 passed (27 pledge, 16 material access). Web/API 105 passed across 9 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
+Lofi is the trail companion, not a logo: he hosts check-ins by voice or
+typing, waits at camp on missed days without shaming, holds your place
+during pending payout and disputes, and climbs camp by camp to the
+summit badge. Classmates form a Yeti expedition around shared material,
+each with their own pledge, see each other's progress and vouch for
+effort. Personality research, voice bible and copy bank:
+docs/PERSONALITY.md. No Lofi artwork is used pending team permission.
+
+Tests: Move 43 passed (27 pledge, 16 material access). Web/API 111 passed across 10 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
 
 ## How it works

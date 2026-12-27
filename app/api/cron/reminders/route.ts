@@ -42,7 +42,7 @@ async function run(req: Request) {
         const overdue = msLeft <= 0;
         const key = `${goal.id}:${m.index}:${m.status}:${new Date(now).toISOString().slice(0, 10)}`;
         if ((overdue || msLeft < 48 * 3600_000) && !state.remindersSent.includes(key)) {
-          const copy = reminderCopy({ bookTitle: goal.bookTitle, overdue, pendingPayout: m.status === "pending-payout" });
+          const copy = reminderCopy({ seed: goal.userId, bookTitle: goal.bookTitle, overdue, pendingPayout: m.status === "pending-payout" });
           remindersDue.push({ userId: goal.userId, goalId: goal.id, milestoneIndex: m.index, deadline: m.deadline, kind: m.status === "pending-payout" ? "pending-payout" : overdue ? "missed-day" : "due-soon", ...copy });
           state.remindersSent.push(key);
         }

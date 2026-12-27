@@ -68,3 +68,5 @@ Screen: live health endpoint, repo link, frontend brief.
 Say: "The backend and contracts are live and proven. The frontend design
 wires to a typed client and a written contract, so what you saw is the real
 system underneath it."
+
+Personality beats to show: Lofi greeting at basecamp, campfire check-in by voice, missed-day waiting-at-camp line with no shaming, expedition classmates vouching, camp name rising to summit badge. Keep the exact tagline on the opening frame.

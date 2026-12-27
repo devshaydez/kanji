@@ -163,3 +163,18 @@ liquidity (operator-seeded margin bid, refreshed every 3 days,
 see README), the real Lofi Foundation address, a live Google sign-in
 proof through the dev harness or Shay's screens, and Shay's screens,
 logo and demo video.
+
+## Lofi personality on screens
+
+Full bible: docs/PERSONALITY.md. Place Lofi lines from API fields
+(dashboard companion.line, goal mountain.lofiLine and mountain.campName,
+reminder title and message) as companion speech, not system alerts:
+onboarding at basecamp, pledge setup beside the plain disclosure,
+check-in as campfire conversation, missed day as "Lofi's waiting at
+camp", pending payout and dispute as held place, summit as celebration.
+Tone: warm, patient, quietly funny, never shaming, never comparing
+readers, no wallet, gas, token, bet or gambling words outside the exact
+tagline and the no-LOFI-token disclosure. No Lofi artwork until the team
+gives permission; use type, camp names and mountain progress instead.
+Expedition screens show classmates' lanterns (progress and vouches),
+never money ranking.

@@ -4,6 +4,7 @@ import { getState } from "@/lib/store";
 import { decorateGoal, mountainState, TAGLINE } from "@/lib/lofi";
 import { vouchesFor, VOUCH_NOTE } from "@/lib/expeditions";
 import { disputeCopy } from "@/lib/disputes";
+import { lofiLine } from "@/lib/personality";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await currentUser();
@@ -13,6 +14,7 @@ export async function GET() {
   const active = goals.filter((g) => g.status === "active");
   return json({
     tagline: TAGLINE,
+    companion: { name: "Lofi the Yeti", line: lofiLine(user.streak > 1 ? "streak" : "onboarding", user.id) },
     user: { id: user.id, name: user.name, demo: user.demo, streak: user.streak, badges: user.badges },
     totals: {
       lockedMicro: Math.max(0, active.reduce((s, g) => s + g.pledgeMicro - g.returnedMicro, 0)),

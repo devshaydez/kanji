@@ -1,6 +1,7 @@
 import { charityAddress, charityIsPlaceholder } from "./config";
 import type { Goal } from "./store";
 import { graceState } from "./grace";
+import { campName, lofiLine } from "./personality";
 
 /** Product copy and progress model. No Lofi artwork is used anywhere. */
 export const TAGLINE = "Bet on yourself. Rebuild your reading habit with the Yeti.";
@@ -17,6 +18,8 @@ export interface MountainState {
   pendingPayoutCamps: number;
   summitBadge: string;
   summitReached: boolean;
+  campName: string;
+  lofiLine: string;
 }
 
 /** Each confirmed milestone moves Lofi one camp up. Pending payout does not. */
@@ -39,6 +42,12 @@ export function mountainState(goal: Goal): MountainState {
     pendingPayoutCamps,
     summitBadge: SUMMIT_BADGE,
     summitReached,
+    campName: campName(campsReached, totalCamps),
+    lofiLine: lofiLine(
+      summitReached ? "summit" : pendingPayoutCamps ? "pending-payout" : campsReached ? "pass" : "onboarding",
+      goal.userId,
+      goal.bookTitle,
+    ),
   };
 }
 
@@ -80,25 +89,25 @@ export function decorateGoal(goal: Goal) {
   };
 }
 
-export function reminderCopy(input: { bookTitle: string; overdue: boolean; pendingPayout?: boolean }) {
+export function reminderCopy(input: { bookTitle: string; overdue: boolean; pendingPayout?: boolean; seed?: string }) {
   if (input.pendingPayout) {
     return {
       from: "Lofi the Yeti",
       title: "Your camp is earned",
-      message: `Lofi is holding your place on ${input.bookTitle} while your passed share is confirmed. No need to redo the check-in.`,
+      message: lofiLine("pending-payout", input.seed ?? input.bookTitle, input.bookTitle),
     };
   }
   if (input.overdue) {
     return {
       from: "Lofi the Yeti",
       title: "Lofi's waiting at camp",
-      message: `Lofi's waiting at camp. Pick ${input.bookTitle} back up when you are ready, one page is enough to restart the climb.`,
+      message: lofiLine("missed-day", input.seed ?? input.bookTitle, input.bookTitle),
     };
   }
   return {
     from: "Lofi the Yeti",
     title: "Next camp is close",
-    message: `Lofi has the kettle on at camp. A short read of ${input.bookTitle} keeps the climb moving.`,
+    message: lofiLine("reminder", input.seed ?? input.bookTitle, input.bookTitle),
   };
 }
 
