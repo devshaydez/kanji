@@ -92,8 +92,19 @@ every capture). The landing matches the prototype hero at both sizes.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.
-- Live checks and the demo create and cancel run are recorded in the
-  README evidence section after deployment.
+- Live on https://kanji-api-tau.vercel.app (production deployment of
+  commit 00856aa): landing HTML with the exact title and tagline,
+  `/api/health` ok on Postgres with Enoki and Google configured and
+  the charity placeholder flagged, `/api/books` 18 books, sign-in,
+  library, dashboard, book, reader and check-in routes 200, old zip
+  slug redirects, manifest, icons, privacy and terms 200.
+- Live demo verification through the API cookie: demo sign-in, demo
+  goal on The Yellow Wallpaper placed on testnet
+  https://suiscan.xyz/testnet/tx/66evm8dToj1Vfuucu2EUeSane5kY2F8YfzAJCykusvhJ
+  then cancelled on testnet
+  https://suiscan.xyz/testnet/tx/6DaJv4VnDHjEscxyNgcUC87LUa1aEZoCb7SkkRzszRUr
+  with the dashboard showing the refund. Labelled verification data,
+  test money fake.
 
 ## Gaps and residuals
 
