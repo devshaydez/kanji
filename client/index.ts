@@ -17,9 +17,9 @@ export interface UserSettings { reminders: boolean; leaderboardOptIn: boolean; l
 export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; badges: string[]; settings: UserSettings }
 export type MilestoneStatus = "open" | "pending-payout" | "passed" | "to-charity" | string;
 export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: MilestoneStatus; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }
-export interface MountainState { companion: "Lofi the Yeti"; campsReached: number; totalCamps: number; heightPercent: number; stage: "base-camp" | "climbing" | "summit"; label: string; pendingPayoutCamps: number; summitBadge: string; summitReached: boolean }
+export interface MountainState { companion: "Lofi the Yeti"; campsReached: number; totalCamps: number; heightPercent: number; stage: "base-camp" | "climbing" | "summit"; label: string; pendingPayoutCamps: number; summitBadge: string; summitReached: boolean; campName: string; lofiLine: string }
 export interface PledgeDisclosure { showBeforePledge: true; testMoneyIsFake: true; unfinishedSharesGoTo: "Lofi Foundation"; charityAddress: string; charityIsPlaceholder: boolean; noLofiToken: true; text: string }
-export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: { onChain?: boolean; pledgeId?: string; digest?: string; explorer?: string; coinType?: string; amountRaw?: string; cancelDigest?: string; settleDigest?: string; badgeId?: string; badgeDigest?: string; note: string }; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; mountain?: MountainState; disclosure?: PledgeDisclosure; pendingPayoutMicro?: number; grace?: GraceState; expeditionId?: string }
+export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: { onChain?: boolean; pledgeId?: string; digest?: string; explorer?: string; coinType?: string; amountRaw?: string; cancelDigest?: string; settleDigest?: string; badgeId?: string; badgeDigest?: string; note: string }; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; mountain?: MountainState; disclosure?: PledgeDisclosure; pendingPayoutMicro?: number; grace?: GraceState; expeditionId?: string; materialId?: string }
 export interface CreateGoalInput { bookId?: string; materialId?: string; expeditionId?: string; pledgeDollars: 5 | 10 | 20; milestoneCount?: number; days?: number; demo?: boolean; demoMinutes?: number; demoGraceMinutes?: number; suiForSwap?: number }
 /**
  * Demo goals may already be on testnet (onChain.onChain true, with pledge
@@ -38,7 +38,10 @@ export type AnswerResponse =
   | { checkinId: string; passed: boolean; percent: number; reasons: string[]; mode: "ai" | "practice"; demo: boolean; retryAt: string | null; retryNote: string | null; shareMicro: number; legs: Record<string, string> | null; goal: Goal; milestoneStatus: MilestoneStatus; payoutState: "passed" | "pending-payout" | "practice-only" | "passed-local" | null; payoutNote: string | null; retryPayoutPath: string | null; mountain: MountainState; onChain: { onChain: boolean; digest: string | null; explorer: string | null; pledgeId: string | null; transcriptBlobId: string | null }; practiceNote: string | null };
 export interface RetryPayoutResponse { checkinId: string; payoutState: "passed" | "pending-payout" | "practice-only" | "passed-local"; milestoneStatus: MilestoneStatus; note: string; shareMicro: number; legs: Record<string, string> | null; goal: Goal; mountain: MountainState; onChain: { onChain: boolean; digest: string | null; explorer: string | null; pledgeId: string | null; transcriptBlobId: string | null } }
 export interface ReconcileResponse { goal: Goal; reconcile: { ok: boolean; changed: boolean; chainStatus: "active" | "settled" | "cancelled" | null; note: string; charityMicro?: number; returnedMicro?: number }; note: string }
-export interface DashboardResponse { user: { id: string; name: string; demo: boolean; streak: number; badges: string[] }; totals: { lockedMicro: number; returnedMicro: number; charityMicro: number; pendingPayoutMicro: number }; tagline: string; goals: (Goal & { mountain: MountainState; progress: { pagesCounted: number; totalPages: number; percent: number }; nextDeadline: string | null })[] }
+export interface DashboardGoal extends Goal { mountain: MountainState; progress: { pagesCounted: number; totalPages: number; percent: number }; nextDeadline: string | null; vouches: { id: string; expeditionId: string; milestoneIndex: number; note: string | null; at: string }[]; vouchNote: string; disputes: (Dispute & { copy: string })[] }
+export interface DashboardResponse { user: { id: string; name: string; demo: boolean; streak: number; badges: string[] }; companion: { name: "Lofi the Yeti"; line: string }; totals: { lockedMicro: number; returnedMicro: number; charityMicro: number; pendingPayoutMicro: number }; tagline: string; goals: DashboardGoal[] }
+export interface HistoryResponse { goals: Goal[]; checkins: { id: string; goalId: string; milestoneIndex: number; mode: string; status: string; scorePercent: number | null; createdAt: string; retryAt: string | null }[]; appeals: Record<string, unknown>[]; pageReads: Record<string, unknown>[] }
+export interface ShareCard { readerName: string; bookTitle: string; status: string; demo: boolean; pagesCounted: number; totalPages: number; milestonesPassed: number; milestonesTotal: number; headline: string; tagline: string; mountain: MountainState }
 export interface GroupSchedule { pagesPerSession: number; days: string[]; endDate: string; milestoneCount: number }
 export interface Club { id: string; name: string; kind: "Yeti expedition"; bookId: string; bookTitle?: string; materialId?: string | null; material?: Material | null; members?: string[]; memberCount: number; note: string; ownerId?: string | null; isCreator?: boolean; inviteCode?: string; cap?: number; schedule?: GroupSchedule | null; pledgeDollars?: number | null; pledgeNote?: string; invites?: { id: string; code: string; status: string; createdAt: string }[] }
 export interface Material { id: string; title: string; format: string; filename: string; sizeBytes: number; sha256: string; totalPages: number; totalWords: number; pageWords: number[]; ocr: boolean; ocrNote: string | null; warnings: string[]; status: "active" | "reported" | "removed"; reportCount: number; ownerId: string; isOwner: boolean; memberCount: number; sharedExpeditionIds: string[]; accessObjectId: string | null; accessDigest: string | null; accessExplorer: string | null; blobId: string; storage: string; createdAt: string }
@@ -65,7 +68,7 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
   const post = <T>(path: string, bodyObj: unknown) => call<T>(path, { method: "POST", body: JSON.stringify(bodyObj) });
   return {
     health: () => call<Health>("/api/health"),
-    root: () => call<Record<string, unknown>>("/"),
+    root: () => call<Health>("/api/health"),
     books: (q?: string, category?: string) => {
       const p = new URLSearchParams(); if (q) p.set("q", q); if (category) p.set("category", category);
       return call<BooksResponse>(`/api/books?${p}`);
@@ -80,7 +83,7 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
     updateMe: (patch: { name?: string; settings?: Partial<UserSettings> }) => call<{ user: User }>("/api/me", { method: "PATCH", body: JSON.stringify(patch) }),
     deleteMyData: () => call<{ deleted: boolean; note: string }>("/api/me", { method: "DELETE" }),
     dashboard: () => call<DashboardResponse>("/api/dashboard"),
-    history: () => call<Record<string, unknown>>("/api/history"),
+    history: () => call<HistoryResponse>("/api/history"),
     badges: () => call<{ earned: string[]; catalog: { id: string; how: string; earned: boolean }[]; streak: number }>("/api/badges"),
     settings: () => call<{ name: string; settings: UserSettings; demo: boolean }>("/api/settings"),
     updateSettings: (patch: { name?: string; settings?: Partial<UserSettings> }) => call<{ name: string; settings: UserSettings }>("/api/settings", { method: "PATCH", body: JSON.stringify(patch) }),
@@ -93,7 +96,7 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
     reconcileGoal: (goalId: string, digest?: string) => post<ReconcileResponse>(`/api/goals/${goalId}/reconcile`, { digest }),
     retryPayout: (checkinId: string) => post<RetryPayoutResponse>(`/api/checkins/${checkinId}/retry-payout`, {}),
     mintBadge: (goalId: string) => post<{ goal: Goal; note: string; txKindBytes: string | null; onChain: OnChainLeg & { badgeId: string | null } }>(`/api/goals/${goalId}/badge`, {}),
-    shareCard: (goalId: string) => call<{ card: Record<string, unknown> }>(`/api/goals/${goalId}/share`),
+    shareCard: (goalId: string) => call<{ card: ShareCard }>(`/api/goals/${goalId}/share`),
     heartbeat: (input: HeartbeatInput) => post<HeartbeatResponse>("/api/sessions/heartbeat", input),
     startCheckin: (goalId: string, milestoneIndex: number) => post<StartCheckinResponse>("/api/checkins", { goalId, milestoneIndex }),
     checkin: (checkinId: string) => call<{ checkin: Record<string, unknown> }>(`/api/checkins/${checkinId}`),
@@ -147,6 +150,7 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
       return data as { material: Material; note: string };
     },
     material: (materialId: string) => call<{ material: Material }>(`/api/materials/${materialId}`),
+    materialDownloadUrl: (materialId: string) => `${base}/api/materials/${materialId}/download`,
     materialPages: (materialId: string, from = 1, count = 1) =>
       call<{ material: Material; totalPages: number; pages: BookPage[] }>(`/api/materials/${materialId}/pages?from=${from}&count=${count}`),
     shareMaterial: (materialId: string, expeditionId: string) =>

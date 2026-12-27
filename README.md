@@ -4,11 +4,12 @@ Bet on yourself. Rebuild your reading habit with the Yeti.
 
 Pledge test money to finish a book, prove you read it in a short check-in discussion with Lofi the Yeti, and earn the pledge back milestone by milestone. Each confirmed milestone moves Lofi one camp up the mountain. Finishing is the summit.
 
-Live API: https://kanji-api-tau.vercel.app/api/health
+Live app: https://kanji-api-tau.vercel.app
+Live API health: https://kanji-api-tau.vercel.app/api/health
 Repo: https://github.com/devshaydez/kanji
 Sui testnet package (v3, grace/dispute hold plus uploaded-material access): `0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595`
 
-Status, plainly: the backend, contracts and evidence below are built and live on testnet. The product frontend design is supplied by Shay and is still to be wired to this API, using docs/FRONTEND-BRIEF.md and the typed client in client/. There is no finished consumer app UI in this repo yet, and the root route returns JSON status on purpose. Test money is fake. Nothing here touches real funds.
+Status, plainly: the full app is live at the link above. Shay's supplied frontend (landing, library, reader, check-in, dashboard, expeditions, materials, journal, history, leaderboard, settings) is wired to the real backend in this repo, with Google sign-in through Enoki, demo entry, server-timed reading, server-graded check-ins and testnet pledges. The alignment audit is docs/FRONTEND-AUDIT.md. Test money is fake. Nothing here touches real funds.
 
 ## Proof a judge can open
 
@@ -187,8 +188,9 @@ BASE_URL=http://localhost:3000 npm run demo-cycle
 Move tests: `cd move && sui move test </dev/null` with sui CLI testnet-v1.86.1.
 
 Environment variables, what each is for and where to create it free: ENV.md.
-Frontend contract for the design integration: docs/FRONTEND-BRIEF.md plus
-client/index.ts. Architecture: docs/ARCHITECTURE.md. Chain detail and exact
+Frontend: Shay's supplied screens in app/ and components/, wired through
+frontend/ to the typed client in client/index.ts. Audit and slug
+reconciliation: docs/FRONTEND-AUDIT.md. Contract: docs/FRONTEND-BRIEF.md. Architecture: docs/ARCHITECTURE.md. Chain detail and exact
 signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
 
 ## Security checks
@@ -218,10 +220,10 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
 
 ## Limits, stated plainly
 
-- Frontend design and app screens are Shay's and still pending. This repo
-  is backend, contracts, evidence and a typed client. No consumer UI is
-  claimed. No Lofi artwork or logo is used; ask the Lofi team before
-  using their artwork. There is no LOFI token in this version.
+- The frontend uses the artwork Shay supplied with the design. Permission
+  to use Lofi artwork is still open with the Lofi team and must be asked
+  before treating it as approved. There is no LOFI token in this version.
+  API books without a supplied cover use the supplied mountain art.
 - The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet
   (the token-request form is closed). We seeded liquidity ourselves:
   borrowed 5.51 DBUSDC from the DeepBook margin pool against 4 faucet SUI

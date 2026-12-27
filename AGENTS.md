@@ -2,7 +2,7 @@
 
 Reading pledge app for CLAY III (Lofi x Sui, AI product track). Pledge test money to finish a book, pass an AI discussion per milestone to earn each share back, unpassed shares to charity. Testnet only, everything free, test money is fake.
 
-Layout: Next.js API at the root (app/, lib/, client/ typed SDK, no UI), Move package in move/ (module kanji::pledge), chain spikes and evidence in chain/, book texts on Walrus (books-walrus.json, docs/WALRUS-BOOKS.md). Deployed ids and signatures: chain/CHAIN.md. Public ids default in lib/config.ts, env overrides (ENV.md). Frontend contract: docs/FRONTEND-BRIEF.md plus client/index.ts.
+Layout: Next.js app at the root: Shay's supplied screens (app/ pages, components/, globals.css as given, frontend/ wiring) plus the API (app/api/, lib/, client/ typed SDK). Preserve the supplied UI exactly; additions reuse its tokens. Frontend audit: docs/FRONTEND-AUDIT.md. Move package in move/ (module kanji::pledge), chain spikes and evidence in chain/, book texts on Walrus (books-walrus.json, docs/WALRUS-BOOKS.md). Deployed ids and signatures: chain/CHAIN.md. Public ids default in lib/config.ts, env overrides (ENV.md). Frontend contract: docs/FRONTEND-BRIEF.md plus client/index.ts.
 
 Commands:
 - Test: `npm test` and `npm run typecheck`. Move: `cd move && sui move test </dev/null`.

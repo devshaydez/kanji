@@ -2,9 +2,9 @@
 
 Order follows the brief: problem, sign in and pledge, read and discuss and
 get money back, missed goal to charity, then the stack with the package ID.
-Record one continuous session. Show every claim on screen, not only in
-narration. Captions clear of the terminal. If the frontend is not wired yet,
-record the API demo cycle and explorer pages and say so in the first minute.
+Record one continuous session in the live app at
+https://kanji-api-tau.vercel.app. Show every claim on screen, not only in
+narration. Captions clear of the terminal.
 Do not call practice mode an AI grade, and do not call the charity
 placeholder the Lofi address.
 
@@ -64,9 +64,8 @@ the app refuses the pledge and takes no money instead of faking a fill."
 
 ## 4:15 to 4:45 Close
 
-Screen: live health endpoint, repo link, frontend brief.
-Say: "The backend and contracts are live and proven. The frontend design
-wires to a typed client and a written contract, so what you saw is the real
-system underneath it."
+Screen: live app landing, health endpoint, repo link.
+Say: "The whole app is live: the screens you just used run on the backend
+and contracts proven underneath, with every on-chain leg labelled."
 
 Personality beats to show: Lofi greeting at basecamp, campfire check-in by voice, missed-day waiting-at-camp line with no shaming, expedition classmates vouching, camp name rising to summit badge. Keep the exact tagline on the opening frame.

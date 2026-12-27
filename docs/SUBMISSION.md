@@ -23,7 +23,7 @@ Kanji is a reading pledge app for people rebuilding a reading habit with Lofi th
 
 Books live on Walrus testnet (18 Project Gutenberg titles uploaded and served through the API). Check-in transcripts are Seal-encrypted, stored on Walrus, and only a hash goes on-chain. Sign-in is Google through Enoki zkLogin, and the interface never shows account or fee mechanics. Test money is fake and everything runs on testnet.
 
-Current state, stated plainly: the backend, Move contracts, Walrus library, Seal transcripts and demo cycle are built, deployed and proven with testnet transactions. The product frontend design is being supplied separately and wired to the typed client and API contract in the repo, so this submission shows the working system and demo cycle rather than a finished consumer interface.
+Current state, stated plainly: the full app is live at https://kanji-api-tau.vercel.app. Shay's supplied frontend is wired to the backend, Move contracts, Walrus library and Seal transcripts, proven with testnet transactions and a live demo cycle through the screens.
 ```
 
 ## Links
@@ -58,7 +58,7 @@ API backend live on Vercel with 111 passing tests: library, uploaded material wi
 18 Gutenberg books on Walrus testnet, served with source labels, expiry recorded.
 Seal-encrypted transcripts on Walrus, hash only on-chain, wrong signer denied in testing.
 Demo mode with minute-scale deadlines that runs the full cycle on testnet.
-Typed client SDK and a frontend brief so the design integration is mechanical.
+Typed client SDK, a frontend brief, and the wired consumer app itself: landing, sign-in, library, goal and pledge, reader, check-in, dashboard, expeditions, materials, journal, history, leaderboard and settings, audited in docs/FRONTEND-AUDIT.md.
 ```
 
 ## Known limits
@@ -67,7 +67,7 @@ Typed client SDK and a frontend brief so the design integration is mechanical.
 The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet, so we seeded liquidity ourselves: borrowed DBUSDC from the DeepBook margin pool against faucet SUI collateral and placed a 10 SUI bid at 0.55 DBUSDC (operator-seeded testnet liquidity, labelled as such, margin orders expire within 3 days). A real 1 SUI to 0.55 DBUSDC swap and a 0.5 DBUSDC pledge landed on testnet. Demo pledge proof ran in demo test SUI, labelled as such.
 The charity address is a labelled placeholder until the organisers provide the real Lofi Foundation address.
 Google sign-in, Enoki sponsoring and Gemini grading need their free keys set in env. Without them the API says so and check-ins run in labelled practice mode.
-Uploads are capped at 4MB by the free hosting request limit, and scanned PDF text recognition is capped at 30 pages. Frontend design and app screens are supplied by Shay and pending integration. No finished consumer UI is claimed. No Lofi artwork is used; the team will be asked before any artwork use. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.
+Uploads are capped at 4MB by the free hosting request limit, and scanned PDF text recognition is capped at 30 pages. The frontend uses the artwork Shay supplied with the design; permission to use Lofi artwork is still open and the team will be asked before treating it as approved. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.
 ```
 
 ## Lead contact

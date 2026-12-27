@@ -2,7 +2,7 @@
 
 Tagline: "Bet on yourself. Rebuild your reading habit with the Yeti." Inside the app and submission say "pledge", not "bet" or "gambling", apart from that tagline as given.
 
-Backend is API-only. App screens and design are Shay's. No Lofi artwork or logo is supplied or may be used without asking the Lofi team first. This brief plus `client/index.ts` (typed SDK, no UI) should make wiring mechanical.
+Shay's supplied screens are wired to this API in the same Next.js app (app/ pages, components/, frontend/ wiring, audit in docs/FRONTEND-AUDIT.md). The supplied artwork is used as given; permission to use Lofi artwork is still open with the Lofi team. This brief plus `client/index.ts` (typed SDK, no UI) is the contract the screens were wired against.
 
 ## Copy constraints (hard rules)
 
@@ -126,7 +126,7 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 
 - All errors are `{ error: string }` with a plain message safe to show. SDK throws `KanjiApiError` with status.
 - 403 reading gate (check-in before the milestone pages were counted, with missingPages) or faucet address not yours. 422 pledge object did not verify against the goal, nothing attached. 401 sign in first. 404 not found or not yours (ownership is enforced; other users' goals look like 404). 409 state conflicts (already passed, pending payout with retry path, cancel window closed, hint used, swap cannot fill, final deadline not reached, settle blocked by pending payout). 429 rate limited or check-in cooldown, with retryAfterSeconds where relevant. 502 upstream failed (book fetch, AI, faucet, sponsoring, on-chain leg), retryable, never a user fail. 503 not configured (Google sign-in, sponsored transactions, demo or verifier account).
-- `GET /api/health` and `GET /` report configured booleans plus public chain ids, never secret values. Build the status panel from that, including the charityIsPlaceholder flag.
+- `GET /api/health` reports configured booleans plus public chain ids, never secret values. Build the status panel from that, including the charityIsPlaceholder flag. The root route is the landing page.
 - Faucet: `POST /api/faucet` with no address needed; test money goes only to the signed-in reader own address (demo account for demo users), never an arbitrary address. Rate limited per account and connection. Returns the plain note that test money is fake.
 
 ## Endpoint reference with examples
@@ -160,8 +160,9 @@ Seal/Walrus reading journal, and group reading with uploaded material
 (Seal access rule on-chain, OCR for scans, invites, progress, report
 and remove). Still open externally: DeepBook DBUSDC
 liquidity (operator-seeded margin bid, refreshed every 3 days,
-see README), the real Lofi Foundation address, and Shay's screens,
-logo and demo video. Live Google sign-in through Enoki zkLogin is
+see README), the real Lofi Foundation address, Lofi artwork
+permission, and the demo video. Shay's screens and logo are wired
+and live; see docs/FRONTEND-AUDIT.md. Live Google sign-in through Enoki zkLogin is
 proven end to end (27 Dec 2026, address in chain/evidence-api.json
 zkloginProof); wire the same Enoki flow into the screens.
 
