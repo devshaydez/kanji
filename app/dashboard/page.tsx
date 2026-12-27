@@ -22,8 +22,8 @@ export default function Dashboard() {
       .catch((e) => setError(errText(e, "Your climb could not be loaded.")));
   }, []);
   useEffect(load, [load]);
-  if (error) return <AppShell showLogo><p role="alert">{error}</p><div className="acts"><button className="go" onClick={load}>Try again <i>→</i></button></div></AppShell>;
-  if (!data) return <AppShell showLogo><p>Loading your climb…</p></AppShell>;
+  if (error) return <AppShell><p role="alert">{error}</p><div className="acts"><button className="go" onClick={load}>Try again <i>→</i></button></div></AppShell>;
+  if (!data) return <AppShell><p>Loading your climb…</p></AppShell>;
 
   const goal: DashboardGoal | undefined =
     data.goals.find((g) => g.id === selected) ??
@@ -76,7 +76,7 @@ export default function Dashboard() {
 
   const campLabel = (i: number) => (i === goal.milestones.length - 1 ? "Summit" : `Camp ${i + 1}`);
   return (
-    <AppShell showLogo={view === "cancel"}>
+    <AppShell>
       {view === "main" && (<>
         <h3>Your climb</h3><Guide>{goal.mountain.lofiLine}</Guide>
         <div className="pick"><img src={coverFor(goal.bookId)} alt="" /><span><b>{goal.bookTitle}</b>{goal.demo ? "Demo goal. Test money is fake." : "Test money is fake."}</span></div>

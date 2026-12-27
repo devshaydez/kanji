@@ -3,9 +3,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 describe("Shay generated logo and lantern mountain", () => {
-  it("header logo always present, companion spots use generated logo image", () => {
-    expect(read("components/AppShell.tsx")).toContain('<img className="logo" src={logo}');
-    for (const f of ["components/Hero.tsx","components/Guide.tsx","components/CheckIn.tsx","components/Reader.tsx","app/journal/page.tsx"])
+  it("no top header logo, companion spots use generated logo image", () => {
+    expect(read("components/AppShell.tsx")).not.toContain('className="home"');
+    expect(read("components/Hero.tsx")).not.toContain('className="logo"');
+    for (const f of ["components/Guide.tsx","components/CheckIn.tsx","components/Reader.tsx","app/journal/page.tsx"])
       expect(read(f)).toContain("src={logo}");
     expect(read("app/materials/page.tsx")).toContain("cover: logo");
   });

@@ -88,7 +88,7 @@ export default function Materials() {
   };
 
   return (
-    <AppShell showLogo={step !== "list"}>
+    <AppShell>
       {step === "list" && (<>
         <h3>My materials</h3><Guide>Bring your own reading. I’ll climb it with you.</Guide>
         <p>Uploads are stored encrypted. Only you, and members of a group you share with, can open them.</p>

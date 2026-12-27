@@ -31,7 +31,7 @@ export default function BookView({ slug }: { slug: string }) {
   }, [slug]);
   const goal: Goal | undefined = me?.goals.find((g) => g.bookId === slug && g.status === "active");
   return (
-    <AppShell open showLogo>
+    <AppShell open>
       <Link href={signed ? "/library" : "/"}>{signed ? "Back to library" : "← Back"}</Link>
       {error ? <p role="alert">{error}</p> : !book ? <p>Opening the book…</p> : (
       <div className="one">

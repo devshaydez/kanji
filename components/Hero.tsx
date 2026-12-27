@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { hero, logo } from "@/frontend/data";
+import { hero } from "@/frontend/data";
 import { useSigned } from "@/frontend/session";
 
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -18,7 +18,6 @@ export default function Hero() {
   }, []);
   return (
     <main className="stage">
-      <img className="logo" src={logo} alt="Kanji logo, a yeti reading" />
       <div className="pic"><img src={hero} alt="Lofi the Yeti reading by lantern light on a floating island" /></div>
       <nav aria-label="Main">
         <button data-go="story" onClick={() => jump("story")}>How it works</button>

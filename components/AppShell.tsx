@@ -6,7 +6,7 @@ import { logo, mountain } from "@/frontend/data";
 import { returnTo, useSigned } from "@/frontend/session";
 
 const tabs = [["My climb", "/dashboard"], ["Library", "/library"], ["Materials", "/materials"], ["Journal", "/journal"], ["Expeditions", "/expeditions"], ["History", "/history"], ["Settings", "/settings"]] as const;
-export default function AppShell({ children, open = false, showLogo = false }: { children: ReactNode; open?: boolean; showLogo?: boolean }) {
+export default function AppShell({ children, open = false }: { children: ReactNode; open?: boolean }) {
   const path = usePathname();
   const signed = useSigned();
   const nav = useRef<HTMLElement>(null);
@@ -25,7 +25,6 @@ export default function AppShell({ children, open = false, showLogo = false }: {
   }, [current]);
   return (
     <div id="lb" style={{ backgroundImage: `linear-gradient(180deg,#0a0724cc,#08061af2 60%),url(${mountain})` }}>
-      <Link className="home" href="/" aria-label="Kanji, back to the landing page"><img className="logo" src={logo} alt="" /></Link>
       <nav className="tab" aria-label="App" ref={nav}>
         {tabs.map(([name, href], i) => <Link key={href} href={href} className={i > 2 ? "extra" : ""} aria-current={href === current ? "page" : undefined}>{name}</Link>)}
         <button data-more data-on={tabs.slice(3).some(([, href]) => href === current) || undefined} onClick={() => setMore(!more)}>More</button>

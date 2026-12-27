@@ -43,7 +43,7 @@ export default function Journal() {
     } catch (e) { setStatus(errText(e)); }
   };
   return (
-    <AppShell showLogo={open !== null}>
+    <AppShell>
       {open === null && (<>
         <h3>Reading journal</h3><Guide>Save the lines you don’t want to lose.</Guide>
         <p>Lofi does not read your journal. Notes are encrypted and only your account can open them.</p>

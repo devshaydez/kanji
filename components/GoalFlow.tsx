@@ -85,7 +85,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
   }, [me?.user.id]);
   useEffect(() => { if (signed) api.goals().then((r) => setDisclosure(r.disclosure)).catch(() => {}); }, [signed]);
 
-  if (!signed) return <AppShell showLogo><p>Loading…</p></AppShell>;
+  if (!signed) return <AppShell><p>Loading…</p></AppShell>;
 
   const lock = async () => {
     setError("");
@@ -120,7 +120,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
 
   const goal = result?.goal;
   return (
-    <AppShell showLogo={step !== "setup" && step !== "locked"}>
+    <AppShell>
       <p className="demo">{demo ? "Demo money only. Test money is fake." : "Test money is fake. It has no real value."}</p>
       {step === "setup" && (<>
         <h3>Set your goal</h3><p>{title}</p>

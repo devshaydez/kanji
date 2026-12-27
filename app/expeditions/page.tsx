@@ -73,7 +73,7 @@ export default function Expeditions() {
   }
 
   return (
-    <AppShell showLogo={Boolean(open && !progress)}>
+    <AppShell>
       {!open ? (<>
         <h3>Expeditions</h3><Guide>Mountains feel smaller with company.</Guide>
         <p>Climb with friends and see each other’s progress on one mountain. Each member locks their own pledge. One person missing does not affect anyone else’s money. Test money is fake.</p>
