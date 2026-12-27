@@ -51,6 +51,14 @@ opened, reviewer uphold paid on testnet
 https://suiscan.xyz/testnet/tx/6npeikPcKgf1riYtf1Nt8sDSiJzz5yPvd2Tricj1s9Wm
 Earlier v1 API cycle digests remain in the same evidence file.
 
+Live Google sign-in proof (27 Dec 2026, chain/evidence-api.json
+zkloginProof): shyadez.dev@gmail.com signed in through Enoki zkLogin
+at the gated dev harness, address
+0x10883d3e11ca80947aafb8272f96848455d26e013bda029efbe8d2ded3551aec,
+challenge 200, zkLogin signature produced, POST /api/auth/enoki 200
+with auth google-enoki and demo false, GET /api/me 200 with address
+matching. The harness gate was closed after the proof.
+
 Live group-uploads cycle through the production API (26 Dec 2026,
 chain/evidence-api.json materialsCycle): upload without rights
 confirmation refused 400, text/PDF/EPUB/DOCX uploads 201 with server
@@ -236,9 +244,9 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   repointed on-chain with the AdminCap.
 - Google sign-in, Enoki sponsoring, Gemini grading and Postgres are
   configured on the live deployment (health flags true, store postgres).
-  A live zkLogin signature still needs one human Google sign-in through
-  the gated dev harness at /dev/zklogin or Shay's frontend; it is not
-  claimed until that runs. Without keys the API says so plainly and
+  Live Google sign-in through Enoki zkLogin is proven end to end
+  (27 Dec 2026, zkloginProof in chain/evidence-api.json) and the dev
+  harness gate is closed again. Without keys the API says so plainly and
   check-ins run in labelled practice mode that never claims an AI grade.
 - Demo pledges come from a server demo account, so demo goals are capped:
   one active per user, daily limits per user, connection and globally,

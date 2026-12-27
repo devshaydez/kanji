@@ -205,7 +205,7 @@
     "voiceFirstAnswer": {
       "status": 200,
       "transcript": "The narrator is staying in a rented house for the summer because her husband John, who is a doctor, believes she needs rest for her nerves. She describes the house as beautiful, but strange and isolated, and she is not allowed to work or write, which already makes her uneasy.",
-      "nextQuestion": "You mentioned how uneasy she feels about not being allowed to work or write, which makes me wonder—since both John and her brother are doctors, why does she feel they don't actually believe she is sick?",
+      "nextQuestion": "You mentioned how uneasy she feels about not being allowed to work or write, which makes me wonder\u2014since both John and her brother are doctors, why does she feel they don't actually believe she is sick?",
       "error": null
     },
     "checkinResult": {
@@ -431,5 +431,20 @@
       }
     },
     "memberPagesAfterRemoveStatus": 404
+  },
+  "zkloginProof": {
+    "at": "2026-12-27",
+    "base": "https://kanji-api-tau.vercel.app",
+    "harness": "/dev/zklogin (gated dev harness, closed after proof)",
+    "account": "shyadez.dev@gmail.com",
+    "address": "0x10883d3e11ca80947aafb8272f96848455d26e013bda029efbe8d2ded3551aec",
+    "challengeStatus": 200,
+    "zkLoginSignatureProduced": true,
+    "authEnokiStatus": 200,
+    "authMethod": "google-enoki",
+    "demo": false,
+    "meStatus": 200,
+    "addressMatches": true,
+    "note": "Live Google sign-in through Enoki zkLogin proven end to end. Signature, JWT and codes are not recorded."
   }
 }

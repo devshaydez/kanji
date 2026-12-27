@@ -18,7 +18,7 @@ does not claim faking is impossible."
 
 ## 0:30 to 1:15 Sign in, pick a book, pledge
 
-Screen: demo sign-in through the API or frontend, library list from
+Screen: Google sign-in through Enoki in the frontend (live sign-in proven 27 Dec 2026, zkloginProof in chain/evidence-api.json), library list from
 /api/books, goal creation response showing the on-chain leg and explorer
 link. Open the create transaction on Suiscan.
 Say: "Sign-in is Google through Enoki, with no account mechanics shown. The

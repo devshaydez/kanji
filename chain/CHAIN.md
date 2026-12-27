@@ -191,7 +191,7 @@ signer denied (no digest exists for decrypt). Full detail: `evidence.json`.
   then re-run `scripts/05-scenarios.ts` (it auto-selects DBUSDC if the
   deployer holds >= 0.09). Pledge swap minimum is 1 SUI.
 - Charity is a placeholder; real Lofi address still needed from organisers.
-- Enoki/Google sign-in not executed (no keys); flow documented in SPIKES.md §5.
+- Enoki/Google sign-in proven live 27 Dec 2026 end to end (zkloginProof in evidence-api.json); flow in SPIKES.md §5.
 - VerifierCap is a single server key: whoever holds it can record passes
   and extend deadlines. No multisig/timelock. AdminCap can repoint
   charity/verifier and pause creates (cannot touch existing pledges).

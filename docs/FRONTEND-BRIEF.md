@@ -160,9 +160,10 @@ Seal/Walrus reading journal, and group reading with uploaded material
 (Seal access rule on-chain, OCR for scans, invites, progress, report
 and remove). Still open externally: DeepBook DBUSDC
 liquidity (operator-seeded margin bid, refreshed every 3 days,
-see README), the real Lofi Foundation address, a live Google sign-in
-proof through the dev harness or Shay's screens, and Shay's screens,
-logo and demo video.
+see README), the real Lofi Foundation address, and Shay's screens,
+logo and demo video. Live Google sign-in through Enoki zkLogin is
+proven end to end (27 Dec 2026, address in chain/evidence-api.json
+zkloginProof); wire the same Enoki flow into the screens.
 
 ## Lofi personality on screens
 
