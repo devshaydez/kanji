@@ -62,9 +62,10 @@ describe("every book preview starts at the story", () => {
     for (const book of ALL_BOOKS) {
       const anchor = STORY_START[book.id];
       expect(anchor, book.id).toBeTruthy();
-      const dirty = `[Illustration] ${book.title} by ${book.author} Public domain text from Project Gutenberg. Kanji is not affiliated with it. THE MILLENNIUM FULCRUM EDITION 3.0 Contents CHAPTER I. CHAPTER II. Preface words. ${anchor} and the story goes on.`;
+      const sample = anchor.replace(/\(\?:[^)]*\)/, "grandfather Verus").replace("Tz.", "Tzu").replace(".{0,3}", ": ");
+      const dirty = `[Illustration] ${book.title} by ${book.author} Public domain text from Project Gutenberg. Kanji is not affiliated with it. THE MILLENNIUM FULCRUM EDITION 3.0 Contents CHAPTER I. CHAPTER II. Preface words. ${sample} and the story goes on.`;
       const clean = stripFrontMatter(dirty, book.id);
-      expect(clean.startsWith(anchor), book.id).toBe(true);
+      expect(clean.startsWith(sample), book.id).toBe(true);
       expect(clean).not.toMatch(/Illustration|Contents|EDITION|Public domain/i);
     }
   });

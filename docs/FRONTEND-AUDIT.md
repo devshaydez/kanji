@@ -146,7 +146,7 @@ Preview and reader page 1 strip licence, title, edition, contents and preface fr
 | pride-and-prejudice | It is a truth universally acknowledged |
 | alice | Alice was beginning to get very tired |
 | frankenstein | You will rejoice to hear that no disaster |
-| sherlock | To Sherlock Holmes she is always the woman |
+| sherlock | To Sherlock Holmes she is always the woman (anchor: she is always) |
 | dracula | 3 May. Bistritz |
 | great-expectations | My father’s family name being Pirrip |
 | moby-dick | Call me Ishmael |

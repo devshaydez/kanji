@@ -14,7 +14,7 @@ export function stripGutenberg(raw: string): string {
 }
 
 /** First story line per book. Display/reading starts here; stored copy unchanged. */
-export const STORY_START: Record<string, string> = {'pride-and-prejudice': 'It is a truth universally acknowledged', 'alice': 'Alice was beginning to get very tired', 'frankenstein': 'You will rejoice to hear that no disaster', 'sherlock': 'To Sherlock Holmes she is always the woman', 'dracula': '3 May. Bistritz', 'great-expectations': 'My father’s family name being Pirrip', 'moby-dick': 'Call me Ishmael', 'treasure-island': 'Squire Trelawney, Dr. Livesey', 'jane-eyre': 'There was no possibility of taking a walk that day', 'time-machine': 'The Time Traveller (for so it will be convenient', 'war-of-the-worlds': 'No one would have believed in the last years', 'meditations': 'From my grandfather Verus I learned', 'art-of-war': 'Sun Tzu said: The art of war is of vital importance', 'picture-of-dorian-gray': 'The studio was filled with the rich odour of roses', 'heart-of-darkness': 'The Nellie, a cruising yawl', 'yellow-wallpaper': 'It is very seldom that mere ordinary people', 'metamorphosis': 'One morning, when Gregor Samsa woke', 'siddhartha': 'In the shade of the house, in the sunshine of the riverbank'};
+export const STORY_START: Record<string, string> = {'pride-and-prejudice': 'It is a truth universally acknowledged', 'alice': 'Alice was beginning to get very tired', 'frankenstein': 'You will rejoice to hear that no disaster', 'sherlock': 'To Sherlock Holmes she is always', 'dracula': '3 May. Bistritz', 'great-expectations': 'My father’s family name being Pirrip', 'moby-dick': 'Call me Ishmael', 'treasure-island': 'Squire Trelawney, Dr. Livesey', 'jane-eyre': 'There was no possibility of taking a walk that day', 'time-machine': 'The Time Traveller .for so it will be convenient', 'war-of-the-worlds': 'No one would have believed in the last years', 'meditations': 'grandfather Verus I have learned', 'art-of-war': 'Sun Tz. said.{0,3}The art of war', 'picture-of-dorian-gray': 'The studio was filled with the rich odour of roses', 'heart-of-darkness': 'The Nellie, a cruising yawl', 'yellow-wallpaper': 'It is very seldom that mere ordinary people', 'metamorphosis': 'One morning, when Gregor Samsa woke', 'siddhartha': 'In the shade of the house, in the sunshine of the riverbank'};
 /**
  * Strip licence/title/edition/contents/preface front matter so page 1
  * and the preview start at the actual story. Falls back to removing
@@ -24,8 +24,13 @@ export function stripFrontMatter(text: string, bookId = ""): string {
   let out = text.replace(/\[Illustration[^\]]*\]/gi, " ");
   const anchor = STORY_START[bookId];
   if (anchor) {
-    const at = out.toLowerCase().indexOf(anchor.toLowerCase());
-    if (at >= 0) return out.slice(at).trim();
+    const m = out.match(new RegExp(anchor, "i"));
+    if (m?.index !== undefined) {
+      const before = out.slice(Math.max(0, m.index - 160), m.index);
+      const cut = Math.max(before.lastIndexOf(". "), before.lastIndexOf("BOOK "), before.lastIndexOf("Chapter "));
+      const start = cut >= 0 && m.index - (before.length - cut) > 0 && /^[a-z]/.test(out[m.index]) ? m.index - before.length + cut + 2 : m.index;
+      return out.slice(start).trim();
+    }
   }
   out = out.replace(/^.*?not affiliated with it\.\s*/is, "");
   return out.trim();
