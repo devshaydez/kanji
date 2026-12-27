@@ -308,8 +308,8 @@ a{color:inherit;text-decoration:none}
 }
 
 /* Rendered frames already face up-left, toward the summit. */
-.yeti-walk{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px #0008)}
-.mate.you img{transform:scaleX(-1)}
+.climb-canvas{display:block;width:100%;height:auto}
+.mate.you .yeti-sprite{display:block;width:34px;height:58px;background:url(/assets/yeti-walk-sheet.webp) 71.43% 80%/800% 600% no-repeat;filter:drop-shadow(0 6px 6px #0008)}
 /* Dynamic checkpoints: dense mountains shrink labels to one line,
    the camp Lofi rests at during Watch climb lights up full size. */
 .mount.dense .camp i{width:24px;height:24px;left:-12px;top:-38px;font-size:13px}
@@ -323,4 +323,4 @@ a{color:inherit;text-decoration:none}
 @media(max-width:500px){.mount.dense .camp i{width:21px;height:21px;left:-10px;top:-34px;font-size:11px}.mount .camp.compact span{font-size:10px;padding:2px 6px}.mount .camp.compact b{font-size:10px}}
 
 /* Generated logo art has a navy ground: round it like an app icon. */
-.logo,.lofi-face,.guide img,.gate img,.mate.you img{border-radius:22%}
+.logo,.lofi-face,.guide img,.gate img{border-radius:22%}

@@ -2,10 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mountain } from "@/frontend/data";
 import { dueDates, fmt } from "@/frontend/format";
-import { clampPercent, trailPoint } from "@/frontend/trail";
-import { checkpointSpots, watchStops } from "@/frontend/checkpoints";
-import YetiWalk from "./YetiWalk";
-import SnowWind from "./SnowWind";
+import { clampPercent } from "@/frontend/trail";
+import { checkpointSpots } from "@/frontend/checkpoints";
+import {
+  CLIMB_H, CLIMB_W, LANTERNS, SHEET, U, campUs, leg, percentToU, pointAt, scaleAt,
+} from "@/frontend/climb";
 
 export interface ClimbMilestone {
   startPage?: number;
@@ -14,12 +15,15 @@ export interface ClimbMilestone {
   status?: string;
 }
 
+const SHEET_SRC = "/assets/yeti-walk-sheet.webp";
+
 /**
- * The supplied mountain with Lofi walking the trail flipbook-style.
- * Checkpoints come from the goal itself, so their count, positions,
- * pages and dates move when the goal changes. His position is the
- * live trailPercent from the API. Watch Yeti climb walks checkpoint
- * to checkpoint, resting and highlighting each camp before moving on.
+ * Shay's final climb, native canvas port of yeti-climb-final.html:
+ * 45-frame walk sheet on the traced lantern PATH. On load he stands
+ * at the reader's current camp (showCamp), a passed milestone walks
+ * him to the next camp (climbTo), resting at each camp on the way.
+ * No demo loop in the app. Milestone counts other than four space
+ * their camps proportionally along the same PATH.
  */
 export default function Climb({
   pages,
@@ -47,12 +51,12 @@ export default function Climb({
   statusLine?: string;
 }) {
   const live = clampPercent(trailPercent ?? heightPercent ?? 0);
-  const [display, setDisplay] = useState(() => clampPercent(animateFromPercent ?? live));
-  const displayRef = useRef(display);
-  const [watching, setWatching] = useState(false);
-  const [walking, setWalking] = useState(false);
-  const [resting, setResting] = useState<number | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef({ u: percentToU(animateFromPercent ?? live), frame: SHEET.rest });
+  const dirRef = useRef(1);
   const runRef = useRef(0);
+  const [watching, setWatching] = useState(false);
+  const [resting, setResting] = useState<number | null>(null);
 
   const camps = useMemo(() => {
     if (milestones?.length) {
@@ -76,45 +80,157 @@ export default function Climb({
 
   const spots = useMemo(() => checkpointSpots(camps.length), [camps.length]);
   const campsReached = camps.filter((c) => c.status === "passed").length;
+  const campDistances = useMemo(() => campUs(camps.length), [camps.length]);
 
-  const setAt = (value: number) => {
-    displayRef.current = value;
-    setDisplay(value);
-  };
+  // Canvas render loop: mountain, lantern glow, footprints, shadow,
+  // sprite frame, snow. Reduced motion draws one static frame.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const g = canvas.getContext("2d");
+    if (!g) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mountainImg = new Image();
+    mountainImg.src = mountain;
+    const sheetImg = new Image();
+    sheetImg.src = SHEET_SRC;
+    let raf = 0;
+    let stopped = false;
+    const draw = (now: number) => {
+      if (stopped) return;
+      const t = reduced ? 0 : now / 1000;
+      const s = sceneRef.current;
+      const [x, y] = pointAt(s.u);
+      const sc = scaleAt(y);
+      const h = 182 * sc;
+      const k = h / SHEET.h;
+      const dx = pointAt(s.u + 60)[0] - pointAt(s.u - 60)[0];
+      if (Math.abs(dx) > 14) dirRef.current = Math.sign(dx);
+      if (mountainImg.complete && mountainImg.naturalWidth)
+        g.drawImage(mountainImg, 0, 0, CLIMB_W, CLIMB_H);
+      for (let n = 0; n < LANTERNS.length; n++) {
+        const [lx, ly, i] = LANTERNS[n];
+        const on = s.u >= U[i] - 1;
+        const r = (on ? 95 : 55) + Math.sin(t * 9 + n * 2) * 5;
+        const gr = g.createRadialGradient(lx, ly, 4, lx, ly, r);
+        gr.addColorStop(0, on ? "#ffd88099" : "#ffc46b33");
+        gr.addColorStop(1, "#ffc46b00");
+        g.fillStyle = gr;
+        g.fillRect(lx - r, ly - r, 2 * r, 2 * r);
+      }
+      // Footprints behind him along the walked trail.
+      g.fillStyle = "#fff3cfcc";
+      let step = 0;
+      for (let fu = 40; fu < s.u - 20; fu += 55, step++) {
+        const [fx, fy] = pointAt(fu);
+        const fs = scaleAt(fy);
+        g.beginPath();
+        g.ellipse(fx + (step % 2 ? 9 : -9) * fs, fy, 7 * fs, 4 * fs, -0.4, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = "#0a062455";
+      g.beginPath();
+      g.ellipse(x, y, 44 * sc, 10 * sc, 0, 0, 7);
+      g.fill();
+      if (sheetImg.complete && sheetImg.naturalWidth) {
+        const srcScale = sheetImg.naturalWidth / (SHEET.cols * SHEET.w);
+        const breathe = s.frame === SHEET.rest && !reduced ? 1 + Math.sin(t * 2.2) * 0.006 : 1;
+        g.save();
+        g.translate(x, y + 2 * sc);
+        g.scale(dirRef.current, breathe);
+        g.drawImage(
+          sheetImg,
+          (s.frame % SHEET.cols) * SHEET.w * srcScale,
+          Math.floor(s.frame / SHEET.cols) * SHEET.h * srcScale,
+          SHEET.w * srcScale,
+          SHEET.h * srcScale,
+          -SHEET.cx * k,
+          -SHEET.ground * k,
+          SHEET.w * k,
+          h,
+        );
+        g.restore();
+      }
+      if (!reduced) {
+        g.fillStyle = "#ffffffcc";
+        for (let i = 0; i < 150; i++) {
+          const sx = ((i * 97 + t * (34 + (i % 5) * 11)) % 1140) - 10;
+          const sy = (i * 173 + t * (30 + (i % 3) * 12) + Math.sin(t + i) * 14) % CLIMB_H;
+          g.beginPath();
+          g.arc(sx, sy, 1.2 + (i % 3) * 0.8, 0, 7);
+          g.fill();
+        }
+        raf = requestAnimationFrame(draw);
+      }
+    };
+    raf = requestAnimationFrame(draw);
+    mountainImg.onload = () => { if (reduced) draw(0); };
+    sheetImg.onload = () => { if (reduced) draw(0); };
+    return () => { stopped = true; cancelAnimationFrame(raf); };
+  }, []);
 
-  /** One eased walk leg. Resolves false if a newer run took over. */
-  const walkLeg = (run: number, to: number) =>
+  const reducedMotion = () =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /** climbTo: walk one leg, whole step cycles, ends on standing frame. */
+  const walkTo = (run: number, toU: number) =>
     new Promise<boolean>((resolve) => {
-      const fromValue = displayRef.current;
-      const distance = Math.abs(to - fromValue);
-      if (distance < 0.15) { setAt(to); resolve(runRef.current === run); return; }
-      setWalking(true);
-      const duration = Math.min(2400, Math.max(650, distance * 58));
+      const fromU = sceneRef.current.u;
+      if (Math.abs(toU - fromU) < 1 || reducedMotion()) {
+        sceneRef.current = { u: toU, frame: SHEET.rest };
+        resolve(runRef.current === run);
+        return;
+      }
+      const movement = leg(fromU, toU);
       const start = performance.now();
       const tick = () => {
-        if (runRef.current !== run) { clearInterval(id); resolve(false); return; }
-        const t = Math.min(1, (performance.now() - start) / duration);
-        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        setAt(fromValue + (to - fromValue) * eased);
-        if (t >= 1) { clearInterval(id); setWalking(false); resolve(true); }
+        if (runRef.current !== run) { resolve(false); return; }
+        const elapsed = (performance.now() - start) / 1000;
+        sceneRef.current = movement.at(Math.min(elapsed, movement.time));
+        if (elapsed >= movement.time) {
+          sceneRef.current = { u: toU, frame: SHEET.rest };
+          resolve(true);
+          return;
+        }
+        requestAnimationFrame(tick);
       };
-      const id = setInterval(tick, 16);
       tick();
     });
 
-  const rest = (run: number, ms: number) =>
+  const restAt = (run: number, ms: number) =>
     new Promise<boolean>((resolve) => {
-      setWalking(false);
       setTimeout(() => resolve(runRef.current === run), ms);
     });
 
-  // Plain position changes (a pass landing, live progress) tween once.
+  /** Walk to a target distance, stopping and resting at every camp passed. */
+  const climbToU = async (run: number, targetU: number) => {
+    const stops = campDistances
+      .map((u, i) => ({ u, camp: i - 1 }))
+      .filter(({ u }) => u > sceneRef.current.u + 1 && u < targetU - 1);
+    for (const stop of stops) {
+      if (!(await walkTo(run, stop.u))) return false;
+      if (stop.camp >= 0) {
+        setResting(stop.camp);
+        if (!(await restAt(run, 700))) return false;
+        setResting(null);
+      }
+    }
+    return walkTo(run, targetU);
+  };
+
+  // showCamp on load, climbTo when live progress moves (milestone pass).
+  const firstLive = useRef(true);
   useEffect(() => {
     if (watching) return;
     const run = ++runRef.current;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { setAt(live); setWalking(false); return; }
-    void walkLeg(run, live);
+    const targetU = percentToU(live);
+    if (firstLive.current && animateFromPercent === undefined) {
+      firstLive.current = false;
+      sceneRef.current = { u: targetU, frame: SHEET.rest };
+      return;
+    }
+    firstLive.current = false;
+    void climbToU(run, targetU);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, watching]);
 
@@ -124,60 +240,48 @@ export default function Climb({
     if (watching) {
       runRef.current++;
       setWatching(false);
-      setWalking(false);
       setResting(null);
-      setAt(preview ? 0 : live);
+      sceneRef.current = { u: percentToU(preview ? 0 : live), frame: SHEET.rest };
       return;
     }
     const run = ++runRef.current;
-    const final = preview ? 100 : live;
+    const finalU = percentToU(preview ? 100 : live);
     setWatching(true);
     setResting(null);
-    setAt(0);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setAt(final);
-      const stops = watchStops(camps.length, final);
-      setResting(stops[stops.length - 1]?.checkpoint ?? null);
+    sceneRef.current = { u: 0, frame: SHEET.rest };
+    if (reducedMotion()) {
+      sceneRef.current = { u: finalU, frame: SHEET.rest };
+      const reached = campDistances.filter((u) => u <= finalU + 1).length - 2;
+      setResting(reached >= 0 ? reached : null);
       return;
     }
-    // Checkpoint to checkpoint: walk, stop, rest at the camp, walk on.
-    for (const stop of watchStops(camps.length, final)) {
-      setResting(null);
-      if (!(await walkLeg(run, stop.percent))) return;
-      if (stop.checkpoint !== null) {
-        setResting(stop.checkpoint);
-        if (!(await rest(run, 700))) return;
-      }
+    if (await climbToU(run, finalU)) {
+      const reached = campDistances.findIndex((u) => Math.abs(u - finalU) < 1);
+      if (reached > 0) setResting(reached - 1);
     }
-    setWalking(false);
   };
 
-  const [x, y] = trailPoint(display);
-  const footprints: [number, number][] = [];
-  for (let p = 3; p < display; p += 4) { const [fx, fy] = trailPoint(p); footprints.push([fx + (footprints.length % 2 ? 0.7 : -0.7), fy]); }
   const restingCamp = resting !== null ? camps[resting] : null;
   const defaultStatus = preview
     ? `${camps.length} checkpoints across ${pages} pages. Lofi starts at base camp when you lock the pledge.`
     : pagesCounted !== undefined && totalPages
       ? `${pagesCounted} of ${totalPages} pages counted, camp ${campsReached} of ${camps.length} reached, ${Math.round(live)}% of the trail walked.`
       : `Camp ${campsReached} of ${camps.length} reached, ${Math.round(live)}% of the trail walked.`;
-  const shownStatus = watching && restingCamp
+  const shownStatus = restingCamp
     ? `Resting at ${restingCamp.name} · Page ${restingCamp.page} · ${fmt(restingCamp.due)}`
     : statusLine ?? defaultStatus;
 
   return (
     <>
       <div className={`mount ${camps.length > 6 ? "dense" : ""}`}>
-        <img src={mountain} alt="A mountain trail with lantern camps, the last on the summit" />
-        <svg className="trail-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {footprints.map(([fx, fy], i) => (
-            <ellipse key={i} className="footprint" cx={fx} cy={fy} rx="0.55" ry="0.32" transform={`rotate(-24 ${fx} ${fy})`} />
-          ))}
-        </svg>
-        <SnowWind stronger={walking} />
-        <div className="climber" style={{ left: `${x}%`, top: `${y}%` }}>
-          <YetiWalk walking={walking} progress={display} label="Lofi the Yeti walking the trail with his book" />
-        </div>
+        <canvas
+          ref={canvasRef}
+          className="climb-canvas"
+          width={CLIMB_W}
+          height={CLIMB_H}
+          role="img"
+          aria-label="Lofi the Yeti walking the lantern trail with his book, resting at each camp"
+        />
         {camps.map((c, i) => {
           const spot = spots[i];
           const done = c.status === "passed";

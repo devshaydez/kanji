@@ -40,10 +40,12 @@ describe("live trail position", () => {
   });
 
   it("interpolates continuously along the trail", () => {
-    expect(trailPoint(0)).toEqual([54, 99]);
-    expect(trailPoint(100)).toEqual([60, 20]);
+    expect(trailPoint(0)[0]).toBeCloseTo(53.48, 1);
+    expect(trailPoint(0)[1]).toBeCloseTo(98.79, 1);
+    expect(trailPoint(100)[0]).toBeCloseTo(58.38, 1);
+    expect(trailPoint(100)[1]).toBeCloseTo(26.25, 1);
     const mid = trailPoint(12.5);
-    expect(mid[1]).toBeLessThan(96.9);
+    expect(mid[1]).toBeLessThan(98);
     expect(mid[1]).toBeGreaterThan(77);
     expect(trailPath(50).split(" ").length).toBeGreaterThan(10);
     expect(trailPoint(Number.NaN)).toEqual(trailPoint(0));

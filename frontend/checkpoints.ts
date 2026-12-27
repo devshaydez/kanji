@@ -1,3 +1,4 @@
+import { campUs, uToPercent } from "./climb";
 import { trailPoint } from "./trail";
 
 /**
@@ -33,9 +34,10 @@ export function suggestedCheckpointCount(opts: {
 export const clampCheckpointCount = (count: number, pages: number) =>
   Math.max(Math.min(2, Math.max(1, pages)), Math.min(10, Math.max(1, pages), Math.round(count) || 2));
 
-/** Trail percent where each checkpoint sits, summit last at 100. */
+/** Trail percent where each checkpoint sits along PATH, summit last at 100.
+ * Four milestones sit beside the lanterns; other counts space along PATH. */
 export const checkpointPercents = (count: number): number[] =>
-  Array.from({ length: Math.max(1, count) }, (_, i) => ((i + 1) / Math.max(1, count)) * 100);
+  campUs(count).slice(1).map(uToPercent);
 
 export interface CheckpointSpot {
   x: number;

@@ -5,20 +5,21 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 describe("Shay generated logo and lantern mountain", () => {
   it("header logo always present, companion spots use generated logo image", () => {
     expect(read("components/AppShell.tsx")).toContain('<img className="logo" src={logo}');
-    for (const f of ["components/Hero.tsx","components/Guide.tsx","components/CheckIn.tsx","components/Reader.tsx","components/Mountain.tsx","app/journal/page.tsx"])
+    for (const f of ["components/Hero.tsx","components/Guide.tsx","components/CheckIn.tsx","components/Reader.tsx","app/journal/page.tsx"])
       expect(read(f)).toContain("src={logo}");
     expect(read("app/materials/page.tsx")).toContain("cover: logo");
   });
-  it("no 2D SVG character anywhere; climb uses 8-frame flipbook only", () => {
+  it("no 2D SVG character; climb uses Shay final 45-frame sheet on canvas", () => {
     for (const f of ["components/Climb.tsx","components/Guide.tsx","components/CheckIn.tsx","components/Reader.tsx","components/Mountain.tsx","components/Hero.tsx"])
       expect(read(f)).not.toContain("LofiYeti");
-    expect(read("components/Climb.tsx")).toContain("YetiWalk");
-    const walk = read("components/YetiWalk.tsx");
-    expect(walk).toContain("yeti-flip-");
-    expect(walk).toContain("[1, 2, 3, 4, 5, 6, 7, 8]");
-    expect(walk).toContain("STRIDE_PERCENT");
-    expect(walk).toContain("yeti-rest.webp");
-    expect(walk).toContain("prefers-reduced-motion");
+    const climb = read("components/Climb.tsx");
+    expect(climb).toContain("yeti-walk-sheet.webp");
+    expect(climb).toContain("climb-canvas");
+    expect(climb).toContain("prefers-reduced-motion");
+    const engine = read("frontend/climb.ts");
+    expect(engine).toContain("n: 45");
+    expect(engine).toContain("rest: 37");
+    expect(engine).toContain("LANTERN_CAMPS = [0, 2, 10, 14, 21]");
   });
   it("logo and mountain point at the generated assets", () => {
     const data = read("frontend/data.ts");
@@ -26,9 +27,8 @@ describe("Shay generated logo and lantern mountain", () => {
     expect(data).toContain('export const mountain = "/assets/mountain-lantern.webp"');
     expect(read("app/layout.tsx")).toContain("/assets/share-yeti.jpg");
   });
-  it("climb yeti faces the summit: rendered frames face up-left, expedition marker mirrored", () => {
-    const css = read("app/globals.css");
-    expect(css).not.toMatch(/\.yeti-walk\{[^}]*transform:scaleX\(-1\)/);
-    expect(css).toMatch(/\.mate\.you img\{transform:scaleX\(-1\)\}/);
+  it("expedition marker uses the walk sheet rest frame", () => {
+    expect(read("app/globals.css")).toContain(".mate.you .yeti-sprite");
+    expect(read("components/Mountain.tsx")).toContain("yeti-sprite");
   });
 });

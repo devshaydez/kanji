@@ -34,7 +34,7 @@ describe("mountain checkpoints follow the goal", () => {
       expect(spots).toHaveLength(count);
       // Every checkpoint higher than the one before, summit at the top.
       for (let i = 1; i < count; i++) expect(spots[i].y).toBeLessThan(spots[i - 1].y);
-      expect(spots[count - 1].y).toBeCloseTo(20, 0);
+      expect(spots[count - 1].y).toBeCloseTo(26.25, 0);
       // Dense mountains go compact so one-line labels cannot overlap:
       // neighbouring labels are either on opposite sides or a full
       // compact-label height apart vertically.
@@ -48,22 +48,21 @@ describe("mountain checkpoints follow the goal", () => {
         expect(s.x).toBeLessThan(75);
       }
     }
-    expect(checkpointPercents(4)).toEqual([25, 50, 75, 100]);
+    const lantern = checkpointPercents(4);
+    expect(lantern[3]).toBe(100);
+    expect(lantern[0]).toBeCloseTo(7.64, 1);
+    expect(lantern[1]).toBeCloseTo(42.8, 1);
+    expect(lantern[2]).toBeCloseTo(63.56, 1);
+    expect(checkpointPercents(2)).toEqual([50, 100]);
   });
 
   it("watch climb stops at each checkpoint, then the live position", () => {
-    expect(watchStops(4, 100)).toEqual([
-      { percent: 25, checkpoint: 0 },
-      { percent: 50, checkpoint: 1 },
-      { percent: 75, checkpoint: 2 },
-      { percent: 100, checkpoint: 3 },
-    ]);
-    // Mid-camp on a real goal: rest at passed camps, end where Lofi is.
-    expect(watchStops(4, 62)).toEqual([
-      { percent: 25, checkpoint: 0 },
-      { percent: 50, checkpoint: 1 },
-      { percent: 62, checkpoint: null },
-    ]);
+    const stops = watchStops(4, 100);
+    expect(stops.map((s) => s.checkpoint)).toEqual([0, 1, 2, 3]);
+    expect(stops[3].percent).toBe(100);
+    const mid = watchStops(4, 50);
+    expect(mid.map((s) => s.checkpoint)).toEqual([0, 1, null]);
+    expect(mid[2].percent).toBe(50);
     expect(watchStops(10, 100)).toHaveLength(10);
     expect(watchStops(7, 10)).toEqual([{ percent: 10, checkpoint: null }]);
     expect(watchStops(2, 0)).toEqual([{ percent: 0, checkpoint: null }]);

@@ -1,7 +1,6 @@
 "use client";
 import { mountain } from "@/frontend/data";
 import { clampPercent, fullTrailPath, trailPath, trailPoint } from "@/frontend/trail";
-import { logo } from "@/frontend/data";
 import SnowWind from "./SnowWind";
 import { checkpointSpots } from "@/frontend/checkpoints";
 
@@ -49,7 +48,7 @@ export default function Mountain({ members, checkpointCount }: { members: Member
             title={label}
             style={{ left: `${Math.min(92, Math.max(6, at[0] + spread))}%`, top: `${at[1]}%` }}
           >
-            {m.you ? <img src={logo} alt="" /> : m.name[0]}
+            {m.you ? <span className="yeti-sprite" aria-hidden="true" /> : m.name[0]}
             <small>{m.name} · {Math.round(progress)}%</small>
           </span>
         );
