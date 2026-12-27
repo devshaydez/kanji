@@ -5,10 +5,12 @@ import path from "path";
  * Public testnet ids from the deployed chain build (chain/CHAIN.md).
  * These are public object ids, safe to bake in as defaults so the chain
  * is configured out of the box. Every one can be overridden by env.
- * The charity default is a placeholder, not the Lofi Foundation address:
- * health flags charityIsPlaceholder until NEXT_PUBLIC_LOFI_CHARITY_ADDRESS
- * is set, and the on-chain Config charity must be repointed with the
- * AdminCap (set_charity) before any real use.
+ * The charity default is the real Lofi Foundation Sui address
+ * (corroborated from the foundation's public posts, lofifoundation.com).
+ * The on-chain Config charity is repointed to it with the AdminCap
+ * (set_charity). This deployment is testnet, so settled shares are
+ * fake test money and no real value reaches the foundation; on
+ * mainnet the same routing would send real funds to this address.
  */
 export const CHAIN_DEFAULTS = {
   packageId: "0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595",
@@ -23,8 +25,8 @@ export const CHAIN_DEFAULTS = {
     "0x1c19362ca52b8ffd7a33cee805a67d40f31e6ba303753fd3a4cfdfacea7163a5",
   deepbookPackageId:
     "0x4b1c2a827983d8fa73f6dc366cfab23636ae52e81e499d8724b71408fe6a00a4",
-  charityPlaceholder:
-    "0xdfb880272cdc0f37d6a718a83fb9a214601353f854aa62377048aaf8329b0cf5",
+  lofiFoundationAddress:
+    "0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c",
 } as const;
 
 export const SUI_TYPE = "0x2::sui::SUI";
@@ -43,18 +45,18 @@ export const reviewerCapId = () =>
 export const dbusdcType = () =>
   env("NEXT_PUBLIC_DBUSDC_TYPE") || CHAIN_DEFAULTS.dbusdcType;
 /**
- * Coin type pledges are created in. Defaults to the DBUSDC type above.
- * Set NEXT_PUBLIC_PLEDGE_COIN_TYPE=0x2::sui::SUI for a demo deployment:
- * the test pool cannot sell SUI for DBUSDC right now, so demo pledges are
- * placed directly in small amounts of test SUI and labelled as such.
+ * Coin type signed-in pledges are created in: always DBUSDC, swapped
+ * from test SUI on DeepBook in the pledge transaction. Demo pledges
+ * are separate and placed directly in small amounts of demo test SUI.
+ * (NEXT_PUBLIC_PLEDGE_COIN_TYPE used to switch this and silently
+ * disabled the signed-in swap path in production; it is ignored now.)
  */
-export const pledgeCoinType = () =>
-  env("NEXT_PUBLIC_PLEDGE_COIN_TYPE") || dbusdcType();
+export const pledgeCoinType = () => dbusdcType();
 export const pledgeCoinIsSui = () => pledgeCoinType() === SUI_TYPE;
 export const charityAddress = () =>
-  env("NEXT_PUBLIC_LOFI_CHARITY_ADDRESS") || CHAIN_DEFAULTS.charityPlaceholder;
-export const charityIsPlaceholder = () =>
-  !env("NEXT_PUBLIC_LOFI_CHARITY_ADDRESS");
+  env("NEXT_PUBLIC_LOFI_CHARITY_ADDRESS") || CHAIN_DEFAULTS.lofiFoundationAddress;
+/** The configured address is the real Lofi Foundation address. */
+export const charityIsPlaceholder = () => false;
 export const suiDbusdcPoolId = () =>
   env("DEEPBOOK_POOL_ID") || CHAIN_DEFAULTS.suiDbusdcPoolId;
 export const deepbookPackageId = () =>

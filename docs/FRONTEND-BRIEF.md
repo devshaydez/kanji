@@ -6,11 +6,11 @@ Shay's supplied screens are wired to this API in the same Next.js app (app/ page
 
 ## Copy constraints (hard rules)
 
-- The words wallet, gas and token never appear in UI copy, in any case. Also avoid them in component names where easy.
+- The words gas and token never appear in UI copy, in any case. Wallet is used only for the wallet screen and pill Shay asked for on 28 Dec 2026; Lofi's own lines still never say it.
 - Wherever pledging is shown, say plainly: test money is fake, it has no real value.
 - Check-in screen must disclose: answers are sent to the AI provider to score, and on the free tier the provider may use prompts to improve its service, so no personal details in answers. The API returns this text in `note`; show it.
 - No em dashes in user-facing copy. No Lofi artwork or logo without asking the Lofi team first. Lofi is present as the named reading companion in copy and API state, not as copied artwork. There is no LOFI token.
-- Never claim on-chain, AI-graded, or stored when the API says otherwise. Every such state is labelled in responses (`onChain.onChain` true or false with digest and explorer link, `onChain.note`, `mode`, `legs`, health `configured`). Show those labels. When health `charityIsPlaceholder` is true, do not present the charity address as the Lofi Foundation address.
+- Never claim on-chain, AI-graded, or stored when the API says otherwise. Every such state is labelled in responses (`onChain.onChain` true or false with digest and explorer link, `onChain.note`, `mode`, `legs`, health `configured`). Show those labels. The charity address is the real Lofi Foundation address; always pair it with the testnet note that no real value reaches the foundation in this demo.
 - Leaderboard shows streaks only, never money. Opt-in only.
 
 ## Auth: what the client must do
@@ -31,7 +31,7 @@ Google via Enoki (only when health says enokiPublic and googleClient are true; o
 - Landing / sign-in: tagline above, `GET /api/health` for the configured/missing panel. Google button only when configured, demo entry always. Test money fake disclosure.
 - Library: `GET /api/books?q=&category=` returns books with approxPages, approxMinutes, wordCountLabel "approximate", categories, licenceNote. Search, category filter, length and reading time display are client-side from that.
 - Book page: `GET /api/books/:id/pages?from=1&count=1` for first page, totalPages, source label, licence. Link to goal setup and demo setup.
-- Goal and pledge setup, then confirmation rules screen: fixed pledge choices 5, 10, 20 test dollars; milestone count; days, or demo minutes. Confirmation must show the API `disclosure` object clearly before pledging: equal split with rounding remainder in the last share, each confirmed pass earns its share back, unfinished shares go to the Lofi Foundation after the final deadline (goal end plus 3 days), cancel full refund within 24 hours if nothing passed, what can be lost is the unpassed shares and nothing else, test money is fake, no LOFI token. If `disclosure.charityIsPlaceholder` is true, label the address a placeholder, never the real Lofi Foundation address. Then `POST /api/goals`.
+- Goal and pledge setup, then confirmation rules screen: fixed pledge choices 5, 10, 20 test dollars; milestone count; days, or demo minutes. Confirmation must show the API `disclosure` object clearly before pledging: equal split with rounding remainder in the last share, each confirmed pass earns its share back, unfinished shares go to the Lofi Foundation after the final deadline (goal end plus 3 days), cancel full refund within 24 hours if nothing passed, what can be lost is the unpassed shares and nothing else, test money is fake, no LOFI token. Show `disclosure.charityAddress` as the real Lofi Foundation address, with the testnet fake-money note. Then `POST /api/goals`.
 - Reader: pages from `GET /api/books/:id/pages`, heartbeat protocol below, font size, dark mode, bookmarks and resume via `PATCH /api/goals/:id` (`currentPage`, `bookmark` toggles), skimmed pages list from goal or heartbeat response.
 - AI check-in chat with Lofi the Yeti as companion: protocol below. Practice mode must say Lofi is not grading.
 - Dashboard: `GET /api/dashboard` (tagline, streak, badges, locked/returned/charity/pendingPayout totals in micro units, goals with progress, mountain state and nextDeadline). Mountain: confirmed milestones are camps reached, pending payout camps do not move Lofi yet, all confirmed is summit. Show `mountain.label` or your design equivalent. Cancel, settle and badge buttons call their endpoints and show the returned `note` plus the `onChain` leg (digest and explorer link when it landed). When a response carries `txKindBytes`, run the sponsor and sign steps below; the goal is not cancelled, settled or badged until that lands.
@@ -111,7 +111,7 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 - Storage copy: Seal-encrypted on Walrus; only the owner and members of a group it is shared with can open it. `GET /api/materials` lists mine and shared; `GET /api/materials/:id/pages?from=&count=` reads pages; `GET /api/materials/:id/download` returns the original file for owner and members only.
 - Solo goal on an upload: `POST /api/goals` with `{ materialId, pledgeDollars, milestoneCount, days }`. Reader, heartbeat, check-in (voice and typing) work exactly like library books; Lofi questions come from the uploaded pages.
 - Group create: `POST /api/expeditions` with `{ materialId or bookId, name, pledgeDollars, pagesPerSession, days, endDate, milestoneCount }`. Creator sets material, schedule and pledge amount. Invite: `POST /api/expeditions/:id/invite` mints a code; join with `{ inviteCode }`; decline with `PATCH /api/expeditions/:id/invite`. Share existing upload to a group: `POST /api/materials/:id/share` with `{ expeditionId }` (owner only).
-- Group goal: `POST /api/goals` with `{ expeditionId }` inherits material, schedule and pledge amount. Copy must say each member locks their own pledge and one person missing does not affect anyone else's money. Unfinished shares go to the Lofi Foundation (placeholder labelled until the real address lands).
+- Group goal: `POST /api/goals` with `{ expeditionId }` inherits material, schedule and pledge amount. Copy must say each member locks their own pledge and one person missing does not affect anyone else's money. Unfinished shares go to the real Lofi Foundation address; testnet money is fake.
 - Progress: `GET /api/expeditions/:id` returns member progress (pages counted, milestones, mountain, vouches) for members only. No money amounts, no ranking by money.
 - Creator removes a member: `POST /api/expeditions/:id/members` with `{ userId }`. Leaving or removal closes material access; the pledge is untouched. Say so in the confirm copy.
 - Report and remove: `POST /api/materials/:id/report` and group report `POST /api/expeditions/:id` with `{ action: "report", reason }`. Owner removes own material with `DELETE /api/materials/:id`. Reported material stays readable until removed; removed material returns 404 and reading closes with the pledge-rules message. Show report and remove options on material and group screens.
@@ -126,7 +126,7 @@ Demo goals skip signing: the server demo account places the pledge on testnet in
 
 - All errors are `{ error: string }` with a plain message safe to show. SDK throws `KanjiApiError` with status.
 - 403 reading gate (check-in before the milestone pages were counted, with missingPages) or faucet address not yours. 422 pledge object did not verify against the goal, nothing attached. 401 sign in first. 404 not found or not yours (ownership is enforced; other users' goals look like 404). 409 state conflicts (already passed, pending payout with retry path, cancel window closed, hint used, swap cannot fill, final deadline not reached, settle blocked by pending payout). 429 rate limited or check-in cooldown, with retryAfterSeconds where relevant. 502 upstream failed (book fetch, AI, faucet, sponsoring, on-chain leg), retryable, never a user fail. 503 not configured (Google sign-in, sponsored transactions, demo or verifier account).
-- `GET /api/health` reports configured booleans plus public chain ids, never secret values. Build the status panel from that, including the charityIsPlaceholder flag. The root route is the landing page.
+- `GET /api/health` reports configured booleans plus public chain ids, never secret values. Build the status panel from that, including the real charity address. The root route is the landing page.
 - Faucet: `POST /api/faucet` with no address needed; test money goes only to the signed-in reader own address (demo account for demo users), never an arbitrary address. Rate limited per account and connection. Returns the plain note that test money is fake.
 
 ## Endpoint reference with examples
@@ -175,7 +175,7 @@ onboarding at basecamp, pledge setup beside the plain disclosure,
 check-in as campfire conversation, missed day as "Lofi's waiting at
 camp", pending payout and dispute as held place, summit as celebration.
 Tone: warm, patient, quietly funny, never shaming, never comparing
-readers, no wallet, gas, token, bet or gambling words outside the exact
+readers, no gas, token, bet or gambling words outside the exact
 tagline and the no-LOFI-token disclosure. No Lofi artwork until the team
 gives permission; use type, camp names and mountain progress instead.
 Expedition screens show classmates' lanterns (progress and vouches),

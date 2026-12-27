@@ -21,8 +21,8 @@ export async function POST(req: Request) {
   const address = own;
   if (!/^0x[0-9a-fA-F]{64}$/.test(address)) return err("No valid testnet address to fund. Sign in with Google or configure the demo account.");
   try {
-    const { getFaucetHost, requestSuiFromFaucetV2 } = await import("@mysten/sui/faucet");
-    const result = await requestSuiFromFaucetV2({ host: getFaucetHost("testnet"), recipient: address });
+    const { getFaucetHost, requestSuiFromFaucetV3 } = await import("@mysten/sui/faucet");
+    const result = await requestSuiFromFaucetV3({ host: getFaucetHost("testnet"), recipient: address });
     return json({ ok: true, address, result, note: "Test money requested. It is fake and has no real value." });
   } catch (e) { return err(`Faucet request failed: ${e instanceof Error ? e.message : "unknown"}`, 502); }
 }

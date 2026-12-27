@@ -4,7 +4,7 @@
  * Usage: const kanji = createKanjiClient({ baseUrl: "" });
  */
 export interface ConfigStatus { enokiPublic: boolean; googleClient: boolean; enokiPrivate: boolean; gemini: boolean; database: boolean; charityAddress: boolean; charityIsPlaceholder: boolean; packageId: boolean; configId: boolean; dbusdcType: boolean; pledgeCoinType: boolean; pledgeCoinIsSui: boolean; deepbookPool: boolean; chain: boolean; verifierCap: boolean; verifier: boolean; demoAccount: boolean; seal: boolean; sealCustomServers: boolean; sessionSecret: boolean; cronSecret: boolean; walrusBooks: boolean }
-/** Public testnet ids. charityIsPlaceholder is true until the real Lofi address is configured. */
+/** Public testnet ids. charityAddress is the real Lofi Foundation address; testnet funds are fake. */
 export interface ChainInfo { configured?: boolean; network: string; packageId: string; configId: string; verifierCapId: string; pledgeCoinType: string; dbusdcType: string; suiDbusdcPoolId: string; charityAddress: string; charityIsPlaceholder: boolean }
 export interface Health { ok: boolean; network: string; configured: ConfigStatus; chain: ChainInfo; charityIsPlaceholder: boolean; store: string; storeError?: string | null; sessionSecretDevFallback: boolean }
 /** One on-chain leg, labelled honestly. onChain is true only when it landed on testnet. */
@@ -40,6 +40,9 @@ export interface RetryPayoutResponse { checkinId: string; payoutState: "passed" 
 export interface ReconcileResponse { goal: Goal; reconcile: { ok: boolean; changed: boolean; chainStatus: "active" | "settled" | "cancelled" | null; note: string; charityMicro?: number; returnedMicro?: number }; note: string }
 export interface DashboardGoal extends Goal { mountain: MountainState; progress: { pagesCounted: number; totalPages: number; percent: number }; nextDeadline: string | null; vouches: { id: string; expeditionId: string; milestoneIndex: number; note: string | null; at: string }[]; vouchNote: string; disputes: (Dispute & { copy: string })[] }
 export interface DashboardResponse { user: { id: string; name: string; demo: boolean; streak: number; badges: string[] }; companion: { name: "Lofi the Yeti"; line: string }; totals: { lockedMicro: number; returnedMicro: number; charityMicro: number; pendingPayoutMicro: number }; tagline: string; goals: DashboardGoal[] }
+export interface WalletResponse { wallet: { address: string | null; demo: boolean; balances: { suiMist: string; dbusdcRaw: string } | null; balanceNote: string | null; totals: { lockedMicro: number; returnedMicro: number; charityMicro: number }; charity: { address: string; isPlaceholder: boolean; name: string }; transactions: { label: string; digest: string; explorer: string; at: string }[]; note: string } }
+export interface TalkPace { bookTitle: string; pagesCounted: number; totalPages: number; pagesLeft: number; daysLeft: number; pagesPerDay: number; finishDate: string; milestonesPassed: number; milestonesTotal: number }
+export interface TalkReply { reply: string; inScope: boolean; pace: TalkPace | null; suggestedBooks: { id: string; title: string; author: string; category: string; approxPages: number }[] }
 export interface HistoryResponse { goals: Goal[]; checkins: { id: string; goalId: string; milestoneIndex: number; mode: string; status: string; scorePercent: number | null; createdAt: string; retryAt: string | null }[]; appeals: Record<string, unknown>[]; pageReads: Record<string, unknown>[] }
 export interface ShareCard { readerName: string; bookTitle: string; status: string; demo: boolean; pagesCounted: number; totalPages: number; milestonesPassed: number; milestonesTotal: number; headline: string; tagline: string; mountain: MountainState }
 export interface GroupSchedule { pagesPerSession: number; days: string[]; endDate: string; milestoneCount: number }
@@ -83,6 +86,17 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
     updateMe: (patch: { name?: string; settings?: Partial<UserSettings> }) => call<{ user: User }>("/api/me", { method: "PATCH", body: JSON.stringify(patch) }),
     deleteMyData: () => call<{ deleted: boolean; note: string }>("/api/me", { method: "DELETE" }),
     dashboard: () => call<DashboardResponse>("/api/dashboard"),
+    wallet: () => call<WalletResponse>("/api/wallet"),
+    talkHistory: () => call<{ messages: { role: "reader" | "lofi"; text: string; at: string }[]; pace: TalkPace | null; note: string }>("/api/talk"),
+    talk: (message: string) => post<TalkReply>("/api/talk", { message }),
+    talkVoice: async (audio: Blob): Promise<TalkReply & { transcript: string }> => {
+      const form = new FormData();
+      form.set("audio", audio);
+      const r = await doFetch(`${base}/api/talk/voice`, { method: "POST", credentials: "include", body: form });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new KanjiApiError((data as { error?: string }).error || `Request failed (${r.status})`, r.status, data);
+      return data as TalkReply & { transcript: string };
+    },
     history: () => call<HistoryResponse>("/api/history"),
     badges: () => call<{ earned: string[]; catalog: { id: string; how: string; earned: boolean }[]; streak: number }>("/api/badges"),
     settings: () => call<{ name: string; settings: UserSettings; demo: boolean }>("/api/settings"),

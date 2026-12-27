@@ -32,8 +32,9 @@ export interface Club { id: string; name: string; bookId: string; members: strin
 export interface Material { id: string; ownerId: string; ownerAddress: string; title: string; format: string; filename: string; sizeBytes: number; sha256: string; blobId: string; endEpoch?: number; accessObjectId?: string; accessDigest?: string; accessExplorer?: string; totalPages: number; totalWords: number; pageWords: number[]; ocr: boolean; ocrNote?: string; warnings: string[]; status: "active" | "reported" | "removed"; reportCount: number; rightsConfirmedAt: string; memberUserIds: string[]; sharedExpeditionIds: string[]; createdAt: string; removedAt?: string; removedBy?: string }
 export interface MaterialReport { id: string; materialId?: string; expeditionId?: string; reporterId: string; reason: string; status: "open" | "actioned" | "dismissed"; createdAt: string; resolvedAt?: string; resolvedBy?: string }
 export interface AuditEntry { id: string; actor: string; action: string; target: string; note: string; at: string }
-export interface State { users: User[]; goals: Goal[]; sessions: ReadingSession[]; pageReads: { userId: string; goalId: string; page: number; activeSeconds: number; counted: boolean; at: string }[]; checkins: Checkin[]; appeals: { id: string; userId: string; checkinId: string; note: string; at: string; status: string }[]; clubs: Club[]; disputes: Dispute[]; vouches: Vouch[]; journal: JournalNote[]; materials: Material[]; reports: MaterialReport[]; audit: AuditEntry[]; remindersSent: string[]; outageExtendedFor: string[] }
-const seed = (): State => ({ users: [], goals: [], sessions: [], pageReads: [], checkins: [], appeals: [], disputes: [], vouches: [], journal: [], materials: [], reports: [], audit: [], remindersSent: [], outageExtendedFor: [], clubs: [
+export interface TalkMessage { userId: string; role: "reader" | "lofi"; text: string; at: string }
+export interface State { talk?: TalkMessage[]; users: User[]; goals: Goal[]; sessions: ReadingSession[]; pageReads: { userId: string; goalId: string; page: number; activeSeconds: number; counted: boolean; at: string }[]; checkins: Checkin[]; appeals: { id: string; userId: string; checkinId: string; note: string; at: string; status: string }[]; clubs: Club[]; disputes: Dispute[]; vouches: Vouch[]; journal: JournalNote[]; materials: Material[]; reports: MaterialReport[]; audit: AuditEntry[]; remindersSent: string[]; outageExtendedFor: string[] }
+const seed = (): State => ({ talk: [], users: [], goals: [], sessions: [], pageReads: [], checkins: [], appeals: [], disputes: [], vouches: [], journal: [], materials: [], reports: [], audit: [], remindersSent: [], outageExtendedFor: [], clubs: [
   { id: "club-alice", name: "Wonderland Yeti expedition", bookId: "alice", members: [], note: "Short book, daily check-ins, gentle pace." },
   { id: "club-austen", name: "Austen Yeti expedition", bookId: "pride-and-prejudice", members: [], note: "Four milestones, one discussion each." },
   { id: "club-short", name: "Short books Yeti expedition", bookId: "yellow-wallpaper", members: [], note: "For a first finished book this month." },
@@ -71,6 +72,7 @@ export async function getState(): Promise<State> {
         const loaded = await store.load();
         if (loaded) {
           // Back-fill arrays added after the snapshot was first written.
+          loaded.talk ??= [];
           loaded.disputes ??= [];
           loaded.vouches ??= [];
           loaded.journal ??= [];

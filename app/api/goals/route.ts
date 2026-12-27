@@ -11,7 +11,6 @@ import {
   SUI_TYPE,
   configStatus,
   demoPledgeMist,
-  pledgeCoinIsSui,
   pledgeCoinType,
 } from "@/lib/config";
 import {
@@ -31,13 +30,11 @@ export async function GET() {
 }
 /**
  * Create a goal and its pledge.
- * Demo: when the demo account is configured and this deployment places
- * pledges in test SUI (NEXT_PUBLIC_PLEDGE_COIN_TYPE=0x2::sui::SUI), the
- * server places a real pledge on testnet from a small split of the demo
- * account balance and stores the pledge object id from the transaction.
- * No swap is claimed, because the test pool has no buyers for SUI right
- * now. Without that setup the demo goal is local and labelled not
- * on-chain.
+ * Demo: when the demo account is configured, the server places a real
+ * pledge on testnet from a small split of the demo account balance, in
+ * demo test SUI directly with no swap claimed, and stores the pledge
+ * object id from the transaction. Without that setup the demo goal is
+ * local and labelled not on-chain.
  * Signed-in reader: one transaction with the DeepBook swap and
  * create_pledge is prepared for client signing through the sponsor flow.
  * The swap is quoted first; when the pool cannot fill it, this returns a
@@ -130,7 +127,7 @@ export async function POST(req: Request) {
 
   if (demo) {
     const kp = keypairFromEnv("DEMO_ACCOUNT_SECRET_KEY");
-    if (kp && pledgeCoinIsSui()) {
+    if (kp) {
       try {
         const amountMist = demoPledgeMist();
         const balances = await getBalances(kp.toSuiAddress());
@@ -172,9 +169,7 @@ export async function POST(req: Request) {
     } else {
       goal.onChain = {
         onChain: false,
-        note: kp
-          ? "Demo mode, not on-chain: this deployment does not place demo pledges in test SUI, and the test pool cannot swap SUI for test dollars right now."
-          : "Demo mode, not on-chain: the demo account is not configured on this deployment.",
+        note: "Demo mode, not on-chain: the demo account is not configured on this deployment.",
       };
     }
   } else {
@@ -186,7 +181,7 @@ export async function POST(req: Request) {
         bookId,
         milestoneCount: planned.length,
         finalDeadlineMs,
-        suiAmount: Number(b.suiForSwap ?? 1),
+        suiAmount: b.suiForSwap ? Number(b.suiForSwap) : undefined,
         minQuoteOut: pledgeDollars * 0.98,
         pledgeMicro: pledgeDollars * 1_000_000,
       });

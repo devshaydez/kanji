@@ -154,8 +154,9 @@ describe("Lofi companion model", () => {
     expect(TAGLINE).toBe("Bet on yourself. Rebuild your reading habit with the Yeti.");
     const d = pledgeDisclosure();
     expect(d.unfinishedSharesGoTo).toBe("Lofi Foundation");
-    expect(d.charityIsPlaceholder).toBe(true);
-    expect(d.text).toContain("placeholder");
+    expect(d.charityIsPlaceholder).toBe(false);
+    expect(d.charityAddress).toBe("0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c");
+    expect(d.text).toContain("no real value reaches the foundation");
     expect(d.text).toContain("no LOFI token");
     expect(reminderCopy({ bookTitle: "Alice", overdue: true }).message).toContain("Lofi's waiting at camp");
   });

@@ -3,9 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { logo, mountain } from "@/frontend/data";
+import WalletPill from "@/components/WalletPill";
 import { returnTo, useSigned } from "@/frontend/session";
 
-const tabs = [["My climb", "/dashboard"], ["Library", "/library"], ["Materials", "/materials"], ["Journal", "/journal"], ["Expeditions", "/expeditions"], ["History", "/history"], ["Settings", "/settings"]] as const;
+const tabs = [["My climb", "/dashboard"], ["Library", "/library"], ["Materials", "/materials"], ["Ask Lofi", "/talk"], ["Journal", "/journal"], ["Expeditions", "/expeditions"], ["History", "/history"], ["Settings", "/settings"]] as const;
 export default function AppShell({ children, open = false }: { children: ReactNode; open?: boolean }) {
   const path = usePathname();
   const signed = useSigned();
@@ -31,6 +32,7 @@ export default function AppShell({ children, open = false }: { children: ReactNo
         <i className="dot" ref={dot} />
       </nav>
       {more && <div className="moresheet" onClick={() => setMore(false)}>{tabs.slice(3).map(([name, href]) => <Link key={href} href={href}>{name}</Link>)}</div>}
+      <div className="topbar"><WalletPill /></div>
       <div id="lbb">
         {!open && signed === false ? (
           <div className="gate">

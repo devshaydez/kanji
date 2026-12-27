@@ -55,7 +55,7 @@ export default function Library() {
         </div>
         {books.length === 0 && <p>No books match. Try another title, author or category.</p>}
       </>)}
-      {licence && <p><small>{licence}</small></p>}
+      {licence && <footer className="licence-note"><small>{licence}</small></footer>}
     </AppShell>
   );
 }

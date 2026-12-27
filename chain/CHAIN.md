@@ -10,6 +10,7 @@
 - ReviewerCap (verifier): `0xbd6ead2b6a366612230b045986fd732b5fa851a58fed28e9495bf603b87fa23d`
 - AdminCap (deployer): `0x2eb17101d0f7ceb9d28f442e569a7b7699ae23898db06a43b369c54acdd8ba45`
 - Setup tx: `{'label': 'set_charity(placeholder)+set_verifier+transfer VerifierCap and ReviewerCap to verifier (server operator)', 'digest': '9m3ZjoWknWkn2gMPWUEvm4r1VezxzGXuXKWRuQBG5pUA', 'explorer': 'https://suiscan.xyz/testnet/tx/9m3ZjoWknWkn2gMPWUEvm4r1VezxzGXuXKWRuQBG5pUA'}`
+- Charity: real Lofi Foundation address `0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c`, repointed in Config by set_charity tx `5F7EASLuRvjhFVGJ4CTjFopRCRgA5Hg4uk8UTJtnWUnR` (https://suiscan.xyz/testnet/tx/5F7EASLuRvjhFVGJ4CTjFopRCRgA5Hg4uk8UTJtnWUnR), verified by reading Config back. Settle routes unpassed shares to Config.charity, so this is the settle destination. Testnet funds are fake; no real value reaches the foundation in this demo.
 - Modules: kanji::pledge (unchanged rules from v2) plus kanji::material.
   MaterialAccess is a shared object with owner, members (cap 64),
   removed flag, report count and content hash. seal_approve_material

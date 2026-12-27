@@ -1498,5 +1498,15 @@
       }
     ],
     "at": "2026-12-26T06:27:28.514Z"
+  },
+  "charity": {
+    "address": "0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c",
+    "name": "Lofi Foundation",
+    "source": "Corroborated from Talk2Yeti verified foundation address and public posts (send SUI or USDC to this Sui wallet), lofifoundation.com.",
+    "setCharityDigest": "5F7EASLuRvjhFVGJ4CTjFopRCRgA5Hg4uk8UTJtnWUnR",
+    "setCharityExplorer": "https://suiscan.xyz/testnet/tx/5F7EASLuRvjhFVGJ4CTjFopRCRgA5Hg4uk8UTJtnWUnR",
+    "previousPlaceholder": "0x4642e481cbb3386bdc641dc1711ef1e5ec223cdf226490701553ec6ea61e04ba",
+    "note": "Testnet only: settled shares are fake test money and no real value reaches the foundation in this demo. On mainnet this routing would send real funds to this address.",
+    "at": "2026-12-27T23:49:12.599Z"
   }
 }

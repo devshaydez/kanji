@@ -118,7 +118,7 @@ export default function Materials() {
       </>)}
       {step === "create" && target && (<>
         <h3>Create a group</h3><p>{target.title}</p>
-        <p>Each member locks their own pledge. One person missing does not affect anyone else’s money. Unfinished shares go to the Lofi Foundation, and the receiving address is a labelled placeholder until the real one is confirmed. Test money is fake.</p>
+        <p>Each member locks their own pledge. One person missing does not affect anyone else’s money. Unfinished shares go to the real Lofi Foundation address. This is testnet, so test money is fake and no real value reaches the foundation in this demo.</p>
         <h4>Reading days</h4>
         <div className="chips">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <button key={d} aria-pressed={days.includes(d)} onClick={() => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}>{d}</button>

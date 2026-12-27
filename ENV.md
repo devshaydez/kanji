@@ -2,7 +2,7 @@
 
 All free. No card needed for any of these. Names only here, values go in the deployment settings, never in code or chat.
 
-Public testnet chain ids are baked in as defaults in `lib/config.ts` (package, config, verifier cap, DBUSDC type, SUI_DBUSDC pool, DeepBook package), so health shows the chain configured out of the box. The env lines for them are overrides. The charity default is a placeholder, not the Lofi Foundation address: health flags `charityIsPlaceholder: true` until `NEXT_PUBLIC_LOFI_CHARITY_ADDRESS` is set, and the on-chain Config charity must also be repointed with the AdminCap (`set_charity`) before any real use. Full deployed state is in `chain/CHAIN.md`.
+Public testnet chain ids are baked in as defaults in `lib/config.ts` (package, config, verifier cap, DBUSDC type, SUI_DBUSDC pool, DeepBook package), so health shows the chain configured out of the box. The env lines for them are overrides. The charity default is the real Lofi Foundation address 0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c, and the on-chain Config charity is repointed to it with the AdminCap (`set_charity`, tx in chain/evidence.json). Testnet funds are fake; no real value reaches the foundation in this demo. Full deployed state is in `chain/CHAIN.md`.
 
 | Variable | Required | Where Shay creates it free | What breaks without it |
 |---|---|---|---|
@@ -14,12 +14,12 @@ Public testnet chain ids are baked in as defaults in `lib/config.ts` (package, c
 | DATABASE_URL | For persistence | Supabase or Neon free Postgres, connection string. Run db/schema.sql once | In-memory store, labelled in API, data resets on restart |
 | SESSION_SECRET | Production | Any long random string Shay generates | Dev fallback secret, flagged in /api/health |
 | CRON_SECRET | Production | Any long random string | Cron route fails closed with 503. Daily Vercel cron in vercel.json sends it as a Bearer header automatically when set in Vercel |
-| NEXT_PUBLIC_PLEDGE_COIN_TYPE | Demo deployment | Set to `0x2::sui::SUI` for the demo deployment | Signed-in pledges swap SUI to DBUSDC on DeepBook against an operator-seeded margin bid (refreshed every 3 days); if the quote cannot fill, goal creation returns a plain error and takes no money |
+| NEXT_PUBLIC_PLEDGE_COIN_TYPE | Ignored | Legacy switch, no longer read | Signed-in pledges always swap SUI to DBUSDC on DeepBook, auto-sized from the live quote, DEEP fee bought in-transaction when needed; demo pledges run in demo test SUI. If the quote cannot fill, goal creation returns a plain error and takes no money |
 | DEMO_PLEDGE_MIST | Optional | Demo pledge size in mist of test SUI, defaults to 3000000 | Nothing |
 | NEXT_PUBLIC_KANJI_PACKAGE_ID | Override | Published Move package id, testnet | Baked-in default package is used |
 | NEXT_PUBLIC_KANJI_CONFIG_ID | Override | Shared config object id | Baked-in default config is used |
 | NEXT_PUBLIC_DBUSDC_TYPE | Override | DeepBook testnet DBUSDC coin type | Baked-in default type is used |
-| NEXT_PUBLIC_LOFI_CHARITY_ADDRESS | From Lofi | Lofi Foundation charity address, confirmed with organisers | Placeholder stays, health flags charityIsPlaceholder true |
+| NEXT_PUBLIC_LOFI_CHARITY_ADDRESS | Optional override | Lofi Foundation charity address | Defaults to the real foundation address 0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c |
 | DEEPBOOK_PACKAGE_ID | Override | DeepBook testnet package id, for sponsor allowlist | Baked-in default is used |
 | DEEPBOOK_POOL_ID | Override | SUI_DBUSDC pool object id | Baked-in default pool is used |
 | VERIFIER_SECRET_KEY | For record_pass | Server account key (suiprivkey), funded from testnet faucet, holding the VerifierCap and ReviewerCap | Passes recorded locally only, disputes cannot resolve on-chain, share not released on-chain |
@@ -34,4 +34,4 @@ Public testnet chain ids are baked in as defaults in `lib/config.ts` (package, c
 | WALRUS_AGGREGATOR_URL | Optional | Defaults to Walrus testnet aggregator | Nothing |
 | SUI_GRPC_URL | Optional | Defaults to Sui testnet fullnode gRPC | Nothing |
 
-Demo deployment recipe: `NEXT_PUBLIC_PLEDGE_COIN_TYPE=0x2::sui::SUI`, `DEMO_ACCOUNT_SECRET_KEY` set to the demo reader key, `VERIFIER_SECRET_KEY` set to the verifier key holding the VerifierCap, plus `SESSION_SECRET` and `CRON_SECRET`. Demo pledges then run on testnet in small amounts of demo test SUI, placed directly with no swap, and every leg is labelled with onChain true or false, digest and explorer link.
+Demo deployment recipe: `DEMO_ACCOUNT_SECRET_KEY` set to the demo reader key, `VERIFIER_SECRET_KEY` set to the verifier key holding the VerifierCap, plus `SESSION_SECRET` and `CRON_SECRET`. Demo pledges then run on testnet in small amounts of demo test SUI, placed directly with no swap, and every leg is labelled with onChain true or false, digest and explorer link.

@@ -32,8 +32,10 @@ export const BOOK_ALIASES: Record<string, string> = {
 };
 export const resolveBookSlug = (slug: string) => BOOK_ALIASES[slug] ?? slug;
 
-/** Supplied covers/spines by API id. API books without a supplied cover
- *  use the supplied mountain art; no new artwork is introduced. */
+/** Covers/spines by API id: ten supplied with Shay's design, the other
+ *  eight are each book's own public-domain Project Gutenberg cover.
+ *  Every catalogue book has its own cover; the mountain art is never a
+ *  book cover. */
 const ART: Record<string, { cover: string; spine: string }> = {
   alice: { cover: "/assets/img-05-0c0ec4a1.jpg", spine: "#3f7d3a" },
   "pride-and-prejudice": { cover: "/assets/img-06-f7e372ce.jpg", spine: "#8a7440" },
@@ -45,6 +47,14 @@ const ART: Record<string, { cover: string; spine: string }> = {
   "treasure-island": { cover: "/assets/img-13-fe62b5e3.jpg", spine: "#4b3f8f" },
   "time-machine": { cover: "/assets/img-14-612b0ac0.jpg", spine: "#4b3f8f" },
   "war-of-the-worlds": { cover: "/assets/img-22-2eb6c609.jpg", spine: "#8a2f2f" },
+  "great-expectations": { cover: "/assets/cover-great-expectations.jpg", spine: "#3a3a3a" },
+  "moby-dick": { cover: "/assets/cover-moby-dick.jpg", spine: "#1c2a3a" },
+  "jane-eyre": { cover: "/assets/cover-jane-eyre.jpg", spine: "#7a1f2b" },
+  "picture-of-dorian-gray": { cover: "/assets/cover-picture-of-dorian-gray.jpg", spine: "#2f5d50" },
+  "heart-of-darkness": { cover: "/assets/cover-heart-of-darkness.jpg", spine: "#4a5d23" },
+  "yellow-wallpaper": { cover: "/assets/cover-yellow-wallpaper.jpg", spine: "#b8860b" },
+  metamorphosis: { cover: "/assets/cover-metamorphosis.jpg", spine: "#555555" },
+  siddhartha: { cover: "/assets/cover-siddhartha.jpg", spine: "#5b7a99" },
 };
 const SPINES = ["#3f7d3a", "#8a7440", "#a3342c", "#2d5f78", "#6e2a1c", "#b98a3a", "#4b3f8f", "#2f5d50"];
 
@@ -61,8 +71,8 @@ export function mergeBook(b: ApiBook, index = 0): Book {
     pages,
     minutes,
     about: b.blurb,
-    cover: art?.cover ?? mountain,
+    cover: art?.cover ?? logo,
     spine: art?.spine ?? SPINES[index % SPINES.length],
   };
 }
-export const coverFor = (bookId: string) => ART[bookId]?.cover ?? mountain;
+export const coverFor = (bookId: string) => ART[bookId]?.cover ?? logo;

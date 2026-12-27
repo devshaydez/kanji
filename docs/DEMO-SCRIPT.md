@@ -5,8 +5,9 @@ get money back, missed goal to charity, then the stack with the package ID.
 Record one continuous session in the live app at
 https://kanji-yeti.vercel.app. Show every claim on screen, not only in
 narration. Captions clear of the terminal.
-Do not call practice mode an AI grade, and do not call the charity
-placeholder the Lofi address.
+Do not call practice mode an AI grade. The charity address is the real
+Lofi Foundation address; testnet funds are fake, so no real value
+reaches the foundation in the demo.
 
 ## 0:00 to 0:30 Problem
 
@@ -42,14 +43,15 @@ the mountain."
 ## 2:30 to 3:15 Missed goal goes to charity
 
 Screen: settle transaction after a one-minute demo deadline, Lofi Foundation
-placeholder balance change, evidence table in chain/CHAIN.md.
+address balance change, evidence table in chain/CHAIN.md.
 Say: "Readers can also upload their own material for a group: rights confirmation first, scanned pages recognised, the file Seal-encrypted on Walrus, and only the owner and group members can open it under the on-chain access rule. Each member locks their own pledge. After the final deadline anyone can settle. Only unpassed shares move
 to the Lofi Foundation. A missed day is never shamed: Lofi is waiting at
 camp. Clubs climb together as a Yeti expedition, and finishing earns the
 summit badge."
 In our evidence run the reader earned one share back and exactly the two
-unpassed shares settled. The charity address here is a labelled placeholder
-until the organisers provide the real one."
+unpassed shares settled. The charity address is the real Lofi Foundation
+address, repointed on-chain; testnet money is fake, so no real value
+reaches the foundation in this demo."
 
 ## 3:15 to 4:15 The stack, with proof
 

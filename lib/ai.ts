@@ -214,3 +214,28 @@ export async function ocrPdfText(bytes: Uint8Array): Promise<string> {
     throw new Error("Text recognition found almost no readable text in that scan");
   return text;
 }
+
+/** Talk to Yeti: scoped reading companion chat. Scope prompt in lib/talk.ts. */
+export async function aiTalk(input: {
+  scopePrompt: string;
+  catalogue: string;
+  readerContext: string;
+  history: { role: "reader" | "lofi"; text: string }[];
+  message: string;
+}): Promise<{ inScope: boolean; reply: string }> {
+  const prompt = `${LOFI_VOICE}
+${input.scopePrompt}
+Library catalogue (suggest only from this list):
+${input.catalogue}
+Reader context:
+${input.readerContext}
+Recent conversation:
+${input.history.slice(-8).map((m) => `${m.role === "reader" ? "Reader" : "Lofi"}: ${m.text.slice(0, 500)}`).join("\n") || "(none yet)"}
+<<<MESSAGE
+${input.message.slice(0, 2000)}
+MESSAGE>>>`;
+  const data = parseJson(await gemini(prompt)) as { inScope?: unknown; reply?: unknown };
+  const reply = typeof data.reply === "string" ? data.reply.trim().slice(0, 2000) : "";
+  if (!reply) throw new Error("bad AI JSON: talk reply");
+  return { inScope: data.inScope !== false, reply };
+}

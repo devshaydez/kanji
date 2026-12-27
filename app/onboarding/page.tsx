@@ -84,7 +84,7 @@ export default function Onboarding() {
             <li>You lock test money on one book, split across its milestones. Test money is fake, it has no real value.</li>
             <li>Pass a milestone’s check-in and its share is returned.</li>
             <li>You can cancel in the first 24 hours for a full refund if nothing has passed.</li>
-            <li>Shares not passed by the final deadline go to the Lofi Foundation. The receiving address is a labelled placeholder until the Lofi team confirms the real one. There is no LOFI token.</li>
+            <li>Shares not passed by the final deadline go to the real Lofi Foundation address. Testnet money is fake, so no real value reaches the foundation in this demo. There is no LOFI token.</li>
           </ul>
           <h4>AI and your data</h4>
           <p>AI asks the check-in questions and grades your answers. Answers are sent to the AI provider to score, and on the free tier the provider may use prompts to improve its service, so keep personal details out. The chat is saved encrypted, and you can ask for a human review.</p>

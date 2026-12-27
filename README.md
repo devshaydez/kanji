@@ -223,7 +223,8 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
 - The frontend uses the artwork Shay supplied with the design. Permission
   to use Lofi artwork is still open with the Lofi team and must be asked
   before treating it as approved. There is no LOFI token in this version.
-  API books without a supplied cover use the supplied mountain art.
+  Every catalogue book has its own cover: ten supplied with the design,
+  eight public-domain Project Gutenberg covers.
 - The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet
   (the token-request form is closed). We seeded liquidity ourselves:
   borrowed 5.51 DBUSDC from the DeepBook margin pool against 4 faucet SUI
@@ -240,12 +241,14 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   (https://suiscan.xyz/testnet/tx/DGmJpswJ7DWrBPXYZaVogGg2cGkEvJFrfyRzV5parApq).
   The swap builder stays quote-first with minimum output and refuses
   plainly, taking no money, if the bid lapses. The taker side needs a
-  small DEEP balance for the pool fee. Demo pledges still run in demo
+  small DEEP pool fee, bought inside the pledge transaction when the
+  reader holds none. The swap auto-sizes from the live quote. Demo pledges still run in demo
   test SUI, labelled everywhere.
-- The charity address on-chain is a clearly labelled placeholder, flagged in
-  /api/health as charityIsPlaceholder. It is not the Lofi Foundation address.
-  The real address must come from the organisers, then it is set in env and
-  repointed on-chain with the AdminCap.
+- The charity address on-chain is the real Lofi Foundation Sui address
+  0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c, repointed in the pledge Config with the AdminCap
+  (set_charity tx in chain/evidence.json). Testnet funds are fake, so no
+  real value reaches the foundation in this demo; on mainnet the same
+  routing would send real funds there.
 - Google sign-in, Enoki sponsoring, Gemini grading and Postgres are
   configured on the live deployment (health flags true, store postgres).
   Live Google sign-in through Enoki zkLogin is proven end to end
@@ -293,7 +296,7 @@ script: docs/SUBMISSION.md and docs/DEMO-SCRIPT.md.
   secret is set, and a daily Vercel cron (`/api/cron/deepbook`)
   verifies the quote is still live. Without the secret, refresh
   locally with `FORCE_BID_REFRESH=1` before expiry.
-- Lofi Foundation address and artwork permission are still open;
-  the copy-ready ask is in `docs/LOFI-ASK.md`. The charity address
-  in the app remains a labelled placeholder until the team replies.
+- Lofi artwork permission is still open; the copy-ready ask is in
+  `docs/LOFI-ASK.md`. The charity address is the real Lofi Foundation
+  address, corroborated from the foundation's public posts.
 - Contact: GitHub issues on this repository.

@@ -17,10 +17,10 @@ terms pages are unchanged.
 | --- | --- | --- | --- | --- | --- |
 | Landing `/` | Hero, story cards, the deal, free books, two paths, footer | Same sections as components | `GET /api/books`, `GET /api/me` for sign-in state | Wired | Free books from the API catalogue; closing "Upload your material" pointed at a missing `/coming-soon`, now `/materials`; "demo money" copy swept to "test money is fake" |
 | Sign-in `/signin` | Google dialog, loading, failed retry | Fake sign-in, first attempt always failed | `GET /api/health`, Enoki Google flow, `POST /api/auth/demo` | Wired | Real Enoki connect, challenge, signature, session; popup and emailed-code warning before the tap; demo entry always offered; not-configured notice when health says so |
-| Onboarding `/onboarding` | 3 steps: genres, reading days, pledge rules | Name and picks in localStorage | `PATCH /api/settings` | Wired | Name and reminder choice saved to the account; genre, days and session length stay harmless UI preferences; rules step carries the placeholder charity address, no LOFI token, and the AI disclosure |
+| Onboarding `/onboarding` | 3 steps: genres, reading days, pledge rules | Name and picks in localStorage | `PATCH /api/settings` | Wired | Name and reminder choice saved to the account; genre, days and session length stay harmless UI preferences; rules step carries the real Lofi Foundation charity address, no LOFI token, and the AI disclosure |
 | Library `/library` | Search, category chips, continue reading, shelves | Static 18-book list, local "current" | `GET /api/books?q=&category=`, `GET /api/me` goals | Wired | Server search and category filter; continue reading from the active goal; licence note shown; upload copy updated to the real limits |
 | Book `/books/[slug]` | Cover spin, about, preview, set goal, read without pledge | Static data, invented chapters | `GET /api/books/:id/pages?from=1&count=1` | Wired | Approximate pages and hours from the API, real first-page preview, source and licence labels, continue-reading state from the account goal |
-| Goal `/books/[slug]/goal` | Setup, amount, review, locking, locked, failed | Local balance, any amount, fake locking | `POST /api/goals`, sponsor, sign, execute, attach | Wired | Fixed 5, 10, 20 test dollars only; disclosure shown before pledging with the placeholder label; demo minutes for demo accounts; signed-in pledges sponsor, sign and attach with server verification; failures show the API message |
+| Goal `/books/[slug]/goal` | Setup, amount, review, locking, locked, failed | Local balance, any amount, fake locking | `POST /api/goals`, sponsor, sign, execute, attach | Wired | Fixed 5, 10, 20 test dollars only; disclosure shown before pledging with the real Lofi Foundation address; demo minutes for demo accounts; signed-in pledges sponsor, sign and attach with server verification; failures show the API message |
 | Reader `/books/[slug]/read` | Paper page, contents, bookmarks, light and dark, camp track, pause overlay | Local book JSON, 8-second local timer | Pages API, heartbeat protocol, `PATCH /api/goals/:id`, settings | Wired | One server page at a time; heartbeat every 5 seconds with scroll-to-end, hidden and idle reporting; server decides counted pages and says why not; bookmarks, resume, font size and dark reader saved through the API; contents lists real camps and bookmarks; skimmed pages named |
 | Check-in `/books/[slug]/check-in` | Voice or type, hint, pass, fail, dispute, summit, missed previews | Local questions and local grading, preview buttons | `POST /api/checkins`, answer, hint, voice, appeal, disputes, retry payout | Wired | Server questions and 60 percent scoring; 90 or 240 second guide timer with no blank auto-submit; paste blocked; recorded voice answers with transcript shown; practice mode labelled as not grading; pending payout offers retry, never a redo; preview-only states removed |
 | Dashboard `/dashboard` | Stats, next camp, goal detail, cancel | Local pledge and balance | `GET /api/dashboard`, cancel, settle, badge, reconcile, share | Wired | Real totals including pending payout, mountain label and Lofi line from the API, grace countdown, disputes and vouches shown, cancel, settle and badge sign and reconcile before counting as done, share card copied from the API |
@@ -42,11 +42,11 @@ the API id: `alices-adventures-in-wonderland` to `alice`,
 `war-of-the-worlds`. Ten supplied covers map to API books. Eight zip
 books are not in the API catalogue (Franklin, The Prince, Walden, Oz,
 Peter Pan, Persuasion, A Room with a View, Douglass) and are not
-listed, because the backend cannot serve or pledge them. Eight API
-books have no supplied cover (Great Expectations, Moby Dick, Jane
+listed, because the backend cannot serve or pledge them. The other eight API books (Great Expectations, Moby Dick, Jane
 Eyre, Dorian Gray, Heart of Darkness, The Yellow Wallpaper, The
-Metamorphosis, Siddhartha); they use the supplied mountain art with a
-spine colour from the existing palette. No new artwork was introduced.
+Metamorphosis, Siddhartha) each carry their own public-domain
+Project Gutenberg cover, so all 18 books have distinct covers and
+the mountain art is never a book cover.
 The zip's 18 local book JSON files were not copied in; reading text
 comes from the API.
 
@@ -60,8 +60,9 @@ comes from the API.
 - Test money is fake is stated on the landing, sign-in, book, goal,
   reader camp overlay, check-in, dashboard, expeditions, materials
   group create and settings.
-- The Lofi Foundation address is labelled an unfinished placeholder
-  before pledging and in goal details, driven by the API disclosure.
+- The real Lofi Foundation address is shown before pledging and in
+  goal details, driven by the API disclosure, with the testnet note
+  that no real value reaches the foundation in this demo.
 - No em dashes in UI copy. No local money, session, grading, upload or
   preference state remains: onboarding picks, reminder kinds, reading
   days, session length and reminder time save to the account through
@@ -111,7 +112,7 @@ every capture). The landing matches the prototype hero at both sizes.
 - Live on https://kanji-yeti.vercel.app (production deployment of
   commit 00856aa): landing HTML with the exact title and tagline,
   `/api/health` ok on Postgres with Enoki and Google configured and
-  the charity placeholder flagged, `/api/books` 18 books, sign-in,
+  the real charity address, `/api/books` 18 books, sign-in,
   library, dashboard, book, reader and check-in routes 200, old zip
   slug redirects, manifest, icons, privacy and terms 200.
 - Live demo verification through the API cookie: demo sign-in, demo
@@ -126,15 +127,15 @@ every capture). The landing matches the prototype hero at both sizes.
 
 - Lofi artwork permission is still open. The supplied art is used as
   given; ask the team before treating it as approved.
-- The real Lofi Foundation address is still a labelled placeholder.
+- The Lofi Foundation address is the real one, repointed on-chain;
+  artwork permission is the remaining Lofi ask.
 - Signed-in pledge signing needs the reader's own Google approval in
   the popup; it cannot be exercised headlessly. The Enoki sign-in leg
   itself was proven live on 27 Dec 2026.
 - DeepBook liquidity is operator-seeded and expires within days; when
   the quote cannot fill, goal creation returns the plain API message
   and takes no money.
-- API books without supplied covers use the mountain art until covers
-  are supplied.
+- All 18 catalogue books have distinct covers; a test pins this.
 
 
 ## Book preview story starts (all 18)

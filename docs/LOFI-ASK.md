@@ -1,8 +1,9 @@
 # Ask for the Lofi team (copy-ready)
 
-Status: not sent. The charity address in the app is still a labelled
-placeholder and artwork permission is still open. Nothing here is
-invented; both answers must come from the team.
+Status: not sent. The charity address in the app is now the real
+Lofi Foundation address 0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c, corroborated from the foundation's
+public posts and repointed on-chain. Artwork permission is still
+open; that answer must come from the team.
 
 ## Message
 
@@ -14,9 +15,10 @@ Foundation. Live testnet demo: https://kanji-yeti.vercel.app
 
 Two things I need from you:
 
-1. The real Lofi Foundation Sui address that unpassed pledge shares
-should go to. Right now the app uses a labelled placeholder address,
-and I do not want to point real pledges at the wrong place.
+1. Confirmation that 0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c is the right Lofi Foundation Sui
+address for unpassed pledge shares. The app now points there based
+on your public posts; testnet funds are fake, so nothing real has
+moved, and I want your word before any mainnet use.
 
 2. Permission to use Lofi artwork in the app and submission, or a
 pointer to artwork you are happy for CLAY entries to use. The current

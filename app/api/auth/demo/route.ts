@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   await saveState();
   await setSession(user.id);
   const c = configStatus();
-  const onChainReady = c.demoAccount && c.pledgeCoinIsSui;
+  const onChainReady = c.demoAccount;
   return json({
     user,
     demo: true,
@@ -21,8 +21,6 @@ export async function POST(req: Request) {
     store: storeKind(),
     note: onChainReady
       ? "Demo account is configured on the server. Demo pledges run on testnet in small amounts of demo test SUI, placed directly with no swap. Test money is fake."
-      : c.demoAccount
-        ? "Demo account is configured, but this deployment does not place demo pledges in test SUI, and the test pool cannot swap SUI for test dollars right now. Demo runs locally and is labelled not on-chain."
-        : "Demo account is not configured on the server. Demo runs the reading and check-in cycle locally and is labelled not on-chain.",
+      : "Demo account is not configured on the server. Demo runs the reading and check-in cycle locally and is labelled not on-chain.",
   });
 }

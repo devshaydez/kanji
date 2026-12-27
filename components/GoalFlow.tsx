@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import Climb from "@/components/Climb";
 import DatePicker from "@/components/DatePicker";
+import MoneyMoves from "@/components/MoneyMoves";
 import { api, errText, type CreateGoalResponse, type PledgeDisclosure } from "@/frontend/api";
 import type { Book } from "@/frontend/data";
 import { sponsorSignExecute } from "@/frontend/enoki";
@@ -179,7 +180,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
           statusLine={`${milestoneCount} checkpoints for a $${amount} pledge across ${pages} pages.`}
         />
         {disclosure && <p>{disclosure.text}</p>}
-        {disclosure?.charityIsPlaceholder && <p>The Lofi Foundation receiving address is unfinished: a labelled placeholder stands in until the Lofi team confirms the real address.</p>}
+        {disclosure && <p>Unpassed shares route to the Lofi Foundation address {disclosure.charityAddress}. Testnet money is fake, so no real value reaches the foundation in this demo.</p>}
         <div className="acts">
           <button className="go" onClick={() => setStep("review")}>Next <i>→</i></button>
           <button onClick={() => setStep("setup")}>Back</button>
@@ -197,6 +198,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         <p>Your pledge splits into {milestoneCount} equal shares, with any rounding remainder in the last share. Chat with Lofi at each milestone. Pass and that share comes back.</p>
         <p>You can cancel in the first 24 hours for a full refund if nothing has passed yet.</p>
         <p>Shares not passed by the final deadline (goal end plus 3 days, then a 48-hour grace period to dispute a result) go to the Lofi Foundation. What you can lose is the unpassed shares, and nothing else.</p>
+        <MoneyMoves charityIsPlaceholder={disclosure?.charityIsPlaceholder} />
         {disclosure && <p>{disclosure.text}</p>}
         {!demo && <p>A Google popup may appear so you can approve the pledge. Nothing moves until you approve it.</p>}
         <div className="acts">
@@ -224,7 +226,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         <details><summary>Details</summary>
           <p>{goal.onChain.note}</p>
           {goal.onChain.explorer && <p><a href={goal.onChain.explorer} target="_blank" rel="noreferrer">See the pledge transaction</a></p>}
-          {result?.disclosure.charityIsPlaceholder && <p>The Lofi Foundation receiving address is a labelled placeholder until the real address is confirmed.</p>}
+          {result?.disclosure && <p>Unpassed shares route to the Lofi Foundation address {result.disclosure.charityAddress}.</p>}
         </details>
         <div className="acts">
           {onRead ? <button className="go" onClick={() => onRead(goal.id)}>Start reading <i>→</i></button>

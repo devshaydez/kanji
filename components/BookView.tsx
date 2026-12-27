@@ -56,7 +56,7 @@ export default function BookView({ slug }: { slug: string }) {
             <Link href={`/books/${book.slug}/read`}>Read without pledge</Link>
           </div>
           <p>Test money is fake. It has no real value.</p>
-          {licence && <p><small>{licence}</small></p>}
+          {licence && <footer className="licence-note"><small>{licence}</small></footer>}
         </div>
       </div>)}
     </AppShell>

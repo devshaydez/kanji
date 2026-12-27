@@ -74,7 +74,7 @@ export function privacyHtml(): string {
       {
         heading: "Unfinished shares",
         paragraphs: [
-          "Shares for milestones you do not pass by the final deadline go to the Lofi Foundation. Until the Lofi team confirms the real receiving address, the address used is a labelled placeholder, and the app says so before you pledge. There is no LOFI token in this version.",
+          "Shares for milestones you do not pass by the final deadline go to the Lofi Foundation address 0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c. This is testnet, so settled shares are fake test money and no real value reaches the foundation in this demo; on mainnet that routing would send real funds there. There is no LOFI token in this version.",
         ],
       },
       {
@@ -111,7 +111,7 @@ export function termsHtml(): string {
         paragraphs: [
           "A passed share is returned only once the pass is confirmed on the Sui test network. Until then it shows as pending payout and can be retried.",
           "A missed reading day rolls into a catch-up day. No extra test money is taken. A failed check-in can be retried with fresh questions after a waiting period, until the final deadline, which is your goal end date plus three days.",
-          "After the final deadline, shares for milestones you have not passed go to the Lofi Foundation, and anyone can trigger that settlement. Until the Lofi team confirms the real receiving address, the address used is a labelled placeholder, shown before you pledge.",
+          "After the final deadline, shares for milestones you have not passed go to the Lofi Foundation address 0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c, and anyone can trigger that settlement. Testnet funds are fake, so no real value reaches the foundation in this demo.",
           "You can cancel for a full refund within 24 hours if no milestone has passed. If Kanji's AI or servers fail, deadlines may be extended, never shortened.",
         ],
       },

@@ -21,7 +21,7 @@ describe("legal pages", () => {
     expect(html).toContain("delete-my-data");
     expect(html).toContain("github.com/devshaydez/kanji/issues");
     expect(html).not.toContain("@gmail.com");
-    expect(html).toContain("labelled placeholder");
+    expect(html).toContain("0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c");
     expect(html).toContain("no LOFI token");
     expect(html).toContain("right to share this material");
     expect(html).toContain("text recognition");
@@ -40,7 +40,7 @@ describe("legal pages", () => {
     expect(html).toContain("no real-world value");
     expect(html).toContain("pending payout");
     expect(html).toContain("Lofi Foundation");
-    expect(html).toContain("labelled placeholder");
+    expect(html).toContain("0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c");
     expect(html).toContain("discourage faking");
     expect(html).toContain("provided as-is");
     expect(html).toContain("github.com/devshaydez/kanji/issues");

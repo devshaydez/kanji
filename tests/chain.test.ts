@@ -35,14 +35,15 @@ describe("public chain defaults", () => {
     expect(dbusdcType()).toContain("::DBUSDC::DBUSDC");
     expect(pledgeCoinType()).toBe(dbusdcType());
   });
-  it("health shows chain configured with placeholder charity", () => {
+  it("health shows chain configured with the real Lofi Foundation charity", () => {
     const c = configStatus();
     expect(c.chain).toBe(true);
     expect(c.packageId).toBe(true);
     expect(c.configId).toBe(true);
     expect(c.seal).toBe(true);
-    expect(charityIsPlaceholder()).toBe(true);
-    expect(c.charityIsPlaceholder).toBe(true);
+    expect(charityIsPlaceholder()).toBe(false);
+    expect(c.charityIsPlaceholder).toBe(false);
+    expect(CHAIN_DEFAULTS.lofiFoundationAddress).toBe("0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c");
   });
   it("seal defaults to three testnet servers", () => {
     expect(sealServerConfigs()).toHaveLength(3);

@@ -136,8 +136,9 @@ export interface PledgeTxInput {
   bookId: string;
   milestoneCount: number;
   finalDeadlineMs: number;
-  /** SUI to sell, human units. Pool minimum is 1 SUI. */
-  suiAmount: number;
+  /** SUI to sell, human units. Omit to auto-size from the live quote so
+   * the swap covers the pledge. Pool minimum is 1 SUI. */
+  suiAmount?: number;
   /** Least DBUSDC, human units, the swap may return. Defaults to 98 percent of the quote. */
   minQuoteOut?: number;
   /** Exact pledge size in raw units. The swapped coin is split to this
@@ -149,77 +150,112 @@ export interface BuiltPledgeTx {
   tx: Transaction;
   quote: SwapQuote;
   minQuoteOut: number;
+  /** SUI the swap sells, human units, after auto-sizing. */
+  suiAmount: number;
 }
 
 /**
- * One PTB for a signed-in reader: quote first, then DeepBook
- * swapExactBaseForQuote (SUI_DBUSDC), then create_pledge with the swapped
- * coin, leftovers back to the sender. Pledge funds come from an explicit
- * coin owned by the sender, never from the sponsored fee coin. When the
- * pool has no bids the quote is 0 and this throws a plain error before
- * anything is built, so no money is taken and no swap is faked.
+ * One PTB for a signed-in reader: quote first, auto-size the SUI sale
+ * so it covers the pledge at the live rate, buy the small DEEP pool
+ * fee in the same transaction when the reader holds none, then
+ * DeepBook swapExactBaseForQuote (SUI_DBUSDC), then create_pledge
+ * with the swapped coin, leftovers back to the sender. Pledge funds
+ * come from an explicit coin owned by the sender, never from the
+ * sponsored fee coin. Plain errors, no money taken, only when the
+ * pool truly cannot fill the pledge or the balance is short.
  */
 export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx> {
-  if (pledgeCoinType() !== dbusdcType()) {
-    throw new Error(
-      "This deployment places pledges in test SUI for the demo, so the swap pledge path is off. No money was taken.",
-    );
-  }
-  if (!Number.isFinite(input.suiAmount) || input.suiAmount < 1) {
-    throw new Error(
-      "The smallest pledge swap is 1 SUI. Increase the amount and try again. No money was taken.",
-    );
-  }
-  const quote = await quoteSuiForDbusdc(input.sender, input.suiAmount);
-  if (!(quote.quoteOut > 0)) {
+  const targetDollars = input.pledgeMicro
+    ? input.pledgeMicro / 1_000_000
+    : input.minQuoteOut
+      ? input.minQuoteOut / 0.98
+      : 0;
+  const rateQuote = await quoteSuiForDbusdc(input.sender, 1);
+  if (!(rateQuote.quoteOut > 0)) {
     throw new Error(
       "There are no buyers for SUI in the test pool right now, so this pledge cannot be placed. No money was taken. Try the demo, or try again later.",
     );
   }
+  const autoSui = targetDollars > 0
+    ? Math.ceil((targetDollars / rateQuote.quoteOut) * 1.02 * 100) / 100
+    : 1;
+  const suiAmount = Math.max(1, input.suiAmount ?? 0, autoSui);
+  const quote = await quoteSuiForDbusdc(input.sender, suiAmount);
   const minQuoteOut = input.minQuoteOut ?? quote.quoteOut * 0.98;
-  if (quote.quoteOut < minQuoteOut) {
+  if (quote.quoteOut < minQuoteOut || (targetDollars > 0 && quote.quoteOut < targetDollars)) {
     throw new Error(
-      `${input.suiAmount} SUI currently buys about ${quote.quoteOut.toFixed(2)} test dollars, below the ${minQuoteOut.toFixed(2)} needed for this pledge. Increase the amount or choose a smaller pledge. No money was taken.`,
+      `The test pool can only fill about ${quote.quoteOut.toFixed(2)} test dollars right now, below the ${targetDollars.toFixed(2)} this pledge needs. Choose a smaller pledge or try again later. No money was taken.`,
+    );
+  }
+
+  const client = deepbookClient(input.sender);
+  // DEEP pool fee: use the reader's own DEEP when they hold enough,
+  // otherwise buy a little with 0.5 SUI inside this same transaction.
+  const deepRaw = BigInt(Math.ceil(quote.deepRequired * 1e6));
+  const deepCoinId = quote.deepRequired > 0
+    ? await pickCoin(input.sender, CHAIN_DEFAULTS.deepType, deepRaw)
+    : null;
+  const buyDeep = quote.deepRequired > 0 && !deepCoinId;
+  const deepBuySui = buyDeep ? 0.5 : 0;
+  let deepMinOut = 0;
+  if (buyDeep) {
+    const deepQuote = await client.deepbook.getQuantityOut("DEEP_SUI", 0, deepBuySui);
+    if (!(deepQuote.baseOut > quote.deepRequired)) {
+      throw new Error(
+        "The pool fee for this swap cannot be covered right now. No money was taken. Try again later.",
+      );
+    }
+    deepMinOut = Math.max(quote.deepRequired * 2, deepQuote.baseOut * 0.9);
+  }
+
+  const totalMist = BigInt(Math.round((suiAmount + deepBuySui) * 1e9));
+  const bal = await suiClient().getBalance({ owner: input.sender });
+  if (BigInt(bal.balance.balance) < totalMist) {
+    throw new Error(
+      `Not enough test SUI for this pledge. It needs about ${(suiAmount + deepBuySui).toFixed(2)} test SUI at the current pool rate. Claim test funds from your wallet and try again. No money was taken.`,
     );
   }
 
   const tx = new Transaction();
   tx.setSender(input.sender);
-  const client = deepbookClient(input.sender);
-
-  const suiMist = BigInt(Math.round(input.suiAmount * 1e9));
-  const baseCoinId = await pickCoin(input.sender, SUI_TYPE, suiMist);
-  let baseCoin;
+  const suiMist = BigInt(Math.round(suiAmount * 1e9));
+  const baseCoinId = await pickCoin(input.sender, SUI_TYPE, totalMist);
+  let sourceCoin;
   if (baseCoinId) {
-    [baseCoin] = tx.splitCoins(tx.object(baseCoinId), [tx.pure.u64(suiMist)]);
+    [sourceCoin] = tx.splitCoins(tx.object(baseCoinId), [tx.pure.u64(totalMist)]);
   } else {
-    const bal = await suiClient().getBalance({ owner: input.sender });
-    if (BigInt(bal.balance.balance) < suiMist) {
-      throw new Error(
-        "Not enough test SUI for this pledge. Top up from the faucet and try again. No money was taken.",
-      );
-    }
     // Balance is held without one large coin object. Resolve the exact
     // amount from the sender's own balance at build time.
-    baseCoin = tx.add(coinWithBalance({ type: SUI_TYPE, balance: suiMist }));
+    sourceCoin = tx.add(coinWithBalance({ type: SUI_TYPE, balance: totalMist }));
   }
-
+  let baseCoin = sourceCoin;
+  const leftovers: unknown[] = [];
   let deepCoin;
-  if (quote.deepRequired > 0) {
-    const deepRaw = BigInt(Math.ceil(quote.deepRequired * 1e6));
-    const deepCoinId = await pickCoin(input.sender, CHAIN_DEFAULTS.deepType, deepRaw);
-    if (!deepCoinId) {
-      throw new Error(
-        "This swap needs a small DEEP balance for the pool fee, and this account has none. No money was taken.",
-      );
-    }
+  if (buyDeep) {
+    const [swapCoin, deepBuyCoin] = tx.splitCoins(sourceCoin, [
+      tx.pure.u64(suiMist),
+      tx.pure.u64(BigInt(Math.round(deepBuySui * 1e9))),
+    ]);
+    baseCoin = swapCoin;
+    const [deepBaseOut, deepQuoteOut, deepDeepOut] = tx.add(
+      client.deepbook.deepBook.swapExactQuoteForBase({
+        poolKey: "DEEP_SUI",
+        amount: deepBuySui,
+        deepAmount: 0,
+        minOut: deepMinOut,
+        quoteCoin: deepBuyCoin,
+      }),
+    );
+    deepCoin = deepBaseOut;
+    leftovers.push(deepQuoteOut, deepDeepOut);
+  } else if (deepCoinId) {
     [deepCoin] = tx.splitCoins(tx.object(deepCoinId), [tx.pure.u64(deepRaw)]);
   }
 
   const [baseOut, quoteOutCoin, deepOut] = tx.add(
     client.deepbook.deepBook.swapExactBaseForQuote({
       poolKey: "SUI_DBUSDC",
-      amount: input.suiAmount,
+      amount: suiAmount,
       deepAmount: quote.deepRequired,
       minOut: minQuoteOut,
       baseCoin,
@@ -227,11 +263,10 @@ export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx
     }),
   );
   let pledgeCoin = quoteOutCoin;
-  let remainderCoin: unknown = null;
   if (input.pledgeMicro) {
     const [exact, remainder] = tx.splitCoins(quoteOutCoin, [tx.pure.u64(BigInt(input.pledgeMicro))]);
     pledgeCoin = exact;
-    remainderCoin = remainder;
+    leftovers.push(remainder);
   }
   tx.moveCall({
     target: `${packageId()}::pledge::create_pledge`,
@@ -245,11 +280,8 @@ export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx
       tx.object(CLOCK_ID),
     ],
   });
-  tx.transferObjects(
-    (remainderCoin ? [baseOut, deepOut, remainderCoin] : [baseOut, deepOut]) as never[],
-    input.sender,
-  );
-  return { tx, quote, minQuoteOut };
+  tx.transferObjects([baseOut, deepOut, ...leftovers] as never[], input.sender);
+  return { tx, quote, minQuoteOut, suiAmount };
 }
 
 export interface DemoPledgeTxInput {

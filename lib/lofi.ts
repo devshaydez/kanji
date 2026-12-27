@@ -90,7 +90,7 @@ export interface PledgeDisclosure {
   text: string;
 }
 
-/** Shown clearly before pledging. Placeholder is never called the real address. */
+/** Shown clearly before pledging, with the real Lofi Foundation address. */
 export function pledgeDisclosure(): PledgeDisclosure {
   const placeholder = charityIsPlaceholder();
   return {
@@ -100,9 +100,7 @@ export function pledgeDisclosure(): PledgeDisclosure {
     charityAddress: charityAddress(),
     charityIsPlaceholder: placeholder,
     noLofiToken: true,
-    text: placeholder
-      ? "Before you pledge: test money is fake. Shares for milestones you do not pass go to the Lofi Foundation after the final deadline and a 48-hour grace period to dispute a result. The receiving address is a labelled placeholder until the Lofi team confirms the real address. There is no LOFI token in this version."
-      : "Before you pledge: test money is fake. Shares for milestones you do not pass go to the Lofi Foundation after the final deadline and a 48-hour grace period to dispute a result. There is no LOFI token in this version.",
+    text: "Before you pledge: test money is fake. Shares for milestones you do not pass go to the Lofi Foundation address after the final deadline and a 48-hour grace period to dispute a result. This is testnet, so no real value reaches the foundation in this demo; on mainnet that routing would send real funds there. There is no LOFI token in this version.",
   };
 }
 
