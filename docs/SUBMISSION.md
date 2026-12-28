@@ -67,7 +67,7 @@ Typed client SDK, a frontend brief, and the wired consumer app itself: landing, 
 The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet, so we seeded liquidity ourselves: borrowed DBUSDC from the DeepBook margin pool against faucet SUI collateral and placed a 45 SUI bid at 0.55 DBUSDC (operator-seeded testnet liquidity, labelled as such, margin orders expire within 3 days). A real 1 SUI to 0.55 DBUSDC swap and a 0.5 DBUSDC pledge landed on testnet. Demo pledge proof ran in demo test SUI, labelled as such.
 The charity address is the real Lofi Foundation Sui address 0xb1a99b2135e594ed62506352a79362a146dda11398cacb187cb42533b66ce69c, repointed on-chain in the pledge Config. This deployment is testnet, so settled shares are fake test money and no real value reaches the foundation in the demo; on mainnet the same routing would send real funds there.
 Google sign-in, Enoki sponsoring and Gemini grading need their free keys set in env. Without them the API says so and check-ins run in labelled practice mode.
-Uploads are capped at 4MB by the free hosting request limit, and scanned PDF text recognition is capped at 30 pages. The frontend uses the artwork Shay supplied with the design; permission to use Lofi artwork is still open and the team will be asked before treating it as approved. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.
+Uploads are capped at 4MB by the free hosting request limit, and scanned PDF text recognition is capped at 30 pages. Fan-made artwork of Lofi, created for the CLAY III hackathon. Reading checks discourage faking rather than making it impossible: scripted heartbeats and LLM answers remain possible. A direct on-chain settle after the deadline cannot see an off-chain passed check-in, so our API retries pending payouts and refuses to settle while one is pending.
 ```
 
 ## Lead contact
@@ -81,7 +81,7 @@ Contact handle: [Shay to fill]
 ## Logo
 
 ```
-[Shay to supply square JPG or PNG. No Lofi artwork or logo is used without asking the Lofi team first.]
+[Fan-made artwork of Lofi, created for the CLAY III hackathon.]
 ```
 
-Personality: Lofi is the trail companion and check-in host, warm and never shaming, waiting at camp on missed days, holding your place in grace and disputes, climbing camp by camp to the summit. Community: classmates climb shared material as a Yeti expedition, own pledges, progress and vouches. Research and bible in docs/PERSONALITY.md. No Lofi artwork pending team permission.
+Personality: Lofi is the trail companion and check-in host, warm and never shaming, waiting at camp on missed days, holding your place in grace and disputes, climbing camp by camp to the summit. Community: classmates climb shared material as a Yeti expedition, own pledges, progress and vouches. Research and bible in docs/PERSONALITY.md. Fan-made artwork of Lofi, created for the CLAY III hackathon.

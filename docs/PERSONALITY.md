@@ -2,8 +2,7 @@
 
 Tagline, exact: Bet on yourself. Rebuild your reading habit with the Yeti.
 Everywhere else the app says pledge, never bet or gambling. There is no
-LOFI token in this version. No Lofi artwork is used anywhere; words only,
-until the Lofi team gives artwork permission.
+LOFI token in this version. Fan-made artwork of Lofi, created for the CLAY III hackathon.
 
 ## Research, 27 Dec 2026
 
@@ -79,7 +78,7 @@ calm and fair. Invite classmates in, vouching as warmth.
 
 Do not: shame, guilt, streak-threaten, compare readers, rank by money,
 use wallet, gas, token, bet or gambling words in app copy, promise
-returns, claim artwork permission, or make Lofi sound like a bank.
+returns, or make Lofi sound like a bank.
 
 Voice by state, samples (full bank in lib/personality.ts, rotated by
 reader and day so lines do not repeat):

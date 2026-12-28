@@ -82,9 +82,7 @@ comes from the API.
   logo is opt-in only where no companion, climb, avatar or gate mark
   is present; the landing hero, goal-locked and journal screens no
   longer repeat it.
-- Artwork: the supplied hero, logo, mountain and covers are used as
-  Shay gave them. Permission to use Lofi artwork is still open with
-  the Lofi team and is named as a gap below, not assumed.
+- Artwork: Fan-made artwork of Lofi, created for the CLAY III hackathon.
 
 ## PWA, icons, share
 
@@ -125,10 +123,8 @@ every capture). The landing matches the prototype hero at both sizes.
 
 ## Gaps and residuals
 
-- Lofi artwork permission is still open. The supplied art is used as
-  given; ask the team before treating it as approved.
-- The Lofi Foundation address is the real one, repointed on-chain;
-  artwork permission is the remaining Lofi ask.
+- Fan-made artwork of Lofi, created for the CLAY III hackathon.
+- The Lofi Foundation address is the real one, repointed on-chain.
 - Signed-in pledge signing needs the reader's own Google approval in
   the popup; it cannot be exercised headlessly. The Enoki sign-in leg
   itself was proven live on 27 Dec 2026.

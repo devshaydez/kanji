@@ -1,6 +1,6 @@
 /**
  * Lofi personality: one voice everywhere. See docs/PERSONALITY.md.
- * No Lofi artwork is used; this is words only, pending team permission.
+ * Fan-made artwork of Lofi, created for the CLAY III hackathon.
  * User copy never says wallet, gas, token, bet or gambling. The only
  * exception in the product is the exact tagline and the plain disclosure
  * that there is no LOFI token in this version, both outside this bank.

@@ -106,7 +106,7 @@ during pending payout and disputes, and climbs camp by camp to the
 summit badge. Classmates form a Yeti expedition around shared material,
 each with their own pledge, see each other's progress and vouch for
 effort. Personality research, voice bible and copy bank:
-docs/PERSONALITY.md. No Lofi artwork is used pending team permission.
+docs/PERSONALITY.md. Fan-made artwork of Lofi, created for the CLAY III hackathon.
 
 Tests: Move 43 passed (27 pledge, 16 material access). Web/API 128 passed across 14 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
@@ -220,9 +220,7 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
 
 ## Limits, stated plainly
 
-- The frontend uses the artwork Shay supplied with the design. Permission
-  to use Lofi artwork is still open with the Lofi team and must be asked
-  before treating it as approved. There is no LOFI token in this version.
+- Fan-made artwork of Lofi, created for the CLAY III hackathon. There is no LOFI token in this version.
   Every catalogue book has its own cover: ten supplied with the design,
   eight public-domain Project Gutenberg covers.
 - The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet
@@ -300,7 +298,6 @@ script: docs/SUBMISSION.md and docs/DEMO-SCRIPT.md.
   secret is set, and a daily Vercel cron (`/api/cron/deepbook`)
   verifies the quote is still live. Without the secret, refresh
   locally with `FORCE_BID_REFRESH=1` before expiry.
-- Lofi artwork permission is still open; the copy-ready ask is in
-  `docs/LOFI-ASK.md`. The charity address is the real Lofi Foundation
+- Fan-made artwork of Lofi, created for the CLAY III hackathon. The charity address is the real Lofi Foundation
   address, corroborated from the foundation's public posts.
 - Contact: GitHub issues on this repository.

@@ -3,7 +3,7 @@ import type { Goal } from "./store";
 import { graceState } from "./grace";
 import { campName, lofiLine } from "./personality";
 
-/** Product copy and progress model. No Lofi artwork is used anywhere. */
+/** Product copy and progress model. Fan-made artwork of Lofi, created for the CLAY III hackathon. */
 export const TAGLINE = "Bet on yourself. Rebuild your reading habit with the Yeti.";
 export const SUMMIT_BADGE = "Summit badge";
 export const EXPEDITION_KIND = "Yeti expedition";

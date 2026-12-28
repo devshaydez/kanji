@@ -2,14 +2,14 @@
 
 Tagline: "Bet on yourself. Rebuild your reading habit with the Yeti." Inside the app and submission say "pledge", not "bet" or "gambling", apart from that tagline as given.
 
-Shay's supplied screens are wired to this API in the same Next.js app (app/ pages, components/, frontend/ wiring, audit in docs/FRONTEND-AUDIT.md). The supplied artwork is used as given; permission to use Lofi artwork is still open with the Lofi team. This brief plus `client/index.ts` (typed SDK, no UI) is the contract the screens were wired against.
+Shay's supplied screens are wired to this API in the same Next.js app (app/ pages, components/, frontend/ wiring, audit in docs/FRONTEND-AUDIT.md). Fan-made artwork of Lofi, created for the CLAY III hackathon. This brief plus `client/index.ts` (typed SDK, no UI) is the contract the screens were wired against.
 
 ## Copy constraints (hard rules)
 
 - The words gas and token never appear in UI copy, in any case. Wallet is used only for the wallet screen and pill Shay asked for on 28 Dec 2026; Lofi's own lines still never say it.
 - Wherever pledging is shown, say plainly: test money is fake, it has no real value.
 - Check-in screen must disclose: answers are sent to the AI provider to score, and on the free tier the provider may use prompts to improve its service, so no personal details in answers. The API returns this text in `note`; show it.
-- No em dashes in user-facing copy. No Lofi artwork or logo without asking the Lofi team first. Lofi is present as the named reading companion in copy and API state, not as copied artwork. There is no LOFI token.
+- No em dashes in user-facing copy. Fan-made artwork of Lofi, created for the CLAY III hackathon. Lofi is present as the named reading companion in copy and API state. There is no LOFI token.
 - Never claim on-chain, AI-graded, or stored when the API says otherwise. Every such state is labelled in responses (`onChain.onChain` true or false with digest and explorer link, `onChain.note`, `mode`, `legs`, health `configured`). Show those labels. The charity address is the real Lofi Foundation address; always pair it with the testnet note that no real value reaches the foundation in this demo.
 - Leaderboard shows streaks only, never money. Opt-in only.
 
@@ -160,8 +160,7 @@ Seal/Walrus reading journal, and group reading with uploaded material
 (Seal access rule on-chain, OCR for scans, invites, progress, report
 and remove). Still open externally: DeepBook DBUSDC
 liquidity (operator-seeded margin bid, refreshed every 3 days,
-see README), the real Lofi Foundation address, Lofi artwork
-permission, and the demo video. Shay's screens and logo are wired
+see README) and the demo video. Fan-made artwork of Lofi, created for the CLAY III hackathon. Shay's screens and logo are wired
 and live; see docs/FRONTEND-AUDIT.md. Live Google sign-in through Enoki zkLogin is
 proven end to end (27 Dec 2026, address in chain/evidence-api.json
 zkloginProof); wire the same Enoki flow into the screens.
@@ -176,7 +175,6 @@ check-in as campfire conversation, missed day as "Lofi's waiting at
 camp", pending payout and dispute as held place, summit as celebration.
 Tone: warm, patient, quietly funny, never shaming, never comparing
 readers, no gas, token, bet or gambling words outside the exact
-tagline and the no-LOFI-token disclosure. No Lofi artwork until the team
-gives permission; use type, camp names and mountain progress instead.
+tagline and the no-LOFI-token disclosure. Fan-made artwork of Lofi, created for the CLAY III hackathon.
 Expedition screens show classmates' lanterns (progress and vouches),
 never money ranking.

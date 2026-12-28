@@ -30,7 +30,7 @@ export interface CreateGoalInput { bookId?: string; materialId?: string; expedit
 export interface CreateGoalResponse { goal: Goal; disclosure: PledgeDisclosure; tagline: string; txKindBytes: string | null; quote: { quoteOut: number; deepRequired: number } | null; onChain: OnChainLeg & { coinType: string | null; amountRaw: string | null }; configured: ConfigStatus; rules: { cancelWindowHours: number; finalDeadlineDaysAfterGoalEnd: number; demoGraceMinutes: number | null; testMoneyIsFake: boolean } }
 /** No word count: the server derives it from the actual book page. */
 export interface HeartbeatInput { goalId: string; page: number; scrollEnd?: boolean; hidden?: boolean; idleSeconds?: number; action?: "complete" }
-export interface HeartbeatResponse { activeSeconds: number; scrollEnd: boolean; result: { counted: boolean; reason: string; threshold: number } | null; words: number; pagesRead: number; skimmedPages: number[]; streak: number }
+export interface HeartbeatResponse { activeSeconds: number; scrollEnd: boolean; result: { counted: boolean; reason: string; threshold: number }; threshold: number; secondsRemaining: number; counted: boolean; words: number; pagesRead: number; pagesReadList: number[]; skimmedPages: number[]; streak: number }
 export interface StartCheckinResponse { checkin: { id: string; mode: "ai" | "practice"; demo: boolean; questions: string[]; totalQuestions: number }; aiConfigured: boolean; companion: "Lofi the Yeti" | null; note: string }
 export type AnswerResponse =
   | { hint: string }

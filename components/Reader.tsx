@@ -42,8 +42,14 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
   const [activeSeconds, setActiveSeconds] = useState(0);
   const [threshold, setThreshold] = useState(0);
   const [pageCounted, setPageCounted] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  const [tick, setTick] = useState(0);
   const idleSince = useRef(Date.now());
   const scrollEnd = useRef(false);
+  // Last server-confirmed active seconds and when they arrived. The counter
+  // ticks smoothly from there every second and re-syncs on each heartbeat,
+  // instead of jumping in 5 second steps.
+  const syncRef = useRef({ active: 0, at: Date.now() });
   const endMarker = useRef<HTMLDivElement>(null);
   const pageRef = useRef(page);
   pageRef.current = page;
@@ -83,24 +89,25 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
   const beat = useCallback(async (action?: "complete") => {
     const g = goalRef.current;
     if (!g) return null;
+    const sentPage = pageRef.current;
     try {
       const r = await api.heartbeat({
         goalId: g.id,
-        page: pageRef.current,
+        page: sentPage,
         scrollEnd: scrollEnd.current,
         hidden: document.hidden,
         idleSeconds: Math.round((Date.now() - idleSince.current) / 1000),
         ...(action ? { action } : {}),
       });
+      // A slow response for a page already turned past must not reset
+      // the counter on the page now open.
+      if (pageRef.current !== sentPage) return r;
+      syncRef.current = { active: r.activeSeconds, at: Date.now() };
       setActiveSeconds(r.activeSeconds);
+      setThreshold(r.threshold);
       setSkimmed(r.skimmedPages);
-      if (r.result) {
-        setThreshold(r.result.threshold);
-        if (r.result.counted) {
-          setPageCounted(true);
-          setCountedPages((prev) => (prev.includes(pageRef.current) ? prev : [...prev, pageRef.current]));
-        }
-      }
+      if (r.pagesReadList) setCountedPages(r.pagesReadList);
+      if (r.counted) setPageCounted(true);
       return r;
     } catch { return null; }
   }, []);
@@ -108,27 +115,52 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
   // Open the page, then heartbeat every 5 seconds while reading.
   useEffect(() => {
     scrollEnd.current = false;
-    setPageCounted(countedPages.includes(page));
+    setAtEnd(false);
+    setThreshold(0);
     setActiveSeconds(0);
+    syncRef.current = { active: 0, at: Date.now() };
+    idleSince.current = Date.now();
+    setNote("");
     if (goal) void beat();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, goal?.id]);
+  useEffect(() => { setPageCounted(countedPages.includes(page)); }, [countedPages, page]);
   useEffect(() => {
     if (!goal) return;
     const t = setInterval(() => { void beat(); }, 5000);
     return () => clearInterval(t);
   }, [goal, beat]);
+  // Smooth 1 second counter tick between heartbeats. Pauses when the tab
+  // is hidden or the reader has been still past the idle limit, matching
+  // what the server counts.
+  useEffect(() => {
+    if (!goal) return;
+    const t = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [goal]);
+  void tick;
+  const idlePaused = Date.now() - idleSince.current > 120000;
+  const displaySeconds = pageCounted
+    ? Math.max(activeSeconds, threshold)
+    : activeSeconds + (typeof document !== "undefined" && !document.hidden && !idlePaused && !paused
+        ? Math.min(6, (Date.now() - syncRef.current.at) / 1000)
+        : 0);
 
   // Scroll-to-end marker.
   useEffect(() => {
     const el = endMarker.current;
     if (!el) return;
+    if (text === null) return;
     const obs = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) scrollEnd.current = true;
+      if (entries.some((e) => e.isIntersecting) && !scrollEnd.current) {
+        scrollEnd.current = true;
+        setAtEnd(true);
+        void beat();
+      }
     }, { threshold: 0.1 });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [text, page]);
+  }, [text, page, beat]);
 
   useEffect(() => {
     const fit = () => { setPhone(innerWidth < 700); setZoom(Math.min(1.4, (innerWidth - 48) / 720)); };
@@ -150,15 +182,18 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
       else setNote("");
     }
     setContents(false);
-    setPage(to);
     scrollTo(0, 0);
+    setPage(to);
     if (goalRef.current) api.updateGoal(goalRef.current.id, { currentPage: to }).catch(() => {});
   }, [beat, totalPages]);
 
   useEffect(() => {
     const active = () => { idleSince.current = Date.now(); };
     const keys = (e: KeyboardEvent) => { active(); if (e.key === "ArrowRight") void turn(pageRef.current + 1); if (e.key === "ArrowLeft") void turn(pageRef.current - 1); };
-    const hide = () => { if (document.hidden) { void beat(); setPaused("You switched away from this tab."); } };
+    const hide = () => {
+      if (document.hidden) { void beat(); setPaused("You switched away from this tab."); }
+      else { idleSince.current = Date.now(); syncRef.current = { active: syncRef.current.active, at: Date.now() }; void beat(); }
+    };
     const idleTimer = setInterval(() => {
       if (goalRef.current && Date.now() - idleSince.current > 120000) setPaused("You have been still for a while.");
     }, 15000);
@@ -236,16 +271,16 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
         <div id="rfolio">{page}</div>
       </div>
       <footer>
-        <div className="meter"><div id="rbar" style={{ width: `${goal && threshold ? Math.min(1, activeSeconds / threshold) * 100 : pageCounted ? 100 : 0}%` }} /></div>
+        <div className="meter"><div id="rbar" style={{ width: `${goal && threshold ? Math.min(1, displaySeconds / threshold) * 100 : pageCounted ? 100 : 0}%`, transition: "width 1s linear" }} /></div>
         <button onClick={() => void turn(page - 1)}>← Back</button>
-        <span><b>Page {page} of {totalPages || "…"}</b><small>{!goal ? "No pledge on this book" : pageCounted || countedPages.includes(page) ? "✓ Page counted" : threshold ? `${Math.max(0, Math.ceil(threshold - activeSeconds))}s until this page counts` : "Reading time counts as you read"}</small></span>
+        <span><b>Page {page} of {totalPages || "…"}</b><small>{!goal ? "No pledge on this book" : pageCounted || countedPages.includes(page) ? "✓ Page counted" : paused || idlePaused ? "Timer paused" : !threshold ? "Reading time counts as you read" : displaySeconds >= threshold && !atEnd ? "Scroll to the end of the page to count it" : `${Math.max(0, Math.ceil(threshold - displaySeconds))}s until this page counts${atEnd ? "" : ", scroll to the end too"}`}</small></span>
         <button className="go" onClick={() => void turn(page + 1)}>Next page <i>→</i></button>
       </footer>
       {(paused || ready) && goal && milestone && (
         <div id="rover"><div>
           {paused ? (<>
             <h3>Timer paused</h3><p>{paused}</p>
-            <button className="go" onClick={() => { idleSince.current = Date.now(); setPaused(""); }}>Resume <i>→</i></button>
+            <button className="go" onClick={() => { idleSince.current = Date.now(); syncRef.current = { active: activeSeconds, at: Date.now() }; setPaused(""); void beat(); }}>Resume <i>→</i></button>
           </>) : (<>
             <h3>{milestone.index === goal.milestones.length - 1 ? "The summit check-in is ready" : `Camp ${milestone.index + 1} is ready`}</h3>
             <p>You covered {campPages} pages. {dollars(milestone.shareMicro)} of test money is at stake. Test money is fake.</p>

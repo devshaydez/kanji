@@ -24,6 +24,8 @@ describe("page counting", () => {
   it("needs scroll to end", () => { expect(evaluatePage({ activeSeconds: 999, words, scrollEnd: false }).counted).toBe(false); });
   it("rapid flips are rejected", () => { expect(evaluatePage({ activeSeconds: 999, words, scrollEnd: true, flipsLast10s: 3 }).counted).toBe(false); });
   it("hidden page never counts", () => { expect(evaluatePage({ activeSeconds: 999, words, scrollEnd: true, hidden: true }).counted).toBe(false); });
+  it("short page threshold is proportionally short", () => { expect(thresholdSeconds(50)).toBeCloseTo(5.217, 2); });
+  it("long page threshold is 40 percent at 230 wpm", () => { expect(thresholdSeconds(900)).toBeCloseTo(93.91, 2); });
   it("heartbeat caps gaps at 15s", () => { expect(heartbeatDelta(0, 600_000, {})).toBe(15); });
   it("heartbeat ignores hidden and idle over 2 minutes", () => {
     expect(heartbeatDelta(0, 5000, { hidden: true })).toBe(0);

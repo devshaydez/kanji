@@ -63,22 +63,27 @@ export async function POST(req: Request) {
   if (b.scrollEnd) session.scrollEnd = true;
   goal.currentPage = page;
   const flips = session.pageChanges.filter((t) => now - t < 10_000).length;
-  let result: { counted: boolean; reason: string; threshold: number } | null = null;
-  if (b.action === "complete") {
-    result = evaluatePage({ activeSeconds: session.activeSeconds, words: session.words, scrollEnd: session.scrollEnd, flipsLast10s: flips, hidden: Boolean(b.hidden) });
-    state.pageReads.push({ userId: user.id, goalId: goal.id, page, activeSeconds: Math.round(session.activeSeconds), counted: result.counted, at: new Date(now).toISOString() });
-    if (result.counted) {
-      if (!goal.pagesRead.includes(page)) goal.pagesRead.push(page);
-      goal.skimmedPages = goal.skimmedPages.filter((p) => p !== page);
-      const today = new Date(now).toISOString().slice(0, 10);
-      if (user.lastReadDay !== today) {
-        const yesterday = new Date(now - 86400_000).toISOString().slice(0, 10);
-        user.streak = user.lastReadDay === yesterday ? user.streak + 1 : 1;
-        user.lastReadDay = today;
-      }
-      if (goal.pagesRead.length >= goal.totalPages && !user.badges.includes("Finished a book")) user.badges.push("Finished a book");
-    } else if (!goal.skimmedPages.includes(page) && !goal.pagesRead.includes(page)) goal.skimmedPages.push(page);
+  // Evaluate on every heartbeat, not only on page turn: the reader counter
+  // needs this page's threshold from the first beat, and the page counts
+  // the moment time plus scroll-to-end are met while still reading it.
+  const alreadyCounted = goal.pagesRead.includes(page);
+  const result = evaluatePage({ activeSeconds: session.activeSeconds, words: session.words, scrollEnd: session.scrollEnd, flipsLast10s: flips, hidden: Boolean(b.hidden) });
+  if (result.counted && !alreadyCounted) {
+    goal.pagesRead.push(page);
+    goal.skimmedPages = goal.skimmedPages.filter((p) => p !== page);
+    state.pageReads.push({ userId: user.id, goalId: goal.id, page, activeSeconds: Math.round(session.activeSeconds), counted: true, at: new Date(now).toISOString() });
+    const today = new Date(now).toISOString().slice(0, 10);
+    if (user.lastReadDay !== today) {
+      const yesterday = new Date(now - 86400_000).toISOString().slice(0, 10);
+      user.streak = user.lastReadDay === yesterday ? user.streak + 1 : 1;
+      user.lastReadDay = today;
+    }
+    if (goal.pagesRead.length >= goal.totalPages && !user.badges.includes("Finished a book")) user.badges.push("Finished a book");
+  } else if (b.action === "complete" && !result.counted && !alreadyCounted) {
+    state.pageReads.push({ userId: user.id, goalId: goal.id, page, activeSeconds: Math.round(session.activeSeconds), counted: false, at: new Date(now).toISOString() });
+    if (!goal.skimmedPages.includes(page)) goal.skimmedPages.push(page);
   }
+  const counted = alreadyCounted || result.counted;
   await saveState();
-  return json({ activeSeconds: Math.round(session.activeSeconds), scrollEnd: session.scrollEnd, result, words, pagesRead: goal.pagesRead.length, skimmedPages: goal.skimmedPages, streak: user.streak });
+  return json({ activeSeconds: Math.round(session.activeSeconds), scrollEnd: session.scrollEnd, result: { ...result, counted }, threshold: result.threshold, secondsRemaining: counted ? 0 : Math.max(0, Math.ceil(result.threshold - session.activeSeconds)), counted, words, pagesRead: goal.pagesRead.length, pagesReadList: goal.pagesRead, skimmedPages: goal.skimmedPages, streak: user.streak });
 }
