@@ -29,4 +29,4 @@ Modules `kanji::pledge` (generic over coin type T) and `kanji::material` (Materi
 - `mint_badge<T>(pledge, ctx)`, reader only, all milestones passed, no clock argument.
 - `seal_approve_transcript<T>(id: vector<u8>, config, pledge, ctx)` with Seal identity equal to the pledge id hex without 0x, threshold 2.
 
-DBUSDC has 6 decimals; pledge micro units match coin units. The demo deployment uses T as test SUI in mist, labelled demo test money, while signed-in pledges swap SUI to DBUSDC on DeepBook against an operator-seeded margin bid (10 SUI at 0.55, refreshed every 3 days). Switching demo coin type needs no contract change, only env.
+DBUSDC has 6 decimals; pledge micro units match coin units. The demo deployment uses T as test SUI in mist, labelled demo test money, while signed-in pledges swap SUI to DBUSDC on DeepBook against an operator-seeded margin bid (45 SUI at 0.55, refreshed every 3 days). Switching demo coin type needs no contract change, only env.

@@ -1,18 +1,48 @@
+import { after } from "next/server";
+import { Transaction } from "@mysten/sui/transactions";
 import { json, err, body, rateLimit, clientKey } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
-import { demoAddress } from "@/lib/chain";
+import { demoAddress, getBalances, keypairFromEnv, signAndExecute, explorerTx } from "@/lib/chain";
 /**
- * Test money faucet. Funds only the signed-in reader's own address (or
+ * Test money claim. Funds only the signed-in reader's own address (or
  * the server demo account for a demo user), never an arbitrary address
- * supplied in the request, and is limited per account and per
- * connection separately so creating fresh demo users does not reset it.
+ * supplied in the request, limited per account and per connection.
+ *
+ * Instant route first: the operator pool (demo account, pre-funded
+ * from the public faucet) transfers the top-up directly, which lands
+ * in seconds. The public faucet drips about 1 SUI per proof-of-work
+ * request and can take minutes, so it is only the fallback when the
+ * pool runs low, with a plain timeout instead of hanging. After an
+ * instant claim, a background refill drips back into the pool.
+ *
+ * Target about 10.5 test SUI: a $5 pledge needs about 9.3 SUI for
+ * the swap at the seeded 0.55 rate plus 0.5 SUI for the pool fee.
  */
+const TARGET_MIST = 10_500_000_000n;
+const POOL_RESERVE_MIST = 2_000_000_000n;
+const FAUCET_FALLBACK_MS = 50_000;
+
+async function balanceMist(address: string) {
+  try { return BigInt((await getBalances(address)).sui); } catch { return 0n; }
+}
+
+function refillPoolInBackground(poolAddress: string) {
+  after(async () => {
+    try {
+      const { getFaucetHost, requestSuiFromFaucetV3 } = await import("@mysten/sui/faucet");
+      for (let i = 0; i < 3; i++) {
+        await requestSuiFromFaucetV3({ host: getFaucetHost("testnet"), recipient: poolAddress });
+      }
+    } catch { /* pool refills on the next claim or cron; never blocks the reader */ }
+  });
+}
+
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return err("Sign in first", 401);
   const limited =
-    rateLimit("faucet-user", user.id, 3, 3600_000) ||
-    rateLimit("faucet-ip", clientKey(req), 3, 3600_000);
+    rateLimit("faucet-user", user.id, 6, 3600_000) ||
+    rateLimit("faucet-ip", clientKey(req), 12, 3600_000);
   if (limited) return limited;
   const b = await body(req);
   const own = user.demo ? demoAddress() || user.address || "" : user.address || "";
@@ -20,9 +50,67 @@ export async function POST(req: Request) {
     return err("Test money can only be sent to your own account address.", 403);
   const address = own;
   if (!/^0x[0-9a-fA-F]{64}$/.test(address)) return err("No valid testnet address to fund. Sign in with Google or configure the demo account.");
-  try {
-    const { getFaucetHost, requestSuiFromFaucetV3 } = await import("@mysten/sui/faucet");
-    const result = await requestSuiFromFaucetV3({ host: getFaucetHost("testnet"), recipient: address });
-    return json({ ok: true, address, result, note: "Test money requested. It is fake and has no real value." });
-  } catch (e) { return err(`Faucet request failed: ${e instanceof Error ? e.message : "unknown"}`, 502); }
+
+  let balance = await balanceMist(address);
+  const sui = (mist: bigint) => (Number(mist) / 1e9).toFixed(2);
+  if (balance >= TARGET_MIST) {
+    return json({
+      ok: true, address, attempts: 0, balanceMist: balance.toString(), instant: true,
+      note: `You already have ${sui(balance)} test SUI, enough for a $5 pledge. Test money is fake and has no real value.`,
+    });
+  }
+  const needed = TARGET_MIST - balance;
+
+  // Instant operator transfer when the pool can cover it.
+  const pool = keypairFromEnv("DEMO_ACCOUNT_SECRET_KEY");
+  if (pool && pool.toSuiAddress().toLowerCase() !== address.toLowerCase()) {
+    const poolBalance = await balanceMist(pool.toSuiAddress());
+    if (poolBalance >= needed + POOL_RESERVE_MIST) {
+      try {
+        const tx = new Transaction();
+        const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(needed)]);
+        tx.transferObjects([coin], address);
+        const sent = await signAndExecute(tx, pool);
+        balance = await balanceMist(address);
+        refillPoolInBackground(pool.toSuiAddress());
+        return json({
+          ok: true, address, attempts: 1, instant: true,
+          balanceMist: balance.toString(), digest: sent.digest, explorer: explorerTx(sent.digest),
+          note: `Test funds claimed: ${sui(balance)} test SUI, enough for a $5 pledge. Test money is fake and has no real value.`,
+        });
+      } catch { /* fall through to the public faucet */ }
+    }
+  }
+
+  // Fallback: public faucet, bounded so the reader is never left hanging.
+  const { getFaucetHost, requestSuiFromFaucetV3 } = await import("@mysten/sui/faucet");
+  const started = Date.now();
+  let attempts = 0;
+  let lastError = "";
+  while (balance < TARGET_MIST && Date.now() - started < FAUCET_FALLBACK_MS) {
+    attempts++;
+    try {
+      await Promise.race([
+        requestSuiFromFaucetV3({ host: getFaucetHost("testnet"), recipient: address }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("faucet timed out")), FAUCET_FALLBACK_MS - (Date.now() - started))),
+      ]);
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : "unknown";
+      break;
+    }
+    balance = await balanceMist(address);
+  }
+  if (balance >= TARGET_MIST) {
+    return json({
+      ok: true, address, attempts, balanceMist: balance.toString(),
+      note: `Test funds claimed: ${sui(balance)} test SUI, enough for a $5 pledge. Test money is fake and has no real value.`,
+    });
+  }
+  if (balance > 0n) {
+    return json({
+      ok: true, address, attempts, balanceMist: balance.toString(), partial: true,
+      note: `You have ${sui(balance)} test SUI so far. The test money pool is refilling, so tap Claim test funds again in a minute to top up to about 10.5. Test money is fake.`,
+    });
+  }
+  return err(`Claiming did not work just now (${lastError || "faucet unavailable"}). Try again in a minute. No money was taken.`, 502);
 }

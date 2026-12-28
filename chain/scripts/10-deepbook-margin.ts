@@ -40,7 +40,7 @@ async function fund(role: 'deployer' | 'reader', targetMist: bigint) {
   const host = getFaucetHost('testnet');
   let bal = await balanceOf(client, keys[role].address);
   let attempts = 0;
-  while (bal < targetMist && attempts < 8) {
+  while (bal < targetMist && attempts < 40) {
     attempts++;
     try {
       const r = await requestSuiFromFaucetV3({ host, recipient: keys[role].address });
@@ -60,8 +60,8 @@ async function fund(role: 'deployer' | 'reader', targetMist: bigint) {
 
 const forceRefresh = process.env.FORCE_BID_REFRESH === '1';
 const out: Record<string, any> = { at: new Date().toISOString(), note: 'Operator-seeded testnet liquidity: DBUSDC borrowed from DeepBook margin pool against faucet SUI collateral. Not organic market liquidity.' };
-// A fresh bid deposits 4 SUI collateral, so fund past that plus gas.
-await fund('deployer', forceRefresh ? 6_000_000_000n : 2_000_000_000n);
+// A fresh bid deposits 12 SUI collateral, so fund past that plus gas.
+await fund('deployer', forceRefresh ? 14_000_000_000n : 2_000_000_000n);
 await fund('reader', 2_000_000_000n);
 
 const dbDeployer = new DeepBookClient({ client: client as never, address: keys.deployer.address, network: 'testnet' });
@@ -81,16 +81,17 @@ if (existingBid) {
   console.log('force refresh: placing fresh bid, previous bid kept in evidence');
 }
 
-// Margin manager: deposit 4 SUI, borrow 5.51 DBUSDC, bid 10 SUI @ 0.55.
+// Margin manager: deposit 12 SUI, borrow 25.5 DBUSDC, bid 45 SUI @ 0.55.
+// 45 SUI depth fills a $20 pledge (needs about 36.4 SUI at 0.55) alone.
 const tx = new Transaction();
 const { manager, initializer } = tx.add(dbDeployer.marginManager.newMarginManagerWithInitializer('SUI_DBUSDC'));
-tx.add(dbDeployer.marginManager.depositDuringInitialization({ manager, poolKey: 'SUI_DBUSDC', coinType: 'SUI', amount: 4 }));
+tx.add(dbDeployer.marginManager.depositDuringInitialization({ manager, poolKey: 'SUI_DBUSDC', coinType: 'SUI', amount: 12 }));
 tx.add(mm.borrowQuote({
   package: MARGIN_PKG,
   arguments: {
     self: manager, registry: MARGIN_REG, quoteMarginPool: DBUSDC_MP,
     baseOracle: testnetCoins.SUI.priceInfoObjectId, quoteOracle: testnetCoins.DBUSDC.priceInfoObjectId,
-    pool: POOL, loanAmount: 5_510_000n,
+    pool: POOL, loanAmount: 25_500_000n,
   },
   typeArguments: TYPES,
 }));
@@ -101,18 +102,22 @@ tx.add(pp.placeLimitOrderV2({
     baseMarginPool: SUI_MP, quoteMarginPool: DBUSDC_MP,
     baseOracle: testnetCoins.SUI.priceInfoObjectId, quoteOracle: testnetCoins.DBUSDC.priceInfoObjectId,
     clientOrderId: BigInt(Date.now()), orderType: 0, selfMatchingOption: 0,
-    price: 550_000n, quantity: 10_000_000_000n, isBid: true, payWithDeep: false,
+    price: 550_000n, quantity: 45_000_000_000n, isBid: true, payWithDeep: false,
     expireTimestamp: 1844674407370955161n,
   },
   typeArguments: TYPES,
 }));
 tx.add(dbDeployer.marginManager.shareMarginManager('SUI_DBUSDC', manager, initializer));
-const bidTxr = await execTx(client, deployer, tx, 'margin borrow 5.51 DBUSDC + bid 10 SUI @0.55');
-out.bid = { digest: bidTxr.digest, explorer: explorerTx(bidTxr.digest), collateralSui: 4, borrowedDbusdc: 5.51, bidPrice: 0.55, bidQuantitySui: 10 };
+const bidTxr = await execTx(client, deployer, tx, 'margin borrow 25.5 DBUSDC + bid 45 SUI @0.55');
+out.bid = { digest: bidTxr.digest, explorer: explorerTx(bidTxr.digest), collateralSui: 12, borrowedDbusdc: 25.5, bidPrice: 0.55, bidQuantitySui: 45 };
 out.marginManager = createdObjects(bidTxr).find((o: any) => /MarginManager/.test(o.type ?? ''))?.objectId ?? null;
 console.log('bid landed', out.bid, 'manager', out.marginManager);
 
 out.quoteAfter = await dbDeployer.getQuantityOut('SUI_DBUSDC', 1, 0);
+out.depthQuote45 = await dbDeployer.getQuantityOut('SUI_DBUSDC', 45, 0);
+out.depthQuote20Dollar = await dbDeployer.getQuantityOut('SUI_DBUSDC', 36.37, 0);
+console.log('depth quote sell 45 SUI', out.depthQuote45);
+if (!(out.depthQuote45.quoteOut >= 24.75)) throw new Error(`depth below 45 SUI: ${JSON.stringify(out.depthQuote45)}`);
 console.log('quote after (sell 1 SUI)', out.quoteAfter);
 if (!out.quoteAfter.quoteOut || out.quoteAfter.quoteOut <= 0) throw new Error('quote still zero after bid');
 saveEvidence({ deepbookMargin: out });

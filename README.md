@@ -227,18 +227,20 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   eight public-domain Project Gutenberg covers.
 - The DeepBook SUI_DBUSDC test pool had no bids and DBUSDC has no faucet
   (the token-request form is closed). We seeded liquidity ourselves:
-  borrowed 5.51 DBUSDC from the DeepBook margin pool against 4 faucet SUI
-  collateral and placed a bid of 10 SUI at 0.55 DBUSDC, refreshed
-  27 Dec 2026
-  (https://suiscan.xyz/testnet/tx/6CJst9jhdswe2EDC8SmF2e3sxb4fRdHQxZohXkwxB5Tb).
-  This is operator-seeded testnet liquidity, not organic market liquidity.
-  Margin orders expire within 3 days, so the bid must be refreshed by
-  30 Dec 2026 (chain/scripts/10-deepbook-margin.ts with
-  FORCE_BID_REFRESH=1 while a bid is still live). A real 1 SUI to
-  0.55 DBUSDC swap then landed
-  (https://suiscan.xyz/testnet/tx/CnHmqEX6VeDp6prsxpedfSY7ncTgxVXAm7L9aogmEV6P)
+  borrowed 25.5 DBUSDC from the DeepBook margin pool against 12 faucet SUI
+  collateral and placed a bid of 45 SUI at 0.55 DBUSDC on 28 Dec 2026
+  (https://suiscan.xyz/testnet/tx/4D4ifMfbuu3nUKuNjKXGEYu2dcFpnDNn7RbjWtv3THDr),
+  so a $20 pledge (about 36.4 SUI at the seeded rate) fills; selling
+  45 SUI quotes 24.75 DBUSDC. This is operator-seeded testnet liquidity,
+  not organic market liquidity. Margin orders expire within 3 days, so
+  the bid refreshes every 2 days in CI (chain/scripts/10-deepbook-margin.ts
+  with FORCE_BID_REFRESH=1). A real 1 SUI to 0.55 DBUSDC swap then landed
+  (https://suiscan.xyz/testnet/tx/FRVdE2E9CS1p12x3ghCgggyR134hMFr85cyMxmVDweSE)
   and a 0.5 DBUSDC pledge was created from it
-  (https://suiscan.xyz/testnet/tx/DGmJpswJ7DWrBPXYZaVogGg2cGkEvJFrfyRzV5parApq).
+  (https://suiscan.xyz/testnet/tx/HFRfg7n4Ljes86zoPxg3A3dPahStj2N1Uq8E6sqpFRZt).
+  Claim test funds tops a reader up to about 10.5 test SUI in seconds
+  from a pre-funded operator pool, refilled from the public faucet on a
+  schedule, enough for a $5 pledge in one tap.
   The swap builder stays quote-first with minimum output and refuses
   plainly, taking no money, if the bid lapses. The taker side needs a
   small DEEP pool fee, bought inside the pledge transaction when the

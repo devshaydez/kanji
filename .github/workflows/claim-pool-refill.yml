@@ -1,0 +1,18 @@
+name: Claim pool refill
+# Keep the operator claim pool topped up so Claim test funds is an
+# instant transfer, not a slow public-faucet drip in the reader path.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch: {}
+jobs:
+  refill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx chain/scripts/15-refill-pool.ts
