@@ -70,14 +70,45 @@ export interface SignedTx { digest: string; explorer: string; pledgeId: string |
  */
 export async function sponsorSignExecute(txKindBytes: string): Promise<SignedTx> {
   const { provider: p, account: acc } = await connect();
-  const sponsored = await api.sponsorTx(txKindBytes, acc.address);
   const { Transaction } = await import("@mysten/sui/transactions");
-  const { signature } = await p.features["sui:signTransaction"].signTransaction({
-    transaction: Transaction.from(sponsored.bytes),
-    account: acc,
-    chain: "sui:testnet",
-  });
-  const executed = await api.executeTx(sponsored.digest, signature);
+  let executed: { digest: string; explorer: string };
+  let sponsored: { bytes: string; digest: string } | null = null;
+  try {
+    sponsored = await api.sponsorTx(txKindBytes, acc.address);
+  } catch {
+    sponsored = null; // fall through to self-paid below
+  }
+  if (sponsored) {
+    const { signature } = await p.features["sui:signTransaction"].signTransaction({
+      transaction: Transaction.from(sponsored.bytes),
+      account: acc,
+      chain: "sui:testnet",
+    });
+    executed = await api.executeTx(sponsored.digest, signature);
+  } else {
+    // Sponsoring unavailable: the reader pays the tiny testnet fee from
+    // their own claimed test SUI, so a pledge never blocks on Enoki.
+    const { SuiGrpcClient } = await import("@mysten/sui/grpc");
+    const client = new SuiGrpcClient({ network: "testnet", baseUrl: "https://fullnode.testnet.sui.io:443" });
+    const tx = Transaction.fromKind(txKindBytes);
+    tx.setSender(acc.address);
+    const bytes = await tx.build({ client: client as never });
+    const { signature } = await p.features["sui:signTransaction"].signTransaction({
+      transaction: Transaction.from(bytes),
+      account: acc,
+      chain: "sui:testnet",
+    });
+    const result: any = await client.executeTransaction({
+      transaction: bytes,
+      signatures: [signature],
+      include: { effects: true },
+    } as never);
+    const txr = result?.Transaction ?? result?.FailedTransaction;
+    if (!txr?.digest || txr?.status?.success === false) {
+      throw new Error("Your pledge did not go through. No money was taken. Claim test funds and try again.");
+    }
+    executed = { digest: txr.digest, explorer: `https://suiscan.xyz/testnet/tx/${txr.digest}` };
+  }
   let pledgeId: string | null = null;
   try {
     const { SuiGrpcClient } = await import("@mysten/sui/grpc");

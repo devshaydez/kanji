@@ -103,6 +103,11 @@ describe("pledge transaction builders", () => {
     const targets = allowedMoveCallTargets();
     expect(targets).toContain(`${packageId()}::pledge::create_pledge`);
     expect(targets.some((t) => t.endsWith("::pool::swap_exact_base_for_quote"))).toBe(true);
+    // DEEP pool fee is bought in the same PTB, and the reader's own
+    // address balance resolves through framework coin calls.
+    expect(targets.some((t) => t.endsWith("::pool::swap_exact_quote_for_base"))).toBe(true);
+    for (const fn of ["redeem_funds", "send_funds", "zero"])
+      expect(targets).toContain(`0x2::coin::${fn}`);
     expect(targets.some((t) => t.includes("::kanji::"))).toBe(false);
   });
 });

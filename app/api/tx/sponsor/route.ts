@@ -22,5 +22,9 @@ export async function POST(req: Request) {
       allowedAddresses: [sender], allowedMoveCallTargets: targets,
     });
     return json({ bytes: sponsored.bytes, digest: sponsored.digest });
-  } catch (e) { return err(`Sponsoring failed: ${e instanceof Error ? e.message : "unknown"}`, 502); }
+  } catch {
+    // Plain copy only. The client falls back to paying its own testnet
+    // fee from the reader's claimed test SUI, so this never blocks a pledge.
+    return err("Fee sponsoring is unavailable right now. No money was taken.", 502);
+  }
 }

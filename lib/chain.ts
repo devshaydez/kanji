@@ -226,7 +226,10 @@ export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx
   } else {
     // Balance is held without one large coin object. Resolve the exact
     // amount from the sender's own balance at build time.
-    sourceCoin = tx.add(coinWithBalance({ type: SUI_TYPE, balance: totalMist }));
+    // Never the gas coin: under Enoki sponsorship that is the sponsor's
+    // coin, and Enoki rejects the transaction. Draw from the reader's
+    // own coins and address balance instead.
+    sourceCoin = tx.add(coinWithBalance({ type: SUI_TYPE, balance: totalMist, useGasCoin: false }));
   }
   let baseCoin = sourceCoin;
   const leftovers: unknown[] = [];
@@ -247,7 +250,10 @@ export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx
       }),
     );
     deepCoin = deepBaseOut;
-    leftovers.push(deepQuoteOut, deepDeepOut);
+    // sourceCoin is split into exactly the two swap amounts, so its
+    // zero remainder must still be consumed or the PTB aborts with
+    // UnusedValueWithoutDrop.
+    leftovers.push(sourceCoin, deepQuoteOut, deepDeepOut);
   } else if (deepCoinId) {
     [deepCoin] = tx.splitCoins(tx.object(deepCoinId), [tx.pure.u64(deepRaw)]);
   }
@@ -655,7 +661,14 @@ export function allowedMoveCallTargets(): string[] {
     "seal_approve_transcript",
     "seal_approve_journal",
   ].map((fn) => `${packageId()}::pledge::${fn}`);
+  // Both swap directions: base for quote is the pledge conversion,
+  // quote for base buys the small DEEP pool fee inside the same PTB.
   targets.push(`${deepbookPackageId()}::pool::swap_exact_base_for_quote`);
+  targets.push(`${deepbookPackageId()}::pool::swap_exact_quote_for_base`);
+  // coinWithBalance(useGasCoin: false) resolves the reader's own
+  // address balance through these framework calls.
+  for (const fn of ["redeem_funds", "send_funds", "zero"])
+    targets.push(`0x2::coin::${fn}`);
   for (const fn of ["create_material","add_member_operator","remove_member_operator","report_material","remove_material_operator","restore_material_operator","seal_approve_material"])
     targets.push(`${packageId()}::material::${fn}`);
   return targets;
