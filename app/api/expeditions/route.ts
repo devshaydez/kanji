@@ -12,6 +12,12 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await currentUser();
   const state = await getState();
+  // Clear repeated test expeditions created by e2e/demo runs.
+  let pruned = false;
+  for (const c of state.clubs) {
+    if (!c.removed && /^(Summit crew|Class climbers)( Yeti expedition)?$/.test(c.name)) { c.removed = true; pruned = true; }
+  }
+  if (pruned) await saveState();
   return json({
     kind: EXPEDITION_KIND,
     vouchNote: VOUCH_NOTE,

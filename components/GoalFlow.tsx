@@ -183,7 +183,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
           pagesCounted={0}
           totalPages={pages}
           preview
-          statusLine={`${sessionsNeeded} sessions at ${perSession} pages, ${days.length} reading day${days.length === 1 ? "" : "s"} a week, ${milestoneCount} checkpoints across ${pages} pages. At this pace you finish around ${fmt(new Date(`${suggested}T12:00`))}.`}
+          statusLine={`${sessionsNeeded} session${sessionsNeeded===1?"":"s"} at ${perSession} pages, ${days.length} reading day${days.length === 1 ? "" : "s"} a week, ${milestoneCount} checkpoints across ${pages} pages. At this pace you finish around ${fmt(new Date(`${suggested}T12:00`))}.`}
         />
         <div className="acts"><button className="go" disabled={!days.length} onClick={() => setStep("amount")}>Next <i>→</i></button></div>
       </>)}

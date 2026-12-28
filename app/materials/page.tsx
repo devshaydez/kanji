@@ -94,11 +94,11 @@ export default function Materials() {
         <p>Uploads are stored encrypted. Only you, and members of a group you share with, can open them.</p>
         <label className="agree"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> {rightsText}</label>
         <label className="pick">{busy ? "Working…" : agree ? "Choose a PDF, EPUB, DOCX or text file" : "Tick the box to upload"}
-          <input type="file" accept=".pdf,.epub,.docx,.txt,.md" hidden disabled={!agree || busy} onChange={(e) => void choose(e.target.files?.[0])} /></label>
+          <input type="file" accept=".pdf,.epub,.docx,.txt,.md" hidden disabled={!agree || busy} onChange={(e) => { const f=e.target.files?.[0]; e.target.value=""; void choose(f); }} /></label>
         {limits && <p>Up to {Math.floor(limits.maxUploadBytes / 1024 / 1024)}MB per file. Scanned PDFs are read with text recognition up to {limits.ocrMaxPages} pages.</p>}
         <p role="status">{status}</p>
         {list === null ? <p>Loading your materials…</p> : list.map((m) => (
-          <div className="row" key={m.id}>
+          <div className="row matrow" key={m.id}>
             <span><b>{m.title}</b>{bookLengthShort(m.totalPages, positive(m.totalWords) ? positive(m.totalWords) / 230 : 0) ? ` · ${bookLengthShort(m.totalPages, positive(m.totalWords) ? positive(m.totalWords) / 230 : 0)}` : ""}{m.isOwner ? "" : " · shared with you"}{m.status !== "active" ? ` · ${m.status}` : ""}
               {m.ocrNote && <><br /><small>{m.ocrNote}</small></>}
               <br /><small>{m.storage}</small></span>

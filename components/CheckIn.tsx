@@ -29,6 +29,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
   const [checkin, setCheckin] = useState<StartCheckinResponse | null>(null);
   const [question, setQuestion] = useState("");
   const [n, setN] = useState(0);
+  const [total, setTotal] = useState(3);
   const [answer, setAnswer] = useState("");
   const [status, setStatus] = useState("");
   const [voice, setVoice] = useState(false);
@@ -75,6 +76,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
       const started = await api.startCheckin(goalId, milestoneIndex ?? milestone?.index ?? 0);
       setCheckin(started);
       setQuestion(started.checkin.questions[0] ?? "");
+      setTotal(started.checkin.totalQuestions);
       setN(0);
       setAnswer("");
       setTranscript("");
@@ -108,6 +110,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
     if ("nextQuestion" in r) {
       setQuestion(r.nextQuestion);
       setN(r.answered);
+      setTotal(r.totalQuestions);
       setAnswer("");
       setLeft(perQuestion);
       setStatus(r.borderline ? (r.note ?? "Close call. Lofi has one more question for you.") : "");
@@ -156,6 +159,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
           if ("nextQuestion" in r) {
             setQuestion(r.nextQuestion);
             setN(r.answered);
+            setTotal(r.totalQuestions);
             setLeft(perQuestion);
             setStatus(r.followUp ? "Lofi is following up on what you said." : "");
             setStep("ask");
@@ -278,7 +282,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
         <p role="status">{status}</p>
       </>)}
       {step === "ask" && checkin && (<>
-        <p>Question {n + 1} of {checkin.checkin.totalQuestions} · <b>{clock(left)}</b></p>{face}<h4>{question}</h4>
+        <p>Question {n + 1} of {Math.max(total, n + 1)} · <b>{clock(left)}</b></p>{face}<h4>{question}</h4>
         {checkin.checkin.mode === "practice" && <p>Practice mode: Lofi is not grading this.</p>}
         <p role="status">{status}</p>
         {transcript && <p>Lofi heard: “{transcript}”</p>}

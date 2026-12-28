@@ -159,7 +159,9 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
       form.set("file", file, file.name || "material");
       if (opts.title) form.set("title", opts.title);
       form.set("rightsConfirmation", String(opts.rightsConfirmation));
-      const r = await doFetch(`${base}/api/materials`, { method: "POST", credentials: "include", body: form });
+      let r: Response;
+      try { r = await doFetch(`${base}/api/materials`, { method: "POST", credentials: "include", body: form, signal: AbortSignal.timeout(120000) }); }
+      catch { throw new KanjiApiError("That upload took too long and was stopped. Try a smaller file, or the same file again.", 408, {}); }
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new KanjiApiError((data as { error?: string }).error || `Request failed (${r.status})`, r.status, data);
       return data as { material: Material; note: string };
