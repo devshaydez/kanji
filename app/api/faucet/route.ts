@@ -23,7 +23,10 @@ import { demoAddress, getBalances, keypairFromEnv, signAndExecute, explorerTx } 
  */
 const CLAIM_MIST = 10_500_000_000n;
 const POOL_RESERVE_MIST = 2_000_000_000n;
-const FAUCET_FALLBACK_MS = 50_000;
+// Refill long before the pool can run low: target 200 test SUI
+// (about 19 full claims), topped up hourly by parallel refill jobs
+// and in the background after every claim below target.
+const POOL_ABUNDANT_MIST = 200_000_000_000n;
 
 async function balanceMist(address: string) {
   try { return BigInt((await getBalances(address)).sui); } catch { return 0n; }
@@ -33,7 +36,7 @@ function refillPoolInBackground(poolAddress: string) {
   after(async () => {
     try {
       const { getFaucetHost, requestSuiFromFaucetV3 } = await import("@mysten/sui/faucet");
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 10; i++) {
         await requestSuiFromFaucetV3({ host: getFaucetHost("testnet"), recipient: poolAddress });
       }
     } catch { /* pool refills on the next claim or cron; never blocks the reader */ }
@@ -66,6 +69,7 @@ export async function POST(req: Request) {
     const poolBalance = await balanceMist(pool.toSuiAddress());
     // Full claim when the pool covers it, otherwise whatever is above
     // the reserve right now, instantly, rather than a slow faucet wait.
+    if (poolBalance < POOL_ABUNDANT_MIST) refillPoolInBackground(pool.toSuiAddress());
     const sendable = poolBalance > POOL_RESERVE_MIST
       ? (poolBalance - POOL_RESERVE_MIST < needed ? poolBalance - POOL_RESERVE_MIST : needed)
       : 0n;
@@ -76,7 +80,6 @@ export async function POST(req: Request) {
         tx.transferObjects([coin], address);
         const sent = await signAndExecute(tx, pool);
         balance = await balanceMist(address);
-        refillPoolInBackground(pool.toSuiAddress());
         return json({
           ok: true, address, attempts: 1, instant: true,
           balanceMist: balance.toString(), digest: sent.digest, explorer: explorerTx(sent.digest),
@@ -89,36 +92,10 @@ export async function POST(req: Request) {
     }
   }
 
-  // Fallback: public faucet, bounded so the reader is never left hanging.
-  const { getFaucetHost, requestSuiFromFaucetV3 } = await import("@mysten/sui/faucet");
-  const started = Date.now();
-  let attempts = 0;
-  let lastError = "";
-  while (balance < target && Date.now() - started < FAUCET_FALLBACK_MS) {
-    attempts++;
-    try {
-      await Promise.race([
-        requestSuiFromFaucetV3({ host: getFaucetHost("testnet"), recipient: address }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("faucet timed out")), FAUCET_FALLBACK_MS - (Date.now() - started))),
-      ]);
-    } catch (e) {
-      lastError = e instanceof Error ? e.message : "unknown";
-      break;
-    }
-    balance = await balanceMist(address);
-  }
-  balance = await balanceMist(address);
-  if (balance >= target) {
-    return json({
-      ok: true, address, attempts, balanceMist: balance.toString(),
-      note: `Test funds claimed: added about ${sui(balance - startBalance)} test SUI. You now have ${sui(balance)} test SUI. Claim again any time to add more. Test money is fake and has no real value.`,
-    });
-  }
-  if (balance > startBalance) {
-    return json({
-      ok: true, address, attempts, balanceMist: balance.toString(), partial: true,
-      note: `You have ${sui(balance)} test SUI so far. The test money pool is refilling, so tap Claim test funds again in a minute to add more. Test money is fake.`,
-    });
-  }
-  return err(`Claiming did not work just now (${lastError || "faucet unavailable"}). Try again in a minute. No money was taken.`, 502);
+  // No slow public-faucet wait in the reader path: it drips about
+  // 1 SUI per proof-of-work request and left readers hanging on a
+  // timeout. Refill runs in the background and on the hourly
+  // parallel refill jobs; the reader gets a fast plain answer.
+  if (pool) refillPoolInBackground(pool.toSuiAddress());
+  return err("The test money pool is refilling right now. Tap Claim test funds again in a minute. No money was taken. Test money is fake.", 503);
 }

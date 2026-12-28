@@ -10,6 +10,10 @@ describe("claim floor, no ceiling", () => {
     expect(faucet).toContain("const target = startBalance + CLAIM_MIST");
     expect(faucet).not.toContain("TARGET_MIST");
     expect(faucet).not.toContain("enough for a $5 pledge");
+    // Pool stays abundant and the reader never waits on the faucet.
+    expect(faucet).toContain("const POOL_ABUNDANT_MIST = 200_000_000_000n");
+    expect(faucet).not.toContain("FAUCET_FALLBACK_MS");
+    expect(faucet).toContain("refilling right now");
   });
   it("pledge amounts have no artificial cap", () => {
     for (const p of ["app/api/goals/route.ts", "app/api/expeditions/route.ts"]) {

@@ -1,13 +1,19 @@
 name: Claim pool refill
-# Keep the operator claim pool topped up so Claim test funds is an
-# instant transfer, not a slow public-faucet drip in the reader path.
+# Keep the operator claim pool abundant (target 200 test SUI, about
+# 19 full claims) so Claim test funds is always an instant transfer,
+# never a slow public-faucet drip in the reader path. Faucet proof
+# of work is slow per runner, so refill in parallel every hour.
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "7 * * * *"
   workflow_dispatch: {}
 jobs:
   refill:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

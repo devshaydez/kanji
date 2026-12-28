@@ -7,12 +7,12 @@ import { makeClient, balanceOf } from './common.js';
 
 const POOL = process.env.DEMO_POOL_ADDRESS
   ?? '0x73f2677da0db9e33b0cb78f0001be5bd992960559fccac5f520d119ebb2f162e';
-const TARGET = 60_000_000_000n;
+const TARGET = 200_000_000_000n;
 const client = makeClient();
 let balance = await balanceOf(client, POOL);
 console.log('pool balance', balance.toString());
 let attempts = 0;
-while (balance < TARGET && attempts < 30) {
+while (balance < TARGET && attempts < 15) {
   attempts++;
   try {
     const r = await requestSuiFromFaucetV3({ host: getFaucetHost('testnet'), recipient: POOL });
