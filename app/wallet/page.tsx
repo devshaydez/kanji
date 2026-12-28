@@ -31,7 +31,7 @@ export default function WalletPage() {
 
   const claim = async () => {
     setClaiming(true);
-    setClaimNote("Claiming test funds, topping you up to about 10.5 test SUI, enough for a $5 pledge.");
+    setClaimNote("Claiming test funds: adding about 10.5 test SUI, about $5 worth, on top of your balance.");
     try {
       const r = await api.faucet();
       setClaimNote(String(r.note ?? "Test funds claimed."));

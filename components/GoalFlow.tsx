@@ -29,7 +29,7 @@ export interface GoalFlowProps {
   materialTitle?: string;
   materialPages?: number;
   expeditionId?: string;
-  presetAmount?: 5 | 10 | 20;
+  presetAmount?: number;
   onRead?: (goalId: string) => void;
 }
 
@@ -41,7 +41,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
   const [perSession, setPerSession] = useState(15);
   const [days, setDays] = useState(["Mon", "Wed", "Fri"]);
   const [chosen, setChosen] = useState("");
-  const [amount, setAmount] = useState<5 | 10 | 20>(presetAmount ?? 10);
+  const [amount, setAmount] = useState<number>(presetAmount ?? 10);
   const [demoMinutes, setDemoMinutes] = useState(30);
   const [checkpointChoice, setCheckpointChoice] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
@@ -166,8 +166,10 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
       </>)}
       {step === "amount" && (<>
         <h3>How much will you lock?</h3>
-        <p>Fixed pledge choices in test dollars. Test money is fake, it has no real value.</p>
-        <div className="chips">{([5, 10, 20] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
+        <p>Pledge any amount in test dollars. Test money is fake, it has no real value.</p>
+        <div className="chips">{([5, 10, 20, 50] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
+        <label>Or your own amount in test dollars <input type="number" min={1} step={1} value={amount} onChange={(e) => setAmount(Math.max(0, Number(e.target.value) || 0))} aria-label="Pledge amount in test dollars" /></label>
+        <p>No maximum. If the test pool cannot fill your amount, you are told plainly and no money is taken.</p>
         <p>${(amount / milestoneCount).toFixed(2)} comes back at each of the {milestoneCount} checkpoints you pass.</p>
         <Climb
           pages={pages}
@@ -182,7 +184,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         {disclosure && <p>{disclosure.text}</p>}
         {disclosure && <p>Unpassed shares route to the Lofi Foundation address {disclosure.charityAddress}. Testnet money is fake, so no real value reaches the foundation in this demo.</p>}
         <div className="acts">
-          <button className="go" onClick={() => setStep("review")}>Next <i>→</i></button>
+          <button className="go" disabled={!(amount > 0)} onClick={() => setStep("review")}>Next <i>→</i></button>
           <button onClick={() => setStep("setup")}>Back</button>
         </div>
       </>)}

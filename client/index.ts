@@ -20,7 +20,7 @@ export interface Milestone { index: number; startPage: number; endPage: number; 
 export interface MountainState { companion: "Lofi the Yeti"; campsReached: number; totalCamps: number; heightPercent: number; trailPercent: number; pagesCounted: number; totalPages: number; currentMilestoneIndex: number | null; currentCampPagesCounted: number; currentCampPages: number; stage: "base-camp" | "climbing" | "summit"; label: string; pendingPayoutCamps: number; summitBadge: string; summitReached: boolean; campName: string; lofiLine: string }
 export interface PledgeDisclosure { showBeforePledge: true; testMoneyIsFake: true; unfinishedSharesGoTo: "Lofi Foundation"; charityAddress: string; charityIsPlaceholder: boolean; noLofiToken: true; text: string }
 export interface Goal { id: string; userId: string; bookId: string; bookTitle: string; totalPages: number; pledgeMicro: number; milestones: Milestone[]; createdAt: string; goalEnd: string; finalDeadline: string; status: string; demo: boolean; onChain: { onChain?: boolean; pledgeId?: string; digest?: string; explorer?: string; coinType?: string; amountRaw?: string; cancelDigest?: string; settleDigest?: string; badgeId?: string; badgeDigest?: string; note: string }; returnedMicro: number; charityMicro: number; pagesRead: number[]; skimmedPages: number[]; bookmarks: number[]; currentPage: number; mountain?: MountainState; disclosure?: PledgeDisclosure; pendingPayoutMicro?: number; grace?: GraceState; expeditionId?: string; materialId?: string }
-export interface CreateGoalInput { bookId?: string; materialId?: string; expeditionId?: string; pledgeDollars: 5 | 10 | 20; milestoneCount?: number; days?: number; demo?: boolean; demoMinutes?: number; demoGraceMinutes?: number; suiForSwap?: number }
+export interface CreateGoalInput { bookId?: string; materialId?: string; expeditionId?: string; pledgeDollars: number; milestoneCount?: number; days?: number; demo?: boolean; demoMinutes?: number; demoGraceMinutes?: number; suiForSwap?: number }
 /**
  * Demo goals may already be on testnet (onChain.onChain true, with pledge
  * id and digest). Signed-in goals return txKindBytes to sponsor and sign.
@@ -140,7 +140,7 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
       call<{ dispute: Dispute }>(`/api/disputes/${disputeId}`, { method: "PATCH", body: JSON.stringify({ digest }) }),
     expeditions: () => call<{ kind: "Yeti expedition"; vouchNote: string; expeditions: Club[] }>("/api/expeditions"),
     /** Creator sets material (bookId or materialId), schedule and pledge amount. */
-    createExpedition: (input: { bookId?: string; materialId?: string; name?: string; note?: string; pledgeDollars?: 5 | 10 | 20; pagesPerSession?: number; days?: string[]; endDate?: string; milestoneCount?: number }) =>
+    createExpedition: (input: { bookId?: string; materialId?: string; name?: string; note?: string; pledgeDollars?: number; pagesPerSession?: number; days?: string[]; endDate?: string; milestoneCount?: number }) =>
       post<{ expedition: Club; vouchNote: string }>("/api/expeditions", input),
     expedition: (expeditionId: string) =>
       call<{ expedition: Club; progress: GroupProgressRow[] | null; vouchNote: string }>(`/api/expeditions/${expeditionId}`),

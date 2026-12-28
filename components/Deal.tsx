@@ -12,7 +12,7 @@ import { useMe } from "@/frontend/session";
 export default function Deal() {
   const me = useMe();
   const goal = me?.goals.find((g) => g.status === "active") ?? me?.goals[0];
-  const [amount, setAmount] = useState<5 | 10 | 20>(20);
+  const [amount, setAmount] = useState<number>(20);
   const [camps, setCamps] = useState(4);
   const [passed, setPassed] = useState<boolean[]>([true, true, false, false]);
 
@@ -53,7 +53,7 @@ export default function Deal() {
         unfinished share goes to the Lofi Foundation. Test money is fake.
       </p>
       <div className="chips" aria-label="Example pledge">
-        {([5, 10, 20] as const).map((v) => (
+        {([5, 10, 20, 50] as const).map((v) => (
           <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v} pledge</button>
         ))}
         {[1, 2, 3, 4].map((v) => (

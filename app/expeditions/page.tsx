@@ -23,7 +23,7 @@ export default function Expeditions() {
   const [bookPages, setBookPages] = useState<Record<string, number>>({});
   const [days, setDays] = useState(["Mon", "Wed", "Fri"]);
   const [end, setEnd] = useState(iso(new Date(Date.now() + 28 * 86400000)));
-  const [amount, setAmount] = useState<5 | 10 | 20>(10);
+  const [amount, setAmount] = useState<number>(10);
   const [perSession, setPerSession] = useState(15);
   const [code, setCode] = useState("");
   const [status, setStatus] = useState("");
@@ -68,7 +68,7 @@ export default function Expeditions() {
   if (locking && open) {
     return <GoalFlow expeditionId={open.id} materialTitle={open.bookTitle ?? open.name}
       materialPages={open.material?.totalPages ?? open.bookPages ?? undefined}
-      presetAmount={(open.pledgeDollars as 5 | 10 | 20) ?? 10}
+      presetAmount={open.pledgeDollars ?? 10}
       onRead={() => { setLocking(false); void openDetail(open); }} />;
   }
 
@@ -89,7 +89,8 @@ export default function Expeditions() {
         <h4>Pages per session: <b>{perSession}</b></h4>
         <input type="range" min={5} max={50} step={5} value={perSession} onChange={(e) => setPerSession(+e.target.value)} aria-label="Pages per session" />
         <h4>Pledge each (test dollars)</h4>
-        <div className="chips">{([5, 10, 20] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
+        <div className="chips">{([5, 10, 20, 50] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
+        <label>Or your own amount in test dollars <input type="number" min={1} step={1} value={amount} onChange={(e) => setAmount(Math.max(0, Number(e.target.value) || 0))} aria-label="Pledge amount in test dollars" /></label>
         <p>{suggestedCheckpointCount({ pages: bookPages[bookId] || 40, perSession, readingDaysPerWeek: days.length, durationDays: Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)), pledgeDollars: amount })} checkpoints on this mountain. They adjust with pace, days, end date and pledge.</p>
         <div className="acts"><button className="go" disabled={busy || !name.trim() || !days.length} onClick={() => void run(async () => {
           const r = await api.createExpedition({ bookId, name: name.trim(), pledgeDollars: amount, pagesPerSession: perSession, days, endDate: new Date(`${end}T12:00`).toISOString(), milestoneCount: suggestedCheckpointCount({ pages: bookPages[bookId] || 40, perSession, readingDaysPerWeek: days.length, durationDays: Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)), pledgeDollars: amount }) });

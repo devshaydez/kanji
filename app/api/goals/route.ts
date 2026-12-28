@@ -62,9 +62,9 @@ export async function POST(req: Request) {
   const bookId = material ? materialBookId(material.id) : book!.id;
   const bookTitle = material ? material.title : book!.title;
   const demo = Boolean(b.demo) || user.demo;
-  const pledgeDollars = Number(b.pledgeDollars ?? club?.pledgeDollars ?? 10);
-  if (![5, 10, 20].includes(pledgeDollars))
-    return err("Choose a fixed pledge of 5, 10 or 20 test dollars");
+  const pledgeDollars = Math.round(Number(b.pledgeDollars ?? club?.pledgeDollars ?? 10) * 100) / 100;
+  if (!Number.isFinite(pledgeDollars) || pledgeDollars <= 0)
+    return err("Choose a pledge amount above zero test dollars. There is no maximum; the test pool depth is the only limit and you are told plainly if it cannot fill your amount.");
   const milestoneCount = Math.min(12, Math.max(1, Number(b.milestoneCount ?? club?.schedule?.milestoneCount ?? 4)));
   const ip = clientKey(req);
   if (demo) {

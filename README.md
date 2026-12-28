@@ -238,9 +238,11 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   (https://suiscan.xyz/testnet/tx/FRVdE2E9CS1p12x3ghCgggyR134hMFr85cyMxmVDweSE)
   and a 0.5 DBUSDC pledge was created from it
   (https://suiscan.xyz/testnet/tx/HFRfg7n4Ljes86zoPxg3A3dPahStj2N1Uq8E6sqpFRZt).
-  Claim test funds tops a reader up to about 10.5 test SUI in seconds
-  from a pre-funded operator pool, refilled from the public faucet on a
-  schedule, enough for a $5 pledge in one tap.
+  Each Claim test funds tap adds about 10.5 test SUI, about $5 worth,
+  on top of the reader balance in seconds from a pre-funded operator
+  pool, refilled from the public faucet on a schedule. There is no
+  claim ceiling and no pledge maximum; pool depth is the only limit
+  and the swap builder refuses plainly above it.
   The swap builder stays quote-first with minimum output and refuses
   plainly, taking no money, if the bid lapses. The taker side needs a
   small DEEP pool fee, bought inside the pledge transaction when the

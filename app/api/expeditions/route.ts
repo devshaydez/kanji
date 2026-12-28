@@ -49,9 +49,9 @@ export async function POST(req: Request) {
     if (!book) return err("Book not found", 404);
     title = book.title;
   }
-  const pledgeDollars = Number(b.pledgeDollars ?? 10);
-  if (![5, 10, 20].includes(pledgeDollars))
-    return err("Choose a fixed pledge of 5, 10 or 20 test dollars for the group");
+  const pledgeDollars = Math.round(Number(b.pledgeDollars ?? 10) * 100) / 100;
+  if (!Number.isFinite(pledgeDollars) || pledgeDollars <= 0)
+    return err("Choose a group pledge amount above zero test dollars. There is no maximum.");
   const days = Array.isArray(b.days) ? b.days.map(String).slice(0, 7) : ["Mon", "Wed", "Fri"];
   const endDate = String(b.endDate || new Date(Date.now() + 14 * 86400_000).toISOString());
   if (!Number.isFinite(Date.parse(endDate)) || Date.parse(endDate) <= Date.now())
