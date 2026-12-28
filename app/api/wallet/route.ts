@@ -1,8 +1,9 @@
 import { json, err } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { getState } from "@/lib/store";
-import { getBalances, demoAddress, explorerTx } from "@/lib/chain";
+import { getBalances, demoAddress, explorerTx, quoteSuiForDbusdc } from "@/lib/chain";
 import { charityAddress, charityIsPlaceholder } from "@/lib/config";
+import { walletValuation, type WalletValuation } from "@/lib/wallet-value";
 export const dynamic = "force-dynamic";
 
 /**
@@ -17,11 +18,19 @@ export async function GET() {
   const goals = state.goals.filter((g) => g.userId === user.id);
   const address = user.demo ? demoAddress() || user.address || null : user.address || null;
   let balances: { suiMist: string; dbusdcRaw: string } | null = null;
+  let valuation: WalletValuation | null = null;
   let balanceNote: string | null = null;
   if (address && /^0x[0-9a-fA-F]{64}$/.test(address)) {
     try {
-      const b = await getBalances(address);
+      const [b, quote] = await Promise.all([
+        getBalances(address),
+        quoteSuiForDbusdc(address, 1).catch(() => null),
+      ]);
       balances = { suiMist: b.sui, dbusdcRaw: b.dbusdc };
+      valuation = walletValuation(b.sui, b.dbusdc, quote?.quoteOut ?? null);
+      if (!valuation.suiQuoteRate && BigInt(b.sui) > 0n) {
+        balanceNote = "The live pool quote could not be read just now, so test SUI is not counted in the total yet.";
+      }
     } catch {
       balanceNote = "Balances could not be read from the test network just now. Try again in a moment.";
     }
@@ -49,6 +58,7 @@ export async function GET() {
       address,
       demo: user.demo,
       balances,
+      valuation,
       balanceNote,
       totals: { lockedMicro, returnedMicro, charityMicro },
       charity: { address: charityAddress(), isPlaceholder: charityIsPlaceholder(), name: "Lofi Foundation" },

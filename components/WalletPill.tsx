@@ -1,26 +1,28 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "@/frontend/api";
+import { dollars } from "@/frontend/format";
 import { useMe } from "@/frontend/session";
 
-/** Wallet icon plus balance at the top of every app screen. */
+/** Wallet icon plus total test dollar value at the top of every app screen. */
 export default function WalletPill() {
   const me = useMe();
   const [label, setLabel] = useState("Wallet");
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!me) { setLabel(me === null ? "Wallet · Sign in" : "Wallet"); return; }
-    let live = true;
     api.wallet()
       .then((r) => {
-        if (!live) return;
-        const b = r.wallet.balances;
-        if (b) setLabel(`$${(Number(b.dbusdcRaw) / 1_000_000).toFixed(2)}`);
-        else setLabel("Wallet");
+        const v = r.wallet.valuation;
+        setLabel(v ? dollars(v.totalTestDollarsMicro) : "Wallet");
       })
-      .catch(() => { if (live) setLabel("Wallet"); });
-    return () => { live = false; };
+      .catch(() => setLabel("Wallet"));
   }, [me?.user.id, me === null]);
+  useEffect(() => {
+    load();
+    window.addEventListener("kanji:wallet-changed", load);
+    return () => window.removeEventListener("kanji:wallet-changed", load);
+  }, [load]);
   return (
     <Link className="walletpill" href="/wallet" aria-label="Open your wallet">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

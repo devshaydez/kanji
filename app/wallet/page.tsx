@@ -18,9 +18,14 @@ export default function WalletPage() {
   const [claimNote, setClaimNote] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const load = useCallback(() => {
-    api.wallet().then((r) => { setWallet(r.wallet); setError(""); })
-      .catch((e) => setError(errText(e, "Your wallet could not be loaded.")));
+  const load = useCallback(async () => {
+    try {
+      const r = await api.wallet();
+      setWallet(r.wallet);
+      setError("");
+    } catch (e) {
+      setError(errText(e, "Your wallet could not be loaded."));
+    }
   }, []);
   useEffect(() => { if (me) load(); }, [me?.user.id, load]);
 
@@ -30,7 +35,8 @@ export default function WalletPage() {
     try {
       const r = await api.faucet();
       setClaimNote(String(r.note ?? "Test funds claimed."));
-      load();
+      await load();
+      window.dispatchEvent(new Event("kanji:wallet-changed"));
     } catch (e) {
       setClaimNote(errText(e, "Claiming did not work just now. Try again in a minute."));
     } finally { setClaiming(false); }
@@ -52,6 +58,7 @@ export default function WalletPage() {
     );
   }
   const b = wallet?.balances;
+  const v = wallet?.valuation;
   const shortAddress = wallet?.address
     ? `${wallet.address.slice(0, 10)}…${wallet.address.slice(-8)}`
     : "";
@@ -63,11 +70,18 @@ export default function WalletPage() {
       {!wallet && !error && <p>Loading your wallet…</p>}
       {wallet && (<>
         <section className="wallethero" aria-label="Balance">
-          <span className="walletlabel">Test dollars</span>
-          <b className="walletbig">{b ? `$${(Number(b.dbusdcRaw) / 1_000_000).toFixed(2)}` : "—"}</b>
+          <span className="walletlabel">Total test dollars</span>
+          <b className="walletbig">{v ? dollars(v.totalTestDollarsMicro) : "—"}</b>
           <span className="walletsub">
-            {b ? `${(Number(b.suiMist) / 1_000_000_000).toFixed(2)} test SUI` : "Balance loading"}
-            {" · "}test money is fake, no real value
+            {b && v ? (
+              <>
+                {dollars(v.dbusdcReadyMicro)} DBUSDC ready
+                <br />
+                {(Number(b.suiMist) / 1_000_000_000).toFixed(2)} test SUI to swap
+                {v.suiQuoteRate ? ` · about ${dollars(v.suiValueMicro)} at the live pool quote` : ""}
+              </>
+            ) : "Balance loading"}
+            <br />Test money is fake, no real value
           </span>
           <div className="acts walletacts">
             <button className="go" onClick={claim} disabled={claiming}>
