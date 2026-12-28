@@ -64,10 +64,15 @@ export async function POST(req: Request) {
   const pool = keypairFromEnv("DEMO_ACCOUNT_SECRET_KEY");
   if (pool && pool.toSuiAddress().toLowerCase() !== address.toLowerCase()) {
     const poolBalance = await balanceMist(pool.toSuiAddress());
-    if (poolBalance >= needed + POOL_RESERVE_MIST) {
+    // Full claim when the pool covers it, otherwise whatever is above
+    // the reserve right now, instantly, rather than a slow faucet wait.
+    const sendable = poolBalance > POOL_RESERVE_MIST
+      ? (poolBalance - POOL_RESERVE_MIST < needed ? poolBalance - POOL_RESERVE_MIST : needed)
+      : 0n;
+    if (sendable > 0n) {
       try {
         const tx = new Transaction();
-        const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(needed)]);
+        const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(sendable)]);
         tx.transferObjects([coin], address);
         const sent = await signAndExecute(tx, pool);
         balance = await balanceMist(address);
@@ -75,7 +80,10 @@ export async function POST(req: Request) {
         return json({
           ok: true, address, attempts: 1, instant: true,
           balanceMist: balance.toString(), digest: sent.digest, explorer: explorerTx(sent.digest),
-          note: `Test funds claimed: added about ${sui(balance - startBalance)} test SUI. You now have ${sui(balance)} test SUI. Claim again any time to add more. Test money is fake and has no real value.`,
+          partial: sendable < needed,
+          note: sendable < needed
+            ? `Test funds claimed: added about ${sui(balance - startBalance)} test SUI. You now have ${sui(balance)} test SUI. The pool is refilling, claim again in a minute to add more. Test money is fake.`
+            : `Test funds claimed: added about ${sui(balance - startBalance)} test SUI. You now have ${sui(balance)} test SUI. Claim again any time to add more. Test money is fake and has no real value.`,
         });
       } catch { /* fall through to the public faucet */ }
     }
