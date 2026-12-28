@@ -107,6 +107,7 @@ export async function POST(req: Request) {
     }
     balance = await balanceMist(address);
   }
+  balance = await balanceMist(address);
   if (balance >= target) {
     return json({
       ok: true, address, attempts, balanceMist: balance.toString(),
