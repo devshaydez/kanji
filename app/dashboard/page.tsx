@@ -78,7 +78,7 @@ export default function Dashboard() {
   return (
     <AppShell>
       {view === "main" && (<>
-        <h3>Your climb</h3><Guide>{goal.mountain.lofiLine}</Guide>
+        <h3>Hi {data.user.name}, your climb</h3><Guide>{goal.mountain.lofiLine}</Guide>
         <div className="pick"><img src={coverFor(goal.bookId)} alt="" /><span><b>{goal.bookTitle}</b>{goal.demo ? "Demo goal. Test money is fake." : "Test money is fake."}</span></div>
         {data.goals.length > 1 && (
           <div className="chips">{data.goals.map((g) => (

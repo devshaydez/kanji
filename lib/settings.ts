@@ -14,6 +14,7 @@ export interface UserSettings {
   readingDays: string[];
   sessionMinutes: number;
   reminderTime: string;
+  onboardingCompleted: boolean;
 }
 
 export const defaultSettings = (): UserSettings => ({
@@ -32,6 +33,7 @@ export const defaultSettings = (): UserSettings => ({
   readingDays: [],
   sessionMinutes: 20,
   reminderTime: "19:00",
+  onboardingCompleted: false,
 });
 
 const cleanStrings = (value: unknown, maxItems: number, maxLength: number) =>
@@ -61,6 +63,7 @@ export function normalizeSettings(input: Partial<UserSettings> | undefined | nul
     sessionMinutes: typeof s.sessionMinutes === "number" && Number.isFinite(s.sessionMinutes)
       ? Math.min(180, Math.max(5, Math.round(s.sessionMinutes)))
       : base.sessionMinutes,
+    onboardingCompleted: typeof s.onboardingCompleted === "boolean" ? s.onboardingCompleted : false,
     reminderTime: typeof s.reminderTime === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s.reminderTime) ? s.reminderTime : base.reminderTime,
   };
 }
@@ -68,7 +71,7 @@ export function normalizeSettings(input: Partial<UserSettings> | undefined | nul
 /** Apply a client patch, accepting only known, validated fields. */
 export function patchSettings(current: Partial<UserSettings> | undefined | null, patch: Record<string, unknown>): UserSettings {
   const next = normalizeSettings(current);
-  for (const key of ["reminders", "leaderboardOptIn", "longerCheckinTime", "darkReader"] as const) {
+  for (const key of ["reminders", "leaderboardOptIn", "longerCheckinTime", "darkReader", "onboardingCompleted"] as const) {
     if (typeof patch[key] === "boolean") next[key] = patch[key] as boolean;
   }
   if (typeof patch.fontSize === "number") next.fontSize = Math.min(26, Math.max(15, patch.fontSize));

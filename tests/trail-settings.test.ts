@@ -59,6 +59,7 @@ describe("account settings", () => {
     expect(s.reminderKinds.readingDay).toBe(true);
     expect(s.readingDays).toEqual([]);
     expect(s.sessionMinutes).toBe(20);
+    expect(s.onboardingCompleted).toBe(false);
   });
 
   it("validates patches and ignores unknown fields", () => {
@@ -68,6 +69,7 @@ describe("account settings", () => {
       readingDays: ["Mon", "Wed"],
       sessionMinutes: 999,
       reminderTime: "25:99",
+      onboardingCompleted: true,
       hacker: true,
     });
     expect(s.reminderKinds.deadlineSoon).toBe(false);
@@ -76,6 +78,7 @@ describe("account settings", () => {
     expect(s.readingDays).toEqual(["Mon", "Wed"]);
     expect(s.sessionMinutes).toBe(180);
     expect(s.reminderTime).toBe("19:00");
+    expect(s.onboardingCompleted).toBe(true);
     expect(s).not.toHaveProperty("hacker");
   });
 });

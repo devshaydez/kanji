@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
 import { api, errText } from "@/frontend/api";
 import { logo } from "@/frontend/data";
 import { googleConfigured, googleSignIn } from "@/frontend/enoki";
-import { demoSignIn, takeReturnTo, useSigned } from "@/frontend/session";
+import { demoSignIn, loadMe, takeReturnTo, useMe } from "@/frontend/session";
 
 type State = "ask" | "loading" | "failed";
 
 export default function SignIn() {
   const router = useRouter();
-  const signed = useSigned();
+  const me = useMe();
   const [state, setState] = useState<State>("ask");
   const [error, setError] = useState("");
   const [googleReady, setGoogleReady] = useState<boolean>(() => googleConfigured());
@@ -21,16 +21,19 @@ export default function SignIn() {
       .catch(() => {});
   }, []);
   useEffect(() => {
-    if (signed) router.replace(takeReturnTo() ?? "/dashboard");
-  }, [signed, router]);
+    if (me) router.replace(me.user.settings?.onboardingCompleted ? (takeReturnTo() ?? "/dashboard") : "/onboarding");
+  }, [me, router]);
 
-  const finish = () => router.push(takeReturnTo() ?? "/onboarding");
+  const finish = async () => {
+    const fresh = await loadMe(true);
+    router.push(fresh && !fresh.user.settings?.onboardingCompleted ? "/onboarding" : (takeReturnTo() ?? "/dashboard"));
+  };
   const goGoogle = async () => {
     setState("loading");
     setError("");
     try {
       await googleSignIn();
-      finish();
+      await finish();
     } catch (e) {
       setError(errText(e, "The connection to Google dropped. Try again."));
       setState("failed");
@@ -41,7 +44,7 @@ export default function SignIn() {
     setError("");
     try {
       await demoSignIn();
-      finish();
+      await finish();
     } catch (e) {
       setError(errText(e, "Demo sign-in did not finish. Try again."));
       setState("failed");

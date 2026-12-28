@@ -13,7 +13,7 @@ export interface Book { id: string; gutenbergId: number; title: string; author: 
 export interface BookPage { page: number; text: string; words: number }
 export interface BooksResponse { books: Book[]; categories: string[]; licenceNote: string }
 export interface PagesResponse { book: Book; totalPages: number; source: string; licence: string; pages: BookPage[] }
-export interface UserSettings { reminders: boolean; leaderboardOptIn: boolean; longerCheckinTime: boolean; darkReader: boolean; fontSize: number; reminderKinds: { readingDay: boolean; milestoneDue: boolean; deadlineSoon: boolean; moneyReturned: boolean }; readingGenres: string[]; readingDays: string[]; sessionMinutes: number; reminderTime: string }
+export interface UserSettings { reminders: boolean; leaderboardOptIn: boolean; longerCheckinTime: boolean; darkReader: boolean; fontSize: number; reminderKinds: { readingDay: boolean; milestoneDue: boolean; deadlineSoon: boolean; moneyReturned: boolean }; readingGenres: string[]; readingDays: string[]; sessionMinutes: number; reminderTime: string; onboardingCompleted: boolean }
 export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; badges: string[]; settings: UserSettings }
 export type MilestoneStatus = "open" | "pending-payout" | "passed" | "to-charity" | string;
 export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: MilestoneStatus; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }

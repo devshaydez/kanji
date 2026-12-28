@@ -49,6 +49,7 @@ export default function Onboarding() {
           readingGenres: picked.genre,
           readingDays: picked.days,
           sessionMinutes: Number.parseInt(picked.length[0] ?? "20", 10) || 20,
+          onboardingCompleted: true,
         },
       });
       await loadMe(true);
@@ -59,26 +60,32 @@ export default function Onboarding() {
     }
   };
   const next = async () => {
-    if (step === 2) { try { await save(); router.push("/library"); } catch {} }
+    if (step === 0 && !name.trim()) { setStatus("Set your name so Lofi knows what to call you."); return; }
+    setStatus("");
+    if (step === 3) { try { await save(); router.push("/dashboard"); } catch {} }
     else setStep(step + 1);
   };
   return (
     <div id="ob">
       <div className="art" style={{ backgroundImage: `url(${hero})` }} />
       <div className="f"><div>
-        <div className="bar">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+        <div className="bar">{[0, 1, 2, 3].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
         {step === 0 && (<>
-          <h3>What do you like to read?</h3>
-          <h4>Your name</h4><input value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
-          <h4>Favourite genres</h4>{genres.length ? chips("genre", genres) : <p>Loading genres from the library…</p>}
+          <h3>Set your name</h3>
+          <p>What should Lofi call you on the climb?</p>
+          <h4>Your name</h4><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" autoComplete="name" />
         </>)}
         {step === 1 && (<>
+          <h3>What do you like to read?</h3>
+          <h4>Favourite genres</h4>{genres.length ? chips("genre", genres) : <p>Loading genres from the library…</p>}
+        </>)}
+        {step === 2 && (<>
           <h3>When do you read?</h3>
           <h4>Reading days</h4>{chips("days", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])}
           <h4>Usual session</h4>{chips("length", ["10 min", "20 min", "30 min", "45 min"], true)}
           <h4>Reminder</h4>{chips("reminder", ["Morning", "Afternoon", "Evening", "None"], true)}
         </>)}
-        {step === 2 && (<>
+        {step === 3 && (<>
           <h3>How your pledge works</h3>
           <ul>
             <li>You lock test money on one book, split across its milestones. Test money is fake, it has no real value.</li>
@@ -91,9 +98,9 @@ export default function Onboarding() {
         </>)}
         <p role="status">{status}</p>
         <div className="acts">
-          <button className="go" onClick={() => void next()}>{step === 2 ? "I agree" : "Next"} <i>→</i></button>
+          <button className="go" onClick={() => void next()}>{step === 3 ? "I agree" : "Next"} <i>→</i></button>
           {step > 0 && <button onClick={() => setStep(step - 1)}>Back</button>}
-          {step < 2 && <button onClick={() => void next()}>Skip</button>}
+          {step > 0 && step < 3 && <button onClick={() => setStep(step + 1)}>Skip</button>}
         </div>
       </div></div>
     </div>
