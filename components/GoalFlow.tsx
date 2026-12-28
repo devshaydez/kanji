@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
 import Climb from "@/components/Climb";
 import DatePicker from "@/components/DatePicker";
@@ -42,6 +42,12 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
   const [days, setDays] = useState(["Mon", "Wed", "Fri"]);
   const [chosen, setChosen] = useState("");
   const [amount, setAmount] = useState<number>(presetAmount ?? 10);
+  // Checkpoint count follows the committed amount (chip tap or blur),
+  // not every keystroke, so typing cannot flip camps and shift layout
+  // while the reader is scrolling the amount screen.
+  const [committedAmount, setCommittedAmount] = useState<number>(presetAmount ?? 10);
+  const amountRef = useRef<HTMLInputElement>(null);
+  const lockInFlight = useRef(false);
   const [demoMinutes, setDemoMinutes] = useState(30);
   const [checkpointChoice, setCheckpointChoice] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
@@ -60,20 +66,25 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
     perSession,
     readingDaysPerWeek: days.length,
     durationDays: demo ? undefined : Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)),
-    pledgeDollars: amount,
+    pledgeDollars: committedAmount,
   });
   const milestoneCount = clampCheckpointCount(checkpointChoice ?? suggestedCheckpoints, pages);
   const sessionsNeeded = Math.ceil(pages / Math.max(1, perSession));
   const previewDurationMs = demo
     ? demoMinutes * 60000
     : Math.max(1, Math.round((+new Date(`${end}T12:00`) - Date.now()) / 86400000)) * 86400000;
-  const previewStart = Date.now();
-  const previewMilestones = Array.from({ length: milestoneCount }, (_, i) => ({
-    startPage: Math.floor((i * pages) / milestoneCount) + 1,
-    endPage: Math.floor(((i + 1) * pages) / milestoneCount),
-    deadline: new Date(previewStart + Math.round(((i + 1) * previewDurationMs) / milestoneCount)).toISOString(),
-    status: "open",
-  }));
+  // Stable preview camps: deadlines must not move on every render,
+  // or camp labels and status text keep shifting the page under scroll.
+  const previewMilestones = useMemo(() => {
+    const previewStart = Date.now();
+    return Array.from({ length: milestoneCount }, (_, i) => ({
+      startPage: Math.floor((i * pages) / milestoneCount) + 1,
+      endPage: Math.floor(((i + 1) * pages) / milestoneCount),
+      deadline: new Date(previewStart + Math.round(((i + 1) * previewDurationMs) / milestoneCount)).toISOString(),
+      status: "open",
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [milestoneCount, pages, demo, demoMinutes, end]);
 
   useEffect(() => { if (signed === false) { returnTo(location.pathname + location.search); router.replace("/signin"); } }, [signed, router]);
   useEffect(() => {
@@ -85,10 +96,20 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.user.id]);
   useEffect(() => { if (signed) api.goals().then((r) => setDisclosure(r.disclosure)).catch(() => {}); }, [signed]);
+  // Each pledge step starts at the top, instantly. Smooth scrolling to
+  // a step while the amount input still holds focus made the page
+  // fight caret visibility and jump back and forth.
+  useEffect(() => {
+    amountRef.current?.blur();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [step]);
 
   if (!signed) return <AppShell><p>Loading…</p></AppShell>;
 
+  const advance = (next: number) => setProgress((prev) => Math.max(prev, next));
   const lock = async () => {
+    if (lockInFlight.current) return;
+    lockInFlight.current = true;
     setError("");
     setProgress(0);
     setStep("locking");
@@ -100,15 +121,15 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         milestoneCount,
         ...(demo ? { demo: true, demoMinutes } : { days: daysCount }),
       });
-      setProgress(1);
+      advance(1);
       if (created.txKindBytes) {
         // A Google popup may appear while signing.
         const signedTx = await sponsorSignExecute(created.txKindBytes);
-        setProgress(2);
+        advance(2);
         if (!signedTx.pledgeId) throw new Error("The pledge landed but could not be read back. Nothing was attached yet. Open your climb and try again.");
         await api.updateGoal(created.goal.id, { pledgeId: signedTx.pledgeId, digest: signedTx.digest });
       }
-      setProgress(2);
+      advance(2);
       const fresh = await api.goal(created.goal.id).catch(() => null);
       setResult({ ...created, goal: fresh?.goal ?? created.goal });
       await loadMe(true);
@@ -116,6 +137,8 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
     } catch (e) {
       setError(errText(e, "Your pledge did not go through. No money was taken."));
       setStep("failed");
+    } finally {
+      lockInFlight.current = false;
     }
   };
 
@@ -167,8 +190,8 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
       {step === "amount" && (<>
         <h3>How much will you lock?</h3>
         <p>Pledge any amount in test dollars. Test money is fake, it has no real value.</p>
-        <div className="chips">{([5, 10, 20, 50] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => setAmount(v)}>${v}</button>)}</div>
-        <label>Or your own amount in test dollars <input type="number" min={1} step={1} value={amount} onChange={(e) => setAmount(Math.max(0, Number(e.target.value) || 0))} aria-label="Pledge amount in test dollars" /></label>
+        <div className="chips">{([5, 10, 20, 50] as const).map((v) => <button key={v} aria-pressed={amount === v} onClick={() => { setAmount(v); setCommittedAmount(v); }}>${v}</button>)}</div>
+        <label>Or your own amount in test dollars <input ref={amountRef} type="number" inputMode="numeric" min={1} step={1} value={amount} onChange={(e) => setAmount(Math.max(0, Number(e.target.value) || 0))} onBlur={() => setCommittedAmount(amount)} aria-label="Pledge amount in test dollars" /></label>
         <p>No maximum. If the test pool cannot fill your amount, you are told plainly and no money is taken.</p>
         <p>${(amount / milestoneCount).toFixed(2)} comes back at each of the {milestoneCount} checkpoints you pass.</p>
         <Climb
@@ -182,9 +205,9 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
           statusLine={`${milestoneCount} checkpoints for a $${amount} pledge across ${pages} pages.`}
         />
         {disclosure && <p>{disclosure.text}</p>}
-        {disclosure && <p>Unpassed shares route to the Lofi Foundation address {disclosure.charityAddress}. Testnet money is fake, so no real value reaches the foundation in this demo.</p>}
+        {disclosure && <p className="pledge-addr">Unpassed shares route to the Lofi Foundation address {disclosure.charityAddress}. Testnet money is fake, so no real value reaches the foundation in this demo.</p>}
         <div className="acts">
-          <button className="go" disabled={!(amount > 0)} onClick={() => setStep("review")}>Next <i>→</i></button>
+          <button className="go" disabled={!(amount > 0)} onClick={() => { setCommittedAmount(amount); setStep("review"); }}>Next <i>→</i></button>
           <button onClick={() => setStep("setup")}>Back</button>
         </div>
       </>)}
@@ -228,7 +251,7 @@ export default function GoalFlow({ book, materialId, materialTitle, materialPage
         <details><summary>Details</summary>
           <p>{goal.onChain.note}</p>
           {goal.onChain.explorer && <p><a href={goal.onChain.explorer} target="_blank" rel="noreferrer">See the pledge transaction</a></p>}
-          {result?.disclosure && <p>Unpassed shares route to the Lofi Foundation address {result.disclosure.charityAddress}.</p>}
+          {result?.disclosure && <p className="pledge-addr">Unpassed shares route to the Lofi Foundation address {result.disclosure.charityAddress}.</p>}
         </details>
         <div className="acts">
           {onRead ? <button className="go" onClick={() => onRead(goal.id)}>Start reading <i>→</i></button>
