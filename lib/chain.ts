@@ -264,9 +264,11 @@ export async function buildPledgeTx(input: PledgeTxInput): Promise<BuiltPledgeTx
   );
   let pledgeCoin = quoteOutCoin;
   if (input.pledgeMicro) {
-    const [exact, remainder] = tx.splitCoins(quoteOutCoin, [tx.pure.u64(BigInt(input.pledgeMicro))]);
+    // splitCoins returns the exact pledge coin; the original coin keeps
+    // the remainder balance and goes back to the sender.
+    const [exact] = tx.splitCoins(quoteOutCoin, [tx.pure.u64(BigInt(input.pledgeMicro))]);
     pledgeCoin = exact;
-    leftovers.push(remainder);
+    leftovers.push(quoteOutCoin);
   }
   tx.moveCall({
     target: `${packageId()}::pledge::create_pledge`,
