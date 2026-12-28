@@ -14,11 +14,11 @@ export default function SignIn() {
   const signed = useSigned();
   const [state, setState] = useState<State>("ask");
   const [error, setError] = useState("");
-  const [googleReady, setGoogleReady] = useState<boolean | null>(null);
+  const [googleReady, setGoogleReady] = useState<boolean>(() => googleConfigured());
   useEffect(() => {
     api.health()
       .then((h) => setGoogleReady(h.configured.enokiPublic && h.configured.googleClient && googleConfigured()))
-      .catch(() => setGoogleReady(false));
+      .catch(() => {});
   }, []);
   useEffect(() => {
     if (signed) router.replace(takeReturnTo() ?? "/dashboard");
