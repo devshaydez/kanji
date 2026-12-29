@@ -2,7 +2,7 @@
 
 **Kanji is a reading app where you pledge money on finishing a book and earn it back camp by camp, with Lofi the Yeti as your companion.** Sign in with Google, lock your pledge, read, and chat with Lofi about what you read.
 
-<p align="center"><a href="https://kanji-yeti.vercel.app"><b>▶ Live app</b></a> · <a href="VIDEO_LINK"><b>Demo video</b></a></p>
+<p align="center"><a href="https://kanji-yeti.vercel.app/?judge"><b>Judge preview: under 2 minutes</b></a> · <a href="https://kanji-yeti.vercel.app"><b>▶ Live app</b></a> · <a href="VIDEO_LINK"><b>Demo video</b></a></p>
 
 ## Why it's different
 

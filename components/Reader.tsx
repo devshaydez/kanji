@@ -261,6 +261,7 @@ export default function Reader({ book, goalId, materialId, onExit, onCheck }: Re
         <div className="track"><img id="ryeti" src={logo} alt="" style={{ left: `${campPages ? (Math.min(campCounted, campPages) / campPages) * 100 : 0}%` }} /><i>{milestone.index === goal.milestones.length - 1 ? "Summit" : `Camp ${milestone.index + 1}`}</i></div>
         <p id="rsum">{Math.min(campCounted, campPages)} of {campPages} pages to {milestone.index === goal.milestones.length - 1 ? "the summit" : `Camp ${milestone.index + 1}`}</p>
       </>) : <p id="rsum">{goal ? "Every camp is settled. Well climbed." : "Reading without a pledge."}</p>}
+      {goal?.judgePreview && <p id="rsum"><b>Judge preview</b> · Fresh demo account · Prepared one-page Camp 1 · Test money is fake</p>}
       <p id="rnote" role="status">{note}</p>
       <div id="paper" className={phone ? "flow" : ""} style={phone ? undefined : { zoom: Math.min(zoom, wide ? 1.4 : 1) * (1 + (size - 20) * 0.05) }}>
         <div id="rhead">{page % 2 ? book.title : book.author}</div>

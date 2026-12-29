@@ -271,6 +271,7 @@ export default function CheckIn({ book, goalId, milestoneIndex, onBack }: {
       )}
       {step === "intro" && (<>
         {face}<h3>Check-in with Lofi</h3>
+        {goal?.judgePreview && <p className="demo"><b>Judge preview</b> · Test money is fake</p>}
         <p>Questions about the pages you just read, one at a time. One hint per question. The book stays closed and pasting is off. Pass mark is 60 percent, scored on the server.</p>
         {milestone && <p>{dollars(milestone.shareMicro)} of test money rides on {campName}. Test money is fake.</p>}
         <p>Your answers are sent to the AI provider to score. On the free tier the provider may use prompts to improve its service, so keep personal details out of answers. Voice recordings are sent the same way to transcribe and score, and are not kept here after upload.</p>
