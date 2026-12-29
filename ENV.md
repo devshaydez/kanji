@@ -14,6 +14,10 @@ Public testnet chain ids are baked in as defaults in `lib/config.ts` (package, c
 | DATABASE_URL | For persistence | Supabase or Neon free Postgres, connection string. Run db/schema.sql once | In-memory store, labelled in API, data resets on restart |
 | SESSION_SECRET | Production | Any long random string Shay generates | Dev fallback secret, flagged in /api/health |
 | CRON_SECRET | Production | Any long random string | Cron route fails closed with 503. Daily Vercel cron in vercel.json sends it as a Bearer header automatically when set in Vercel |
+| TELEGRAM_BOT_TOKEN | For Telegram reminders | @BotFather in Telegram: /newbot, copy token into Vercel env only, never chat or repo | Connect Telegram stays off, no reminders sent |
+| TELEGRAM_BOT_USERNAME | For Telegram reminders | Bot username chosen in BotFather, without @ | Connect link cannot be built |
+| TELEGRAM_WEBHOOK_SECRET | For Telegram reminders | Any long random string; set webhook once with setWebhook secret_token to this value, url https://kanji-yeti.vercel.app/api/telegram/webhook | Webhook refuses updates, /start and /stop do nothing |
+| NEXT_PUBLIC_APP_URL | Optional | Defaults to https://kanji-yeti.vercel.app | Reminder links use default live address |
 | NEXT_PUBLIC_PLEDGE_COIN_TYPE | Ignored | Legacy switch, no longer read | Signed-in pledges always swap SUI to DBUSDC on DeepBook, auto-sized from the live quote, DEEP fee bought in-transaction when needed; demo pledges run in demo test SUI. If the quote cannot fill, goal creation returns a plain error and takes no money |
 | DEMO_PLEDGE_MIST | Optional | Demo pledge size in mist of test SUI, defaults to 3000000 | Nothing |
 | NEXT_PUBLIC_KANJI_PACKAGE_ID | Override | Published Move package id, testnet | Baked-in default package is used |
