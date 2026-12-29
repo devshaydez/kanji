@@ -10,6 +10,7 @@
 - **Lofi checks in like a companion.** A short chat by voice or text about what you just read, with a hint if you're stuck.
 - **Your progress is a climb.** Lofi walks the mountain with you, from base camp to the summit.
 - **Built for students too.** Upload your own notes, or climb with classmates, each with your own pledge.
+- **Lofi reminds you.** Miss a reading day and get a nudge as a phone or browser notification, on Telegram, or both.
 - **No shame when you slip.** Ask Lofi for help with your pace, your focus or your next book.
 
 ## How it works
@@ -31,6 +32,8 @@ flowchart LR
 3. Pick **The Yellow Wallpaper**, choose 2 camps and lock your pledge.
 4. Read the 7 pages to Camp 1.
 5. Chat with Lofi and get that share back.
+
+**Want reminders?** In Settings, turn on Reminders or connect Telegram, and pick your reading days. On iPhone, add Kanji to your Home Screen first to get notifications.
 
 Just looking? The free books can be read before you sign in. Pledging, check-ins and progress need an account.
 

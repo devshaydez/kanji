@@ -7,7 +7,7 @@ import Guide from "@/components/Guide";
 import { api, errText, type UserSettings } from "@/frontend/api";
 import { resetEnoki } from "@/frontend/enoki";
 import { loadMe, returnTo, setMe, signOut, useMe } from "@/frontend/session";
-import { disablePush, enablePush, isIosNotInstalled } from "@/frontend/push";
+import { disablePush, enablePush, hasPushSubscription, isIosNotInstalled } from "@/frontend/push";
 
 const reminderLines = [
   ["readingDay", "Reading day", "Psst. It’s a reading day. I saved you a warm spot."],
@@ -25,6 +25,7 @@ export default function Settings() {
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [telegram, setTelegram] = useState<{ configured: boolean; connected: boolean } | null>(null);
+  const [pushOn, setPushOn] = useState(false);
   useEffect(() => {
     api.settings().then(async (r) => {
       setName(r.name); setSettings(r.settings);
@@ -35,6 +36,7 @@ export default function Settings() {
       }
     }).catch((e) => setStatus(errText(e, "Settings could not be loaded.")));
     api.telegram().then(setTelegram).catch(() => setTelegram({ configured: false, connected: false }));
+    void hasPushSubscription().then(setPushOn);
   }, []);
   const patch = async (p: { name?: string; settings?: Partial<UserSettings> }) => {
     setBusy(true);
@@ -57,16 +59,16 @@ export default function Settings() {
         <div className="acts"><button disabled={busy || !name.trim()} onClick={() => void patch({ name: name.trim() })}>Save name</button></div>
         {me?.user.demo && <p>Demo account. Test money is fake.</p>}
         <h4>Reminders from Lofi</h4>
-        {row("Reminders", settings.reminders, async () => {
+        {row("Reminders", pushOn, async () => {
           setBusy(true);
           try {
-            if (!settings.reminders) {
+            if (!pushOn) {
               const note = await enablePush();
-              setSettings({ ...settings, reminders: true });
+              setPushOn(true);
               setStatus(note);
             } else {
               const note = await disablePush();
-              await patch({ settings: { reminders: false } });
+              setPushOn(false);
               setStatus(note);
             }
           } catch (e) { setStatus(errText(e)); } finally { setBusy(false); }

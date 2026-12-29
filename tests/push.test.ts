@@ -62,4 +62,23 @@ describe("web push", () => {
     const sent = state({ remindersSent: [`${due[0].key}:push`] });
     expect(dueReminders(sent, TUE_EVENING_LAGOS)).toEqual([]);
   });
+
+  it("Telegram keeps working when push is off, even with the legacy flag false", () => {
+    const telegramOnly = user({
+      pushSubscriptions: [],
+      telegram: { chatId: "42", connectedAt: "2026-12-29T00:00:00Z" },
+      settings: { ...defaultSettings(), reminders: false, readingDays: ["Tue"], reminderTime: "19:00", timezone: "Africa/Lagos" },
+    });
+    const due = dueReminders(state({ users: [telegramOnly] }), TUE_EVENING_LAGOS);
+    expect(due).toHaveLength(1);
+    expect(due[0].channels).toEqual(["telegram"]);
+  });
+
+  it("Settings switch reflects this device subscription, not the account flag", async () => {
+    const { readFileSync } = await import("node:fs");
+    const page = readFileSync("app/settings/page.tsx", "utf8");
+    expect(page).toContain("hasPushSubscription");
+    expect(page).toContain('row("Reminders", pushOn');
+    expect(page).not.toContain("reminders: false");
+  });
 });

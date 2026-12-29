@@ -14,6 +14,15 @@ export const isIosNotInstalled = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) &&
   !window.matchMedia("(display-mode: standalone)").matches;
 
+/** True only when this device itself holds a push subscription. */
+export async function hasPushSubscription(): Promise<boolean> {
+  if (!pushSupported()) return false;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+    return !!(await registration?.pushManager.getSubscription());
+  } catch { return false; }
+}
+
 /** Permission is requested only here, after the reader taps reminders on. */
 export async function enablePush(): Promise<string> {
   if (!pushSupported()) {

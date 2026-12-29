@@ -79,7 +79,10 @@ export function dueReminders(state: State, now = Date.now()): DueReminder[] {
   const sent = new Set(state.remindersSent);
   for (const user of state.users) {
     const settings = normalizeSettings(user.settings);
-    if ((!user.telegram && !user.pushSubscriptions?.length) || !settings.reminders) continue;
+    // Channels are opt-in by themselves: a connected Telegram chat or a
+    // device push subscription. Turning push off on one device must not
+    // stop Telegram, so the account-level reminders flag does not gate this.
+    if (!user.telegram && !user.pushSubscriptions?.length) continue;
     const local = localParts(now, settings.timezone);
     const goals = state.goals.filter(
       (g) => g.userId === user.id && (g.status === "active" || g.status === "awaiting-signature"),
