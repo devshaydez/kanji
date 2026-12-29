@@ -7,6 +7,7 @@ import MoneyMoves from "@/components/MoneyMoves";
 import { api, errText, type WalletResponse } from "@/frontend/api";
 import { useMe } from "@/frontend/session";
 import { dollars } from "@/frontend/format";
+import { sponsorSignExecute } from "@/frontend/enoki";
 
 type Wallet = WalletResponse["wallet"];
 
@@ -17,6 +18,12 @@ export default function WalletPage() {
   const [claiming, setClaiming] = useState(false);
   const [claimNote, setClaimNote] = useState("");
   const [copied, setCopied] = useState(false);
+  const [coin, setCoin] = useState<"sui" | "dbusdc">("sui");
+  const [amount, setAmount] = useState("");
+  const [to, setTo] = useState("");
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawNote, setWithdrawNote] = useState("");
+  const [withdrawExplorer, setWithdrawExplorer] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -40,6 +47,18 @@ export default function WalletPage() {
     } catch (e) {
       setClaimNote(errText(e, "Claiming did not work just now. Try again in a minute."));
     } finally { setClaiming(false); }
+  };
+  const withdraw = async () => {
+    setWithdrawing(true); setWithdrawExplorer("");
+    setWithdrawNote(wallet?.demo ? "Demo uses a shared test account, so it cannot withdraw. Sign in with Google to withdraw your own test funds." : "Preparing withdraw. A Google popup may appear to sign it. Test money is fake.");
+    try {
+      const prepared = await api.prepareWithdraw({ coin, amount, to });
+      const signed = await sponsorSignExecute(prepared.txKindBytes);
+      const confirmed = await api.confirmWithdraw({ coin, amount, to, digest: signed.digest });
+      setWithdrawNote(confirmed.note); setWithdrawExplorer(confirmed.explorer);
+      setAmount(""); await load(); window.dispatchEvent(new Event("kanji:wallet-changed"));
+    } catch (e) { setWithdrawNote(errText(e, "Withdraw did not go through. No money was taken.")); }
+    finally { setWithdrawing(false); }
   };
   const copyAddress = async () => {
     if (!wallet?.address) return;
@@ -108,6 +127,19 @@ export default function WalletPage() {
             </div>
           </div>
         )}
+
+        <section className="withdrawbox" aria-label="Withdraw test funds">
+          <h4>Withdraw test funds</h4>
+          <p>Send free balance to any Sui testnet address. Locked pledge shares stay locked. Test money is fake.</p>
+          <div className="chips" aria-label="Coin to withdraw">
+            <button aria-pressed={coin === "sui"} onClick={() => setCoin("sui")}>test SUI{b ? ` · ${(Number(b.suiMist) / 1_000_000_000).toFixed(2)} free` : ""}</button>
+            <button aria-pressed={coin === "dbusdc"} onClick={() => setCoin("dbusdc")}>DBUSDC{v ? ` · ${dollars(v.dbusdcReadyMicro)} free` : ""}</button>
+          </div>
+          <label>Amount<input inputMode="decimal" placeholder={coin === "sui" ? "e.g. 1.5" : "e.g. 2.50"} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+          <label>Sui address<input placeholder="0x…" value={to} onChange={(e) => setTo(e.target.value)} autoComplete="off" spellCheck={false} /></label>
+          <div className="acts"><button className="go" onClick={withdraw} disabled={withdrawing || !amount || !to}>{withdrawing ? "Withdrawing…" : "Withdraw"} <i>↑</i></button></div>
+          {withdrawNote && <p className="claimnote" role="status">{withdrawNote}{withdrawExplorer && <> <a href={withdrawExplorer} target="_blank" rel="noreferrer">See transaction</a></>}</p>}
+        </section>
 
         <MoneyMoves charityIsPlaceholder={wallet.charity.isPlaceholder} />
 

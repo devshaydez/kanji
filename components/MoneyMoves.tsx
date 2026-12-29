@@ -14,6 +14,7 @@ export default function MoneyMoves({ charityIsPlaceholder }: { charityIsPlacehol
         <li><b>Your pledge locks.</b> The full amount locks in the pledge contract and splits into equal shares, one per checkpoint, rounding remainder in the last share. Nobody can move it early, not even us.</li>
         <li><b>Pass a checkpoint, share returns.</b> Read the pages, chat with Lofi, pass, and that share comes straight back to your wallet once the return confirms.</li>
         <li><b>Change your mind.</b> Cancel in the first 24 hours, before any checkpoint has passed, and the whole pledge refunds to your wallet.</li>
+        <li><b>Withdraw free balance.</b> Test SUI or DBUSDC sitting in your wallet can be sent to any Sui testnet address from the wallet page. Locked pledge shares cannot be withdrawn until they are earned back or settled.</li>
         <li><b>Miss the end.</b> The final deadline is your goal end plus 3 days, then a 48-hour grace period where you can dispute a result. After that, anyone can settle: passed shares are already yours, unpassed shares route to the real Lofi Foundation address. This is testnet, so no real value reaches the foundation in this demo; on mainnet that routing would send real funds there. What you can lose is the unpassed shares, and nothing else.</li>
       </ol>
     </section>

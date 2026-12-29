@@ -178,3 +178,5 @@ readers, no gas, token, bet or gambling words outside the exact
 tagline and the no-LOFI-token disclosure. Fan-made artwork of Lofi, created for the CLAY III hackathon.
 Expedition screens show classmates' lanterns (progress and vouches),
 never money ranking.
+
+Withdraw: `POST /api/wallet/withdraw` {coin:"sui"|"dbusdc",amount,to} returns txKindBytes for a signed-in reader; sponsor, sign, execute, then `POST /api/wallet/withdraw/confirm` with digest. Demo shared account is refused plainly. Locked pledge shares are not free balance and cannot be withdrawn.

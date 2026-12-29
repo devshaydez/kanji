@@ -53,6 +53,8 @@ export async function GET() {
     push("Settled, unpassed shares routed", g.onChain.settleDigest);
     push("Summit badge", g.onChain.badgeDigest);
   }
+  for (const a of state.audit.filter((x) => x.actor === user.id && x.action === "withdraw")) transactions.push({ label: a.note, digest: a.target, explorer: explorerTx(a.target), at: a.at });
+  transactions.sort((a, b) => b.at.localeCompare(a.at));
   return json({
     wallet: {
       address,
@@ -63,7 +65,7 @@ export async function GET() {
       totals: { lockedMicro, returnedMicro, charityMicro },
       charity: { address: charityAddress(), isPlaceholder: charityIsPlaceholder(), name: "Lofi Foundation" },
       transactions,
-      note: "Test money is fake. It has no real value and cannot be withdrawn as real money.",
+      note: "Test money is fake. Free balance can be withdrawn to a Sui testnet address. It has no real value.",
     },
   });
 }

@@ -92,6 +92,15 @@ export async function quoteSuiForDbusdc(
   };
 }
 
+/** Withdraw free balance (never locked pledge shares) to an external Sui address. Funds draw the reader own coins, never sponsored gas. */
+export function buildWithdrawTx(input: { sender: string; to: string; coin: "sui" | "dbusdc"; amountRaw: bigint }) {
+  const tx = new Transaction();
+  tx.setSender(input.sender);
+  const coin = tx.add(coinWithBalance({ type: input.coin === "sui" ? SUI_TYPE : dbusdcType(), balance: input.amountRaw, useGasCoin: false }));
+  tx.transferObjects([coin], input.to);
+  return tx;
+}
+
 export async function readPledge(pledgeId: string) {
   const client = suiClient();
   return client.getObject({
@@ -104,7 +113,7 @@ export async function readTransaction(digest: string) {
   const client = suiClient();
   return client.getTransaction({
     digest,
-    include: { effects: true, events: true, objectTypes: true },
+    include: { effects: true, events: true, objectTypes: true, balanceChanges: true },
   } as never);
 }
 

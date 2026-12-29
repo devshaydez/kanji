@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Status from "@/components/Status";
+import PageMotion from "@/components/PageMotion";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" /></head>
-      <body>{children}<Status /></body>
+      <body><PageMotion>{children}</PageMotion><Status /></body>
     </html>
   );
 }

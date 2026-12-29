@@ -394,3 +394,17 @@ a{color:inherit;text-decoration:none}
 #lbb{min-width:0}
 .mount{width:100%}
 .climb-status{min-height:2.6em}
+
+.withdrawbox{margin:18px 0;background:#17123acc;border:1px solid #ffffff1f;border-radius:20px;padding:22px}
+.withdrawbox h4{margin:0 0 8px}.withdrawbox p{color:var(--mute);margin:0 0 16px}
+.withdrawbox label{display:block;color:var(--mute);font-size:14px;margin:14px 0 0}
+.withdrawbox input{display:block;width:100%;font:inherit;color:var(--snow);background:#17123a;border:1px solid #c4b5ff55;border-radius:14px;padding:12px 16px;margin-top:8px}
+.withdrawbox .acts{margin-top:20px}.withdrawbox .claimnote a{color:var(--ice)}
+
+/* Page motion: blur in on enter, blur out on exit, reveal on scroll. */
+@keyframes pageblur-in{from{opacity:0;filter:blur(10px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:none}}
+.pageenter{animation:pageblur-in .5s cubic-bezier(.22,.8,.3,1) backwards}
+.pageexit{opacity:0;filter:blur(10px);transform:translateY(-6px);transition:opacity .22s ease,filter .22s ease,transform .22s ease}
+.reveal{opacity:0;filter:blur(7px);transform:translateY(14px);transition:opacity .65s ease,filter .65s ease,transform .65s cubic-bezier(.22,.8,.3,1)}
+.reveal.in{opacity:1;filter:blur(0);transform:none}
+@media(prefers-reduced-motion:reduce){.pageenter{animation:none}.pageexit,.reveal{opacity:1;filter:none;transform:none;transition:none}}

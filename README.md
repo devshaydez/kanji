@@ -108,7 +108,7 @@ each with their own pledge, see each other's progress and vouch for
 effort. Personality research, voice bible and copy bank:
 docs/PERSONALITY.md. Fan-made artwork of Lofi, created for the CLAY III hackathon.
 
-Tests: Move 43 passed (27 pledge, 16 material access). Web/API 128 passed across 14 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
+Tests: Move 43 passed (27 pledge, 16 material access). Web/API 159 passed across 22 files, including 21 security regression tests, payout, dispute, vouch, voice, reviewer-gate, upload parser guards and material access regressions. Typecheck clean.
 CI runs both suites on push (.github/workflows/ci.yml).
 
 ## How it works
