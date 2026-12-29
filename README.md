@@ -9,7 +9,9 @@
 - **You have something on the line.** Pass a camp and that share comes back. Whatever stays unpassed after the deadline and a 48-hour grace period goes to the Lofi Foundation.
 - **Lofi checks in like a companion.** A short chat by voice or text about what you just read, with a hint if you're stuck.
 - **Your progress is a climb.** Lofi walks the mountain with you, from base camp to the summit.
-- **Built for students too.** Upload your own notes, or climb with classmates, each with your own pledge.
+- **Grows through study groups.** Start with one book on your own, or
+  upload your material and pledge to finish it with classmates, each with
+  their own pledge.
 - **Lofi reminds you.** Miss a reading day and get a nudge as a phone or browser notification, on Telegram, or both.
 - **No shame when you slip.** Ask Lofi for help with your pace, your focus or your next book.
 
