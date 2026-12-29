@@ -106,6 +106,7 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
     telegram: () => call<{ configured: boolean; connected: boolean }>("/api/telegram"),
     connectTelegram: () => call<{ link: string; note: string }>("/api/telegram", { method: "POST" }),
     disconnectTelegram: () => call<{ connected: boolean; note: string }>("/api/telegram", { method: "DELETE" }),
+    testTelegram: () => call<{ sent: boolean; note: string }>("/api/telegram/test", { method: "POST" }),
     push: () => call<{ configured: boolean; publicKey: string | null; subscribed: boolean }>("/api/push"),
     savePush: (sub: unknown) => call<{ subscribed: boolean; note: string }>("/api/push", { method: "POST", body: JSON.stringify(sub) }),
     removePush: (endpoint?: string) => call<{ subscribed: boolean; note: string }>("/api/push", { method: "DELETE", body: JSON.stringify({ endpoint }) }),

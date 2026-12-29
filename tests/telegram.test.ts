@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultSettings, normalizeSettings, patchSettings } from "../lib/settings";
 import type { Goal, State, User } from "../lib/store";
-import { consumeTelegramLink, createTelegramLink, disconnectTelegramChat, sendTelegramMessage } from "../lib/telegram";
+import { consumeTelegramLink, createTelegramLink, disconnectTelegramChat, sendTelegramMessage, sendTelegramTest } from "../lib/telegram";
 import { dueReminders, localParts } from "../lib/reminders";
 
 const user = (over: Partial<User> = {}): User => ({
@@ -51,6 +51,16 @@ describe("telegram connect link", () => {
     s.users[0].telegram = { chatId: "99", connectedAt: "2026-12-29T00:00:00Z" };
     expect(disconnectTelegramChat(s, "99")?.id).toBe("u1");
     expect(s.users[0].telegram).toBeUndefined();
+  });
+
+  it("test message goes only to the connected chat, plain refusal when not connected", async () => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-token");
+    let body = "";
+    const ok = async (_url: string, init: RequestInit) => { body = String(init.body); return { ok: true, json: async () => ({ ok: true }) }; };
+    expect(await sendTelegramTest(user(), ok as never)).toBe(true);
+    expect(body).toContain('"chat_id":"42"');
+    expect(body).toContain("Test nudge received");
+    expect(await sendTelegramTest(user({ telegram: undefined }), ok as never)).toBe(false);
   });
 
   it("send is true only when Telegram accepts", async () => {

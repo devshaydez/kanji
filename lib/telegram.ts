@@ -88,3 +88,10 @@ export async function sendTelegramMessage(
     return false;
   }
 }
+
+/** Lofi test message for Settings, to the reader's connected chat only. */
+export async function sendTelegramTest(user: User, fetchImpl?: FetchLike): Promise<boolean> {
+  if (!user.telegram) return false;
+  const text = `Psst, ${user.name || "Reader"}. Test nudge received. I saved you a warm spot at camp. A few pages is plenty when you are ready. ${appUrl()}/dashboard\nSend /stop any time to turn these off.`;
+  return fetchImpl ? sendTelegramMessage(user.telegram.chatId, text, fetchImpl) : sendTelegramMessage(user.telegram.chatId, text);
+}
