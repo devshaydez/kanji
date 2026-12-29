@@ -19,7 +19,7 @@ Bet on yourself. Rebuild your reading habit with the Yeti. Kanji lets you pledge
 ## Description
 
 ```
-Kanji is a reading pledge app for people rebuilding a reading habit with Lofi the Yeti as reading companion. You pick a free public-domain book, set a goal, and pledge an amount that locks on Sui testnet. The pledge splits equally across milestones. You read inside the app while the server times each page, so skimming and rapid flipping do not count. At each milestone you discuss what you read with Lofi, who scores accuracy, detail and consistency without shaming. A passed check-in becomes pending payout and counts as returned only when the Move contract confirms it, with a retry path if that call fails. Each confirmed milestone moves Lofi one camp up the mountain. Miss the final deadline, and only the unfinished shares go to the Lofi Foundation, shown clearly before pledging. Cancel within 24 hours for a full refund if nothing has passed. Finish the book for the non-transferable summit badge and a shareable completion card. Clubs climb together as Yeti expeditions, and readers can upload their own PDF, EPUB, DOCX or text material (rights confirmation required, scanned PDFs read with text recognition), Seal-encrypted on Walrus with an on-chain access rule so only the owner and their group can open it. A group creator sets the material, schedule and pledge amount; each member locks their own pledge, so one person missing never touches anyone else's money. There is no LOFI token.
+Kanji is a reading pledge app for people rebuilding a reading habit with Lofi the Yeti as reading companion. You sign in with Google, set your name, interests and reading days once, claim free test funds in the wallet, pick a free public-domain book, set a goal, and pledge an amount that locks on Sui testnet. Free wallet balance can be withdrawn to a Sui testnet address at any time; locked shares cannot. The pledge splits equally across milestones. You read inside the app while the server times each page, so skimming and rapid flipping do not count. At each milestone you discuss what you read with Lofi, who scores accuracy, detail and consistency without shaming. A passed check-in becomes pending payout and counts as returned only when the Move contract confirms it, with a retry path if that call fails. Each confirmed milestone moves Lofi one camp up the mountain. Miss the final deadline, and only the unfinished shares go to the Lofi Foundation, shown clearly before pledging. Cancel within 24 hours for a full refund if nothing has passed. Finish the book for the non-transferable summit badge and a shareable completion card. Clubs climb together as Yeti expeditions, and readers can upload their own PDF, EPUB, DOCX or text material (rights confirmation required, scanned PDFs read with text recognition), Seal-encrypted on Walrus with an on-chain access rule so only the owner and their group can open it. A group creator sets the material, schedule and pledge amount; each member locks their own pledge, so one person missing never touches anyone else's money. There is no LOFI token.
 
 Books live on Walrus testnet (18 Project Gutenberg titles uploaded and served through the API). Check-in transcripts are Seal-encrypted, stored on Walrus, and only a hash goes on-chain. Sign-in is Google through Enoki zkLogin, and the interface never shows account or fee mechanics. Test money is fake and everything runs on testnet.
 
@@ -48,6 +48,8 @@ Material access created: https://suiscan.xyz/testnet/tx/EU6znKERwzCRzsUwV5WKMtQy
 Pledge created through the API: https://suiscan.xyz/testnet/tx/6fceEL6t3B1UaNs43h5B5diNJhzBZkVE4HeABy2Ar4qN
 Milestone pass paid back: https://suiscan.xyz/testnet/tx/FNZWGLuFjvhpXjM269oFyaxioXfLtxSn2Z6FNT1pjGkK
 DeepBook swap: https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
+Wallet withdraw, 0.01 test SUI: https://suiscan.xyz/testnet/tx/5TyiBJURu852zw1HUpBAQ86g89m3TPNg7gVQtriSf8Lp
+Wallet withdraw, 0.01 DBUSDC: https://suiscan.xyz/testnet/tx/5mzk32eY8c1uDNd5e9zjcTTL8R3BXctNQ7iWQx9L8vcV
 ```
 
 ## What is built
@@ -58,7 +60,7 @@ API backend live on Vercel with 159 passing tests: library, uploaded material wi
 18 Gutenberg books on Walrus testnet, served with source labels, expiry recorded.
 Seal-encrypted transcripts on Walrus, hash only on-chain, wrong signer denied in testing.
 Demo mode with minute-scale deadlines that runs the full cycle on testnet.
-Typed client SDK, a frontend brief, and the wired consumer app itself: landing, sign-in, library, goal and pledge, reader, check-in, dashboard, expeditions, materials, journal, history, leaderboard and settings, audited in docs/FRONTEND-AUDIT.md.
+Typed client SDK, a frontend brief, and the wired consumer app itself: landing, sign-in, one-time onboarding (name, interests, reading days, session length, reminder, terms), library, goal and pledge, reader, check-in, dashboard, wallet with instant claim from a 200 test SUI pool and withdraw to a Sui testnet address, Ask Lofi, expeditions, materials, journal, history, leaderboard and settings, audited in docs/FRONTEND-AUDIT.md. Screens blur in on enter, blur out on exit, and sections blur in and pop up on scroll, with reduced-motion respected.
 ```
 
 ## Known limits

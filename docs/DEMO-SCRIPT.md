@@ -19,10 +19,10 @@ does not claim faking is impossible."
 
 ## 0:30 to 1:15 Sign in, pick a book, pledge
 
-Screen: Google sign-in through Enoki in the frontend (live sign-in proven 27 Dec 2026, zkloginProof in chain/evidence-api.json), library list from
+Screen: Google sign-in through Enoki in the frontend (live sign-in proven 27 Dec 2026, zkloginProof in chain/evidence-api.json), one-time onboarding (name, interests, reading days, reminder), wallet claim visibly landing and withdraw option, library list from
 /api/books, goal creation response showing the on-chain leg and explorer
 link. Open the create transaction on Suiscan.
-Say: "Sign-in is Google through Enoki, with no account mechanics shown. The
+Say: "Sign-in is Google through Enoki, with no account mechanics shown. Onboarding sets my name and reading days once. The wallet claims free test funds and can withdraw free balance; locked shares stay locked. The
 pledge locks on Sui testnet and splits equally across milestones. Before
 pledging, the app shows plainly that unfinished shares go to the Lofi
 Foundation and test money is fake. There is no LOFI token."
@@ -61,8 +61,10 @@ signer note in chain/SPIKES.md, DeepBook swap transaction and the plain
 no-bids quote error for SUI_DBUSDC.
 Say: "Sui holds the pledge rules. Walrus holds the books and encrypted
 transcripts. Seal gates who can read a transcript. DeepBook is the swap
-route into a test stablecoin, and right now that test pool has no bids, so
-the app refuses the pledge and takes no money instead of faking a fill."
+route into a test stablecoin against our operator-seeded margin bid,
+labelled as such; if the bid lapses the app refuses the pledge and takes
+no money instead of faking a fill. Screens blur in and out and pop up on
+scroll, with reduced motion respected."
 
 ## 4:15 to 4:45 Close
 

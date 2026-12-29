@@ -1,6 +1,6 @@
 # Kanji frontend audit: prototype, supplied zip, backend
 
-Date: 27 Dec 2026. Visual truth: Shay's prototype HTML (title "Kanji,
+Date: 27 Dec 2026, updated 29 Dec 2026 (onboarding name step, wallet claim/withdraw, Ask Lofi, blur motion, 159 tests). Visual truth: Shay's prototype HTML (title "Kanji,
 lock a pledge and finish the book", h1 the exact tagline) and the
 supplied Next.js zip. The zip's markup, classes, colours, fonts and
 assets are preserved as given; every demo data path behind them was
@@ -17,7 +17,9 @@ terms pages are unchanged.
 | --- | --- | --- | --- | --- | --- |
 | Landing `/` | Hero, story cards, the deal, free books, two paths, footer | Same sections as components | `GET /api/books`, `GET /api/me` for sign-in state | Wired | Free books from the API catalogue; closing "Upload your material" pointed at a missing `/coming-soon`, now `/materials`; "demo money" copy swept to "test money is fake" |
 | Sign-in `/signin` | Google dialog, loading, failed retry | Fake sign-in, first attempt always failed | `GET /api/health`, Enoki Google flow, `POST /api/auth/demo` | Wired | Real Enoki connect, challenge, signature, session; popup and emailed-code warning before the tap; demo entry always offered; not-configured notice when health says so |
-| Onboarding `/onboarding` | 3 steps: genres, reading days, pledge rules | Name and picks in localStorage | `PATCH /api/settings` | Wired | Name and reminder choice saved to the account; genre, days and session length stay harmless UI preferences; rules step carries the real Lofi Foundation charity address, no LOFI token, and the AI disclosure |
+| Onboarding `/onboarding` | Name, genres, reading days, session length, reminder, pledge rules | Name and picks in localStorage | `PATCH /api/settings` | Wired | Shown once after first sign-in (`onboardingCompleted`); set your name first, then interests, days, length and reminder saved to the account; dashboard greets by name; rules step carries the real Lofi Foundation charity address, no LOFI token, and the AI disclosure |
+| Wallet `/wallet` | Balance, claim, withdraw, transactions | n/a, added 28 to 29 Dec | `GET /api/wallet`, `POST /api/faucet`, `POST /api/wallet/withdraw` and confirm | Wired | Total test dollars at the live quote, instant claim about 10.5 test SUI from a 200 test SUI pool with hourly refill, withdraw free test SUI/DBUSDC to a Sui testnet address with on-chain confirm, locked shares cannot be withdrawn, demo account refused plainly |
+| Ask Lofi | Reading help chat, quick actions, book and pace cards | n/a, added 28 Dec | Ask Lofi API | Wired | Reading and app scope only, server-enforced; cannot pass check-ins or move money |
 | Library `/library` | Search, category chips, continue reading, shelves | Static 18-book list, local "current" | `GET /api/books?q=&category=`, `GET /api/me` goals | Wired | Server search and category filter; continue reading from the active goal; licence note shown; upload copy updated to the real limits |
 | Book `/books/[slug]` | Cover spin, about, preview, set goal, read without pledge | Static data, invented chapters | `GET /api/books/:id/pages?from=1&count=1` | Wired | Approximate pages and hours from the API, real first-page preview, source and licence labels, continue-reading state from the account goal |
 | Goal `/books/[slug]/goal` | Setup, amount, review, locking, locked, failed | Local balance, any amount, fake locking | `POST /api/goals`, sponsor, sign, execute, attach | Wired | Fixed 5, 10, 20 test dollars only; disclosure shown before pledging with the real Lofi Foundation address; demo minutes for demo accounts; signed-in pledges sponsor, sign and attach with server verification; failures show the API message |
@@ -55,8 +57,9 @@ comes from the API.
 - Tagline exact, and only there does the word in it appear. Everywhere
   else the app says pledge. The one other allowed use is the
   no-LOFI-token disclosure.
-- No wallet, gas or token words in UI copy (grep over `app/`,
-  `components/`, `frontend/`; hits are the tagline and the disclosure).
+- No gas or token words in UI copy. Wallet is used only for the
+  wallet screen and pill Shay asked for on 28 Dec 2026; Lofi's own
+  lines still never say it.
 - Test money is fake is stated on the landing, sign-in, book, goal,
   reader camp overlay, check-in, dashboard, expeditions, materials
   group create and settings.
@@ -67,12 +70,15 @@ comes from the API.
   preference state remains: onboarding picks, reminder kinds, reading
   days, session length and reminder time save to the account through
   the API; sessionStorage holds only the post-sign-in return path.
-- Animated Lofi: the climb, expedition mountain, companion, check-in
-  and reader track use a code-drawn SVG Yeti with book, scarf and fur
-  fluttering in a light snow breeze, not the static logo image. His
-  trail position is the API trailPercent, counted pages inside the
-  current camp included, with the walked route and footprints behind
-  him. Watch Yeti climb walks the route; reduced motion is respected.
+- Animated Lofi: the climb uses Shay's supplied 45-frame walk sheet on
+  his supplied mountain, standing at the current camp on load and
+  walking camp to camp when a milestone passes. His trail position is
+  the API trailPercent. Watch Yeti climb walks the route; reduced
+  motion is respected.
+- Page motion: screens blur in on enter, blur out on exit, and
+  sections blur in and pop up on scroll reveal. Opacity, filter and a
+  small translate only, no layout shift; reader and check-in excluded
+  from reveal; `prefers-reduced-motion` disables all of it.
 - Static-state sweep: landing deal shows the signed-in reader's real
   goal or a labelled example with chosen pledge and camps; landing and
   picker book lists come only from the live catalogue; upload limits
@@ -103,7 +109,7 @@ every capture). The landing matches the prototype hero at both sizes.
 
 ## Verification
 
-- `npm run typecheck`, `npm test` (128 tests), `npm run build`: green.
+- `npm run typecheck`, `npm test` (159 tests across 22 files), `npm run build`: green.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.

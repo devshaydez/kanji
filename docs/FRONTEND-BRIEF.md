@@ -29,6 +29,10 @@ Google via Enoki (only when health says enokiPublic and googleClient are true; o
 ## Screens and their data
 
 - Landing / sign-in: tagline above, `GET /api/health` for the configured/missing panel. Google button only when configured, demo entry always. Test money fake disclosure.
+- Onboarding `/onboarding`, shown once after first sign-in: set your name first, then interests/genres, reading days, session length, reminder, and pledge terms. Saved to the account (`onboardingCompleted` in settings); returning readers skip straight to the dashboard or their return path. Dashboard greets the reader by name.
+- Wallet `/wallet` plus the balance pill on app screens: total test dollars (DBUSDC ready plus test SUI at the live DeepBook quote), claim test funds (about 10.5 test SUI per tap, no ceiling, repeatable, from an operator pool kept at a 200 test SUI target with hourly refill), locked/earned-back/routed totals, address copy, transactions with explorer links, how money moves, and withdraw free test SUI or DBUSDC to a Sui testnet address. Test money is fake, stated on the screen.
+- Ask Lofi: reading and app help only, book suggestions, pace plans, voice input. It cannot pass check-ins or move money. See docs/LOFI-ASK.md.
+- Motion: screens blur in on enter and blur out on exit (internal links intercepted for the exit), sections and cards blur in and pop up on scroll reveal. Opacity, filter and a small translate only, no layout shift. `prefers-reduced-motion` disables all of it. Reader and check-in are excluded from scroll reveal.
 - Library: `GET /api/books?q=&category=` returns books with approxPages, approxMinutes, wordCountLabel "approximate", categories, licenceNote. Search, category filter, length and reading time display are client-side from that.
 - Book page: `GET /api/books/:id/pages?from=1&count=1` for first page, totalPages, source label, licence. Link to goal setup and demo setup.
 - Goal and pledge setup, then confirmation rules screen: pledge amount in test dollars, quick choices plus a custom amount, no maximum (pool depth is the only limit, refused plainly); milestone count; days, or demo minutes. Confirmation must show the API `disclosure` object clearly before pledging: equal split with rounding remainder in the last share, each confirmed pass earns its share back, unfinished shares go to the Lofi Foundation after the final deadline (goal end plus 3 days), cancel full refund within 24 hours if nothing passed, what can be lost is the unpassed shares and nothing else, test money is fake, no LOFI token. Show `disclosure.charityAddress` as the real Lofi Foundation address, with the testnet fake-money note. Then `POST /api/goals`.
@@ -159,7 +163,7 @@ check-in with Lofi follow-ups, Yeti Expedition vouches, the private
 Seal/Walrus reading journal, and group reading with uploaded material
 (Seal access rule on-chain, OCR for scans, invites, progress, report
 and remove). Still open externally: DeepBook DBUSDC
-liquidity (operator-seeded margin bid, refreshed every 3 days,
+liquidity (operator-seeded margin bid, refreshed every 2 days in CI,
 see README) and the demo video. Fan-made artwork of Lofi, created for the CLAY III hackathon. Shay's screens and logo are wired
 and live; see docs/FRONTEND-AUDIT.md. Live Google sign-in through Enoki zkLogin is
 proven end to end (27 Dec 2026, address in chain/evidence-api.json
@@ -179,4 +183,4 @@ tagline and the no-LOFI-token disclosure. Fan-made artwork of Lofi, created for 
 Expedition screens show classmates' lanterns (progress and vouches),
 never money ranking.
 
-Withdraw: `POST /api/wallet/withdraw` {coin:"sui"|"dbusdc",amount,to} returns txKindBytes for a signed-in reader; sponsor, sign, execute, then `POST /api/wallet/withdraw/confirm` with digest. Demo shared account is refused plainly. Locked pledge shares are not free balance and cannot be withdrawn.
+Withdraw: `POST /api/wallet/withdraw` {coin:"sui"|"dbusdc",amount,to} validates address, amount, decimals, own-address and free balance, then returns txKindBytes built from the reader's own coins for a signed-in reader; sponsor, sign, execute (self-paid fallback if sponsoring fails), then `POST /api/wallet/withdraw/confirm` with the digest. Confirm verifies on testnet that the digest succeeded and paid the exact amount, address and coin before recording it; balance and pill refresh and the withdrawal lists in Transactions with its explorer link. Demo shared account is refused plainly. Locked pledge shares are not free balance and cannot be withdrawn. Live proof: 0.01 test SUI https://suiscan.xyz/testnet/tx/5TyiBJURu852zw1HUpBAQ86g89m3TPNg7gVQtriSf8Lp and 0.01 DBUSDC https://suiscan.xyz/testnet/tx/5mzk32eY8c1uDNd5e9zjcTTL8R3BXctNQ7iWQx9L8vcV

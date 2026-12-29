@@ -9,7 +9,7 @@ Live API health: https://kanji-yeti.vercel.app/api/health
 Repo: https://github.com/devshaydez/kanji
 Sui testnet package (v3, grace/dispute hold plus uploaded-material access): `0xb90358068c7ba95623d20a1d8e22e5ce9a6c37b702863bcdddd49ddb7878a595`
 
-Status, plainly: the full app is live at the link above. Shay's supplied frontend (landing, library, reader, check-in, dashboard, expeditions, materials, journal, history, leaderboard, settings) is wired to the real backend in this repo, with Google sign-in through Enoki, demo entry, server-timed reading, server-graded check-ins and testnet pledges. The alignment audit is docs/FRONTEND-AUDIT.md. Test money is fake. Nothing here touches real funds.
+Status, plainly: the full app is live at the link above. Shay's supplied frontend (landing, sign-in, onboarding, library, reader, check-in, dashboard, wallet, Ask Lofi, expeditions, materials, journal, history, leaderboard, settings) is wired to the real backend in this repo, with Google sign-in through Enoki, one-time onboarding (set your name, interests, reading days, session length, reminder, pledge terms), demo entry, server-timed reading, server-graded check-ins, testnet pledges, and a wallet that claims and withdraws free test funds. Screens blur in on enter, blur out on exit, and sections blur in and pop up on scroll; `prefers-reduced-motion` disables the motion. The alignment audit is docs/FRONTEND-AUDIT.md. Test money is fake. Nothing here touches real funds.
 
 ## Proof a judge can open
 
@@ -100,6 +100,8 @@ DeepBook: operator-seeded margin bid, real 1 SUI to 0.55 DBUSDC swap and
 limits section below. Earlier 0.5 SUI to 18 DEEP swap:
 https://suiscan.xyz/testnet/tx/26EYruwF53HTwWzZC1MD7eyTkHkVc3zEHwts7AwjwBj4
 
+Wallet withdraw proof (29 Dec 2026): free balance can leave the app to any Sui testnet address, test SUI or DBUSDC, while locked pledge shares cannot be withdrawn. Live transfers with the same withdraw builder: 0.01 test SUI https://suiscan.xyz/testnet/tx/5TyiBJURu852zw1HUpBAQ86g89m3TPNg7gVQtriSf8Lp and 0.01 DBUSDC https://suiscan.xyz/testnet/tx/5mzk32eY8c1uDNd5e9zjcTTL8R3BXctNQ7iWQx9L8vcV with recipient balances rising by the exact amounts. Signed-in readers sign the withdraw themselves (Enoki sponsor with self-paid fallback); the server confirm step verifies the digest paid the exact amount, address and coin before recording it. The shared demo account cannot withdraw.
+
 Lofi is the trail companion, not a logo: he hosts check-ins by voice or
 typing, waits at camp on missed days without shaming, holds your place
 during pending payout and disputes, and climbs camp by camp to the
@@ -113,7 +115,7 @@ CI runs both suites on push (.github/workflows/ci.yml).
 
 ## How it works
 
-1. Sign in with Google through Enoki zkLogin, so no account setup is shown.
+1. Sign in with Google through Enoki zkLogin, then set your name, interests, reading days, session length and reminder once in onboarding. Returning readers go straight to their climb. Claim free test funds in the wallet (about 10.5 test SUI per tap, no ceiling, repeatable) and withdraw free test SUI or DBUSDC to a Sui testnet address at any time; locked shares stay locked until they are earned back, refunded or settled.
 2. Pick a book from the free library, set a goal, pledge an amount. The
    confirmation rules are fixed: equal split across milestones with the
    remainder on the last, final deadline 3 days after the goal ends, full
@@ -237,8 +239,11 @@ signatures: chain/CHAIN.md. Spike evidence: chain/SPIKES.md.
   and a 0.5 DBUSDC pledge was created from it
   (https://suiscan.xyz/testnet/tx/HFRfg7n4Ljes86zoPxg3A3dPahStj2N1Uq8E6sqpFRZt).
   Each Claim test funds tap adds about 10.5 test SUI, about $5 worth,
-  on top of the reader balance in seconds from a pre-funded operator
-  pool, refilled from the public faucet on a schedule. There is no
+  on top of the reader balance in about a second from a pre-funded operator
+  pool kept abundant at a 200 test SUI target (about 19 full claims):
+  hourly parallel refill jobs from the public faucet, plus a background
+  refill after every claim below target. The slow faucet is never in the
+  reader path, so a claim does not hang. There is no
   claim ceiling and no pledge maximum; pool depth is the only limit
   and the swap builder refuses plainly above it.
   The swap builder stays quote-first with minimum output and refuses
@@ -292,6 +297,9 @@ script: docs/SUBMISSION.md and docs/DEMO-SCRIPT.md.
 
 ## Operations notes
 
+- Claim pool: target 200 test SUI, refilled hourly by
+  `.github/workflows/claim-pool-refill.yml` (parallel jobs) and in the
+  background after claims below target.
 - DeepBook: the operator-seeded testnet bid expires within 3 days.
   A GitHub Actions workflow (`.github/workflows/deepbook-refresh.yml`)
   refreshes it every 2 days when the `KANJI_KEYS_JSON` repository
