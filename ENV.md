@@ -18,6 +18,9 @@ Public testnet chain ids are baked in as defaults in `lib/config.ts` (package, c
 | TELEGRAM_BOT_USERNAME | For Telegram reminders | Bot username chosen in BotFather, without @ | Connect link cannot be built |
 | TELEGRAM_WEBHOOK_SECRET | For Telegram reminders | Any long random string; set webhook once with setWebhook secret_token to this value, url https://kanji-yeti.vercel.app/api/telegram/webhook | Webhook refuses updates, /start and /stop do nothing |
 | NEXT_PUBLIC_APP_URL | Optional | Defaults to https://kanji-yeti.vercel.app | Reminder links use default live address |
+| NEXT_PUBLIC_VAPID_PUBLIC_KEY | For web push | Generated VAPID key pair, public half | Push subscribe cannot start |
+| VAPID_PRIVATE_KEY | For web push | Generated VAPID key pair, private half, Vercel env only never repo or chat | Push sends fail, reminders not marked sent |
+| VAPID_SUBJECT | Optional | Defaults to the live app URL | Nothing |
 | NEXT_PUBLIC_PLEDGE_COIN_TYPE | Ignored | Legacy switch, no longer read | Signed-in pledges always swap SUI to DBUSDC on DeepBook, auto-sized from the live quote, DEEP fee bought in-transaction when needed; demo pledges run in demo test SUI. If the quote cannot fill, goal creation returns a plain error and takes no money |
 | DEMO_PLEDGE_MIST | Optional | Demo pledge size in mist of test SUI, defaults to 3000000 | Nothing |
 | NEXT_PUBLIC_KANJI_PACKAGE_ID | Override | Published Move package id, testnet | Baked-in default package is used |

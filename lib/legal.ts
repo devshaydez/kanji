@@ -46,7 +46,7 @@ export function privacyHtml(): string {
           "Reading progress: which pages were counted as read or skimmed, active reading time per page, bookmarks, streaks and badges.",
           "Check-ins: the questions asked, your answers, scores and reasons, and any appeal you submit. Check-in transcripts are encrypted with Seal and the encrypted copy is stored on Walrus. Book texts are also stored on Walrus; they are public-domain books from Project Gutenberg.",
           "Pledge records on the Sui test network, such as the pledge object and transaction digests. Testnet records are public and anyone can view them on a testnet explorer.",
-          "If you connect Telegram for reminders, Kanji stores your Telegram chat id and timezone so nudges arrive in your local time. Reminder messages carry only the book title and a link back to Kanji, never book text, notes or check-in answers. Disconnect in Settings or send /stop to the bot to remove the link.",
+          "If you connect Telegram or turn on web push for reminders, Kanji stores your Telegram chat id or push subscription and timezone so nudges arrive in your local time. Reminder messages carry only the book title and a link back to Kanji, never book text, notes or check-in answers. Disconnect in Settings or send /stop to the bot to remove the link.",
         ],
       },
       {

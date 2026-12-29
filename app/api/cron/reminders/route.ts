@@ -4,6 +4,7 @@ import { env } from "@/lib/config";
 import { checkCronAuth } from "@/lib/cron-auth";
 import { dueReminders } from "@/lib/reminders";
 import { sendTelegramMessage } from "@/lib/telegram";
+import { sendPush } from "@/lib/push";
 import { attemptPayout, hasPendingPayout } from "@/lib/payout";
 import { settleTimeReached, graceEndsAt } from "@/lib/grace";
 import { hasOpenDispute } from "@/lib/disputes";
@@ -35,12 +36,16 @@ async function run(req: Request) {
   const remindersDue: Record<string, unknown>[] = [];
   const remindersFailed: string[] = [];
   for (const reminder of dueReminders(state, now)) {
-    const accepted = await sendTelegramMessage(reminder.user.telegram!.chatId, reminder.text);
-    if (accepted) {
-      state.remindersSent.push(reminder.key);
-      remindersDue.push({ userId: reminder.user.id, goalId: reminder.goal.id, kind: reminder.kind, sent: true });
-    } else {
-      remindersFailed.push(reminder.key);
+    for (const channel of reminder.channels) {
+      const accepted = channel === "telegram"
+        ? await sendTelegramMessage(reminder.user.telegram!.chatId, reminder.text)
+        : await sendPush(reminder.user, { title: reminder.title, body: reminder.body, url: reminder.url, tag: reminder.key });
+      if (accepted) {
+        state.remindersSent.push(`${reminder.key}:${channel}`);
+        remindersDue.push({ userId: reminder.user.id, goalId: reminder.goal.id, kind: reminder.kind, channel, sent: true });
+      } else {
+        remindersFailed.push(`${reminder.key}:${channel}`);
+      }
     }
   }
   const settled: string[] = [];
@@ -119,7 +124,7 @@ async function run(req: Request) {
     }
   }
   await saveState();
-  return json({ remindersDue, remindersFailed, extended, settled, payoutRetries, reportOnly, note: reportOnly ? "Report only for settle: no verifier or demo account is configured. Telegram reminders above were sent and accepted." : "Telegram reminders above were sent and accepted; failed sends retry next run." });
+  return json({ remindersDue, remindersFailed, extended, settled, payoutRetries, reportOnly, note: reportOnly ? "Report only for settle: no verifier or demo account is configured. Reminders above were sent and accepted." : "Reminders above were sent and accepted; failed sends retry next run." });
 }
 export async function GET(req: Request) { return run(req); }
 export async function POST(req: Request) { return run(req); }

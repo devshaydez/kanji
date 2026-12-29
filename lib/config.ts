@@ -101,6 +101,7 @@ export function configStatus() {
     sessionSecret: !!env("SESSION_SECRET"),
     cronSecret: !!env("CRON_SECRET"),
     telegramBot: !!(env("TELEGRAM_BOT_TOKEN") && env("TELEGRAM_BOT_USERNAME")),
+    webPush: !!(env("VAPID_PRIVATE_KEY") && (env("NEXT_PUBLIC_VAPID_PUBLIC_KEY") || env("VAPID_PUBLIC_KEY"))),
     walrusBooks: walrusBooksConfigured(),
   };
 }

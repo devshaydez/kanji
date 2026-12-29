@@ -9,6 +9,10 @@ export interface DueReminder {
   goal: Goal;
   kind: "pending-payout" | "missed-day" | "due-soon" | "missed-reading-day";
   text: string;
+  title: string;
+  body: string;
+  url: string;
+  channels: ("telegram" | "push")[];
 }
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -32,17 +36,16 @@ export function localDateOf(at: string, timezone: string) {
   return localParts(Date.parse(at), timezone).date;
 }
 
-const bookLink = (goal: Goal) =>
-  goal.materialId ? `${appUrl()}/materials` : `${appUrl()}/books/${goal.bookId}/read`;
+const bookPath = (goal: Goal) => goal.materialId ? "/materials" : `/books/${goal.bookId}/read`;
+const bookLink = (goal: Goal) => `${appUrl()}${bookPath(goal)}`;
 
 /**
  * Lofi's voice, no shaming, a link back to the book. Never book text,
  * notes or check-in answers: only the title the reader chose.
  */
-export function reminderText(kind: DueReminder["kind"], goal: Goal, user: User) {
-  const link = bookLink(goal);
+export function reminderCopyFor(kind: DueReminder["kind"], goal: Goal, user: User) {
   if (kind === "missed-reading-day") {
-    return `Psst. It's a reading day, and I saved you a warm spot by ${goal.bookTitle}. A few pages is plenty. ${link}\n\nSend /stop to turn these off.`;
+    return { title: "Lofi the Yeti", body: `Psst. It's a reading day, and I saved you a warm spot by ${goal.bookTitle}. A few pages is plenty.` };
   }
   const copy = reminderCopy({
     seed: user.id,
@@ -50,7 +53,20 @@ export function reminderText(kind: DueReminder["kind"], goal: Goal, user: User) 
     overdue: kind === "missed-day",
     pendingPayout: kind === "pending-payout",
   });
-  return `${copy.title}\n${copy.message}\n${link}\n\nSend /stop to turn these off.`;
+  return { title: copy.title, body: copy.message };
+}
+
+export function reminderText(kind: DueReminder["kind"], goal: Goal, user: User) {
+  const copy = reminderCopyFor(kind, goal, user);
+  return `${copy.title}\n${copy.body}\n${bookLink(goal)}\n\nSend /stop to turn these off.`;
+}
+
+function makeReminder(key: string, user: User, goal: Goal, kind: DueReminder["kind"], sent: Set<string>): DueReminder | null {
+  const channels = (["telegram", "push"] as const).filter((channel) =>
+    (channel === "telegram" ? !!user.telegram : !!user.pushSubscriptions?.length) && !sent.has(`${key}:${channel}`));
+  if (!channels.length) return null;
+  const copy = reminderCopyFor(kind, goal, user);
+  return { key, user, goal, kind, text: reminderText(kind, goal, user), ...copy, url: bookPath(goal), channels: [...channels] };
 }
 
 /**
@@ -63,7 +79,7 @@ export function dueReminders(state: State, now = Date.now()): DueReminder[] {
   const sent = new Set(state.remindersSent);
   for (const user of state.users) {
     const settings = normalizeSettings(user.settings);
-    if (!user.telegram || !settings.reminders) continue;
+    if ((!user.telegram && !user.pushSubscriptions?.length) || !settings.reminders) continue;
     const local = localParts(now, settings.timezone);
     const goals = state.goals.filter(
       (g) => g.userId === user.id && (g.status === "active" || g.status === "awaiting-signature"),
@@ -78,8 +94,8 @@ export function dueReminders(state: State, now = Date.now()): DueReminder[] {
         if (kind === "due-soon" && !settings.reminderKinds.deadlineSoon) continue;
         if (kind !== "due-soon" && !settings.reminderKinds.milestoneDue) continue;
         const key = `${goal.id}:${m.index}:${m.status}:${local.date}`;
-        if (sent.has(key)) continue;
-        due.push({ key, user, goal, kind, text: reminderText(kind, goal, user) });
+        const reminder = makeReminder(key, user, goal, kind, sent);
+        if (reminder) due.push(reminder);
       }
     }
     // Missed reading day: their reading day, reminder time passed,
@@ -94,9 +110,10 @@ export function dueReminders(state: State, now = Date.now()): DueReminder[] {
       const countedToday = state.pageReads.some(
         (r) => r.userId === user.id && r.counted && localDateOf(r.at, settings.timezone) === local.date,
       );
-      if (!sent.has(key) && !countedToday) {
+      if (!countedToday) {
         const goal = [...goals].sort((a, b) => Date.parse(a.goalEnd) - Date.parse(b.goalEnd))[0];
-        due.push({ key, user, goal, kind: "missed-reading-day", text: reminderText("missed-reading-day", goal, user) });
+        const reminder = makeReminder(key, user, goal, "missed-reading-day", sent);
+        if (reminder) due.push(reminder);
       }
     }
   }

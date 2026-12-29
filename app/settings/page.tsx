@@ -7,6 +7,7 @@ import Guide from "@/components/Guide";
 import { api, errText, type UserSettings } from "@/frontend/api";
 import { resetEnoki } from "@/frontend/enoki";
 import { loadMe, returnTo, setMe, signOut, useMe } from "@/frontend/session";
+import { disablePush, enablePush, isIosNotInstalled } from "@/frontend/push";
 
 const reminderLines = [
   ["readingDay", "Reading day", "Psst. It’s a reading day. I saved you a warm spot."],
@@ -56,7 +57,26 @@ export default function Settings() {
         <div className="acts"><button disabled={busy || !name.trim()} onClick={() => void patch({ name: name.trim() })}>Save name</button></div>
         {me?.user.demo && <p>Demo account. Test money is fake.</p>}
         <h4>Reminders from Lofi</h4>
-        {row("Reminders", settings.reminders, () => void patch({ settings: { reminders: !settings.reminders } }))}
+        {row("Reminders", settings.reminders, async () => {
+          setBusy(true);
+          try {
+            if (!settings.reminders) {
+              const note = await enablePush();
+              setSettings({ ...settings, reminders: true });
+              setStatus(note);
+            } else {
+              const note = await disablePush();
+              await patch({ settings: { reminders: false } });
+              setStatus(note);
+            }
+          } catch (e) { setStatus(errText(e)); } finally { setBusy(false); }
+        })}
+        {isIosNotInstalled() && <p>On iPhone, tap Share, then Add to Home Screen. Open Kanji from your home screen to turn reminders on.</p>}
+        <div className="acts"><button disabled={busy} onClick={async () => {
+          setBusy(true);
+          try { const r = await api.testPush(); setStatus(r.note); }
+          catch (e) { setStatus(errText(e)); } finally { setBusy(false); }
+        }}>Send test notification</button></div>
         {reminderLines.map(([key, label, line]) => row(label, settings.reminderKinds[key], () => void patch({ settings: { reminderKinds: { ...settings.reminderKinds, [key]: !settings.reminderKinds[key] } } }), line))}
         <div className="row"><span><b>Telegram</b><br /><small>{telegram?.connected ? "Connected. Lofi nudges you there. Send /stop in Telegram any time." : telegram?.configured ? "Get Lofi's nudges in Telegram, in your local time." : "Telegram reminders are being set up."}</small></span>
           {telegram?.connected

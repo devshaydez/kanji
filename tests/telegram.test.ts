@@ -71,7 +71,7 @@ describe("reminder engine", () => {
     expect(due.map((d) => d.kind)).toEqual(["missed-reading-day"]);
     expect(due[0].text).toContain("https://kanji-yeti.vercel.app/books/yellow-wallpaper/read");
     expect(due[0].text).toContain("/stop");
-    const sent = state({ remindersSent: [due[0].key] });
+    const sent = state({ remindersSent: [`${due[0].key}:telegram`] });
     expect(dueReminders(sent, TUE_EVENING_LAGOS)).toEqual([]);
   });
 

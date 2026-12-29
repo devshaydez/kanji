@@ -1,7 +1,8 @@
 import { randomUUID } from "crypto";
 import { defaultSettings, normalizeSettings, type UserSettings } from "./settings";
 export const uid = () => randomUUID();
-export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; lastReadDay?: string; badges: string[]; settings: UserSettings; telegram?: { chatId: string; connectedAt: string } }
+export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; lastReadDay?: string; badges: string[]; settings: UserSettings; telegram?: { chatId: string; connectedAt: string }; pushSubscriptions?: PushSubscriptionRecord[] }
+export interface PushSubscriptionRecord { endpoint: string; keys: { p256dh: string; auth: string }; createdAt: string }
 export interface TelegramLinkToken { tokenHash: string; userId: string; expiresAt: string }
 export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: string; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }
 export interface GoalOnChain {
