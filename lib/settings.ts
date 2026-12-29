@@ -14,6 +14,7 @@ export interface UserSettings {
   readingDays: string[];
   sessionMinutes: number;
   reminderTime: string;
+  timezone: string;
   onboardingCompleted: boolean;
 }
 
@@ -33,6 +34,7 @@ export const defaultSettings = (): UserSettings => ({
   readingDays: [],
   sessionMinutes: 20,
   reminderTime: "19:00",
+  timezone: "UTC",
   onboardingCompleted: false,
 });
 
@@ -40,6 +42,11 @@ const cleanStrings = (value: unknown, maxItems: number, maxLength: number) =>
   Array.isArray(value)
     ? [...new Set(value.filter((v): v is string => typeof v === "string").map((v) => v.trim().slice(0, maxLength)).filter(Boolean))].slice(0, maxItems)
     : [];
+
+export function validTimezone(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 80) return false;
+  try { Intl.DateTimeFormat("en", { timeZone: value }); return true; } catch { return false; }
+}
 
 /** Fill defaults for accounts created before a setting existed. */
 export function normalizeSettings(input: Partial<UserSettings> | undefined | null): UserSettings {
@@ -65,6 +72,7 @@ export function normalizeSettings(input: Partial<UserSettings> | undefined | nul
       : base.sessionMinutes,
     onboardingCompleted: typeof s.onboardingCompleted === "boolean" ? s.onboardingCompleted : false,
     reminderTime: typeof s.reminderTime === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s.reminderTime) ? s.reminderTime : base.reminderTime,
+    timezone: validTimezone(s.timezone) ? s.timezone : base.timezone,
   };
 }
 
@@ -85,5 +93,6 @@ export function patchSettings(current: Partial<UserSettings> | undefined | null,
   if (Array.isArray(patch.readingDays)) next.readingDays = cleanStrings(patch.readingDays, 7, 20);
   if (typeof patch.sessionMinutes === "number") next.sessionMinutes = Math.min(180, Math.max(5, Math.round(patch.sessionMinutes)));
   if (typeof patch.reminderTime === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(patch.reminderTime)) next.reminderTime = patch.reminderTime;
+  if (validTimezone(patch.timezone)) next.timezone = patch.timezone;
   return next;
 }

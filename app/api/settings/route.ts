@@ -2,12 +2,13 @@ import { json, err, body } from "@/lib/http";
 import { currentUser } from "@/lib/auth";
 import { saveState } from "@/lib/store";
 import { normalizeSettings, patchSettings } from "@/lib/settings";
+import { telegramConfigured } from "@/lib/telegram";
 export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await currentUser();
   if (!user) return err("Sign in first", 401);
   user.settings = normalizeSettings(user.settings);
-  return json({ name: user.name, settings: user.settings, demo: user.demo });
+  return json({ name: user.name, settings: user.settings, demo: user.demo, telegram: { configured: telegramConfigured(), connected: !!user.telegram } });
 }
 export async function PATCH(req: Request) {
   const user = await currentUser();

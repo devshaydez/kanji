@@ -23,9 +23,17 @@ export default function Settings() {
   const [status, setStatus] = useState("");
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [telegram, setTelegram] = useState<{ configured: boolean; connected: boolean } | null>(null);
   useEffect(() => {
-    api.settings().then((r) => { setName(r.name); setSettings(r.settings); })
-      .catch((e) => setStatus(errText(e, "Settings could not be loaded.")));
+    api.settings().then(async (r) => {
+      setName(r.name); setSettings(r.settings);
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (timezone && timezone !== r.settings.timezone) {
+        const saved = await api.updateSettings({ settings: { timezone } });
+        setSettings(saved.settings);
+      }
+    }).catch((e) => setStatus(errText(e, "Settings could not be loaded.")));
+    api.telegram().then(setTelegram).catch(() => setTelegram({ configured: false, connected: false }));
   }, []);
   const patch = async (p: { name?: string; settings?: Partial<UserSettings> }) => {
     setBusy(true);
@@ -50,6 +58,11 @@ export default function Settings() {
         <h4>Reminders from Lofi</h4>
         {row("Reminders", settings.reminders, () => void patch({ settings: { reminders: !settings.reminders } }))}
         {reminderLines.map(([key, label, line]) => row(label, settings.reminderKinds[key], () => void patch({ settings: { reminderKinds: { ...settings.reminderKinds, [key]: !settings.reminderKinds[key] } } }), line))}
+        <div className="row"><span><b>Telegram</b><br /><small>{telegram?.connected ? "Connected. Lofi nudges you there. Send /stop in Telegram any time." : telegram?.configured ? "Get Lofi's nudges in Telegram, in your local time." : "Telegram reminders are being set up."}</small></span>
+          {telegram?.connected
+            ? <button disabled={busy} onClick={async () => { setBusy(true); try { const r = await api.disconnectTelegram(); setTelegram({ configured: true, connected: false }); setStatus(r.note); } catch (e) { setStatus(errText(e)); } finally { setBusy(false); } }}>Disconnect</button>
+            : <button disabled={busy || !telegram?.configured} onClick={async () => { setBusy(true); try { const r = await api.connectTelegram(); setStatus(r.note); window.open(r.link, "_blank", "noopener"); } catch (e) { setStatus(errText(e)); } finally { setBusy(false); } }}>Connect Telegram</button>}
+        </div>
         <h4>Reading</h4>
         <p>
           {settings.readingGenres.length ? `Genres: ${settings.readingGenres.join(", ")}. ` : "No favourite genres saved yet. "}

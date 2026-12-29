@@ -100,6 +100,7 @@ export function configStatus() {
     sealCustomServers: !!env("SEAL_KEY_SERVER_IDS"),
     sessionSecret: !!env("SESSION_SECRET"),
     cronSecret: !!env("CRON_SECRET"),
+    telegramBot: !!(env("TELEGRAM_BOT_TOKEN") && env("TELEGRAM_BOT_USERNAME")),
     walrusBooks: walrusBooksConfigured(),
   };
 }

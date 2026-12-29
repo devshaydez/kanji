@@ -1,0 +1,23 @@
+name: Telegram reminders
+# Hourly reminder check in each reader's local time. Vercel free tier
+# cron runs daily only, so this workflow calls the same cron route
+# every hour. Requires repository secret KANJI_CRON_SECRET with the
+# same value as CRON_SECRET in Vercel. Without it the job reports the
+# blocker and does nothing.
+on:
+  schedule:
+    - cron: "3 * * * *"
+  workflow_dispatch: {}
+jobs:
+  reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check reminders
+        env:
+          KANJI_CRON_SECRET: ${{ secrets.KANJI_CRON_SECRET }}
+        run: |
+          if [ -z "$KANJI_CRON_SECRET" ]; then
+            echo "::warning::KANJI_CRON_SECRET secret not set. Hourly Telegram reminders cannot run. Add the CRON_SECRET value as a repository secret."
+            exit 0
+          fi
+          curl -fsS -H "Authorization: Bearer $KANJI_CRON_SECRET" https://kanji-yeti.vercel.app/api/cron/reminders

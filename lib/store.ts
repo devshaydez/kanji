@@ -1,7 +1,8 @@
 import { randomUUID } from "crypto";
 import { defaultSettings, normalizeSettings, type UserSettings } from "./settings";
 export const uid = () => randomUUID();
-export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; lastReadDay?: string; badges: string[]; settings: UserSettings }
+export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; lastReadDay?: string; badges: string[]; settings: UserSettings; telegram?: { chatId: string; connectedAt: string } }
+export interface TelegramLinkToken { tokenHash: string; userId: string; expiresAt: string }
 export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: string; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }
 export interface GoalOnChain {
   /** True only when a pledge object exists on testnet. */
@@ -33,8 +34,8 @@ export interface Material { id: string; ownerId: string; ownerAddress: string; t
 export interface MaterialReport { id: string; materialId?: string; expeditionId?: string; reporterId: string; reason: string; status: "open" | "actioned" | "dismissed"; createdAt: string; resolvedAt?: string; resolvedBy?: string }
 export interface AuditEntry { id: string; actor: string; action: string; target: string; note: string; at: string }
 export interface TalkMessage { userId: string; role: "reader" | "lofi"; text: string; at: string }
-export interface State { talk?: TalkMessage[]; users: User[]; goals: Goal[]; sessions: ReadingSession[]; pageReads: { userId: string; goalId: string; page: number; activeSeconds: number; counted: boolean; at: string }[]; checkins: Checkin[]; appeals: { id: string; userId: string; checkinId: string; note: string; at: string; status: string }[]; clubs: Club[]; disputes: Dispute[]; vouches: Vouch[]; journal: JournalNote[]; materials: Material[]; reports: MaterialReport[]; audit: AuditEntry[]; remindersSent: string[]; outageExtendedFor: string[] }
-const seed = (): State => ({ talk: [], users: [], goals: [], sessions: [], pageReads: [], checkins: [], appeals: [], disputes: [], vouches: [], journal: [], materials: [], reports: [], audit: [], remindersSent: [], outageExtendedFor: [], clubs: [
+export interface State { talk?: TalkMessage[]; users: User[]; goals: Goal[]; sessions: ReadingSession[]; pageReads: { userId: string; goalId: string; page: number; activeSeconds: number; counted: boolean; at: string }[]; checkins: Checkin[]; appeals: { id: string; userId: string; checkinId: string; note: string; at: string; status: string }[]; clubs: Club[]; disputes: Dispute[]; vouches: Vouch[]; journal: JournalNote[]; materials: Material[]; reports: MaterialReport[]; audit: AuditEntry[]; remindersSent: string[]; outageExtendedFor: string[]; telegramLinkTokens?: TelegramLinkToken[] }
+const seed = (): State => ({ talk: [], users: [], goals: [], sessions: [], pageReads: [], checkins: [], appeals: [], disputes: [], vouches: [], journal: [], materials: [], reports: [], audit: [], remindersSent: [], outageExtendedFor: [], telegramLinkTokens: [], clubs: [
   { id: "club-alice", name: "Wonderland Yeti expedition", bookId: "alice", members: [], note: "Short book, daily check-ins, gentle pace." },
   { id: "club-austen", name: "Austen Yeti expedition", bookId: "pride-and-prejudice", members: [], note: "Four milestones, one discussion each." },
   { id: "club-short", name: "Short books Yeti expedition", bookId: "yellow-wallpaper", members: [], note: "For a first finished book this month." },
@@ -79,6 +80,7 @@ export async function getState(): Promise<State> {
           loaded.materials ??= [];
           loaded.reports ??= [];
           loaded.audit ??= [];
+          loaded.telegramLinkTokens ??= [];
           loaded.clubs ??= seed().clubs;
           for (const user of loaded.users ?? []) user.settings = normalizeSettings(user.settings);
           g.__kanjiState = loaded;

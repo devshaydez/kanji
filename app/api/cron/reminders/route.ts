@@ -2,7 +2,8 @@ import { json, err, body } from "@/lib/http";
 import { getState, saveState } from "@/lib/store";
 import { env } from "@/lib/config";
 import { checkCronAuth } from "@/lib/cron-auth";
-import { reminderCopy } from "@/lib/lofi";
+import { dueReminders } from "@/lib/reminders";
+import { sendTelegramMessage } from "@/lib/telegram";
 import { attemptPayout, hasPendingPayout } from "@/lib/payout";
 import { settleTimeReached, graceEndsAt } from "@/lib/grace";
 import { hasOpenDispute } from "@/lib/disputes";
@@ -13,10 +14,13 @@ import {
   signAndExecute,
 } from "@/lib/chain";
 /**
- * Cron: Lofi reminders due, pending payout retries, outage deadline
+ * Cron: Telegram reminders, pending payout retries, outage deadline
  * extension, settle expired pledges. Fails closed when CRON_SECRET is
- * unset. Scheduled daily by vercel.json (free tier); Vercel sends
- * Authorization Bearer CRON_SECRET, manual calls may use x-cron-secret.
+ * unset. Checked hourly by .github/workflows/telegram-reminders.yml
+ * (Vercel free tier cron is daily, kept in vercel.json as a backstop);
+ * Vercel sends Authorization Bearer CRON_SECRET, manual calls may use
+ * x-cron-secret. A reminder is marked sent only after Telegram
+ * accepts it, so a failed send retries on the next run.
  * A goal with a pending payout is retried first and never settled to
  * charity by this job while that share is still pending. Settlement
  * also waits out the 48-hour grace period and any open dispute, both
@@ -29,6 +33,16 @@ async function run(req: Request) {
   const state = await getState();
   const now = Date.now();
   const remindersDue: Record<string, unknown>[] = [];
+  const remindersFailed: string[] = [];
+  for (const reminder of dueReminders(state, now)) {
+    const accepted = await sendTelegramMessage(reminder.user.telegram!.chatId, reminder.text);
+    if (accepted) {
+      state.remindersSent.push(reminder.key);
+      remindersDue.push({ userId: reminder.user.id, goalId: reminder.goal.id, kind: reminder.kind, sent: true });
+    } else {
+      remindersFailed.push(reminder.key);
+    }
+  }
   const settled: string[] = [];
   const extended: string[] = [];
   const payoutRetries: string[] = [];
@@ -36,18 +50,6 @@ async function run(req: Request) {
   for (const goal of state.goals) {
     if (goal.status !== "active" && goal.status !== "awaiting-signature") continue;
     const user = state.users.find((u) => u.id === goal.userId);
-    for (const m of goal.milestones) {
-      if ((m.status === "open" || m.status === "pending-payout") && user?.settings.reminders) {
-        const msLeft = Date.parse(m.deadline) - now;
-        const overdue = msLeft <= 0;
-        const key = `${goal.id}:${m.index}:${m.status}:${new Date(now).toISOString().slice(0, 10)}`;
-        if ((overdue || msLeft < 48 * 3600_000) && !state.remindersSent.includes(key)) {
-          const copy = reminderCopy({ seed: goal.userId, bookTitle: goal.bookTitle, overdue, pendingPayout: m.status === "pending-payout" });
-          remindersDue.push({ userId: goal.userId, goalId: goal.id, milestoneIndex: m.index, deadline: m.deadline, kind: m.status === "pending-payout" ? "pending-payout" : overdue ? "missed-day" : "due-soon", ...copy });
-          state.remindersSent.push(key);
-        }
-      }
-    }
     // Retry earned payouts before any settle decision.
     for (const m of goal.milestones) {
       if (m.status !== "pending-payout" || !m.payoutCheckinId) continue;
@@ -117,7 +119,7 @@ async function run(req: Request) {
     }
   }
   await saveState();
-  return json({ remindersDue, extended, settled, payoutRetries, reportOnly, note: reportOnly ? "Report only for settle: no verifier or demo account is configured. Reminders are listed for the sender to deliver." : "Reminders are listed for the sender to deliver." });
+  return json({ remindersDue, remindersFailed, extended, settled, payoutRetries, reportOnly, note: reportOnly ? "Report only for settle: no verifier or demo account is configured. Telegram reminders above were sent and accepted." : "Telegram reminders above were sent and accepted; failed sends retry next run." });
 }
 export async function GET(req: Request) { return run(req); }
 export async function POST(req: Request) { return run(req); }

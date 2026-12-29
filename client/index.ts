@@ -13,7 +13,7 @@ export interface Book { id: string; gutenbergId: number; title: string; author: 
 export interface BookPage { page: number; text: string; words: number }
 export interface BooksResponse { books: Book[]; categories: string[]; licenceNote: string }
 export interface PagesResponse { book: Book; totalPages: number; source: string; licence: string; pages: BookPage[] }
-export interface UserSettings { reminders: boolean; leaderboardOptIn: boolean; longerCheckinTime: boolean; darkReader: boolean; fontSize: number; reminderKinds: { readingDay: boolean; milestoneDue: boolean; deadlineSoon: boolean; moneyReturned: boolean }; readingGenres: string[]; readingDays: string[]; sessionMinutes: number; reminderTime: string; onboardingCompleted: boolean }
+export interface UserSettings { reminders: boolean; leaderboardOptIn: boolean; longerCheckinTime: boolean; darkReader: boolean; fontSize: number; reminderKinds: { readingDay: boolean; milestoneDue: boolean; deadlineSoon: boolean; moneyReturned: boolean }; readingGenres: string[]; readingDays: string[]; sessionMinutes: number; reminderTime: string; timezone: string; onboardingCompleted: boolean }
 export interface User { id: string; name: string; address?: string; demo: boolean; auth: string; createdAt: string; streak: number; badges: string[]; settings: UserSettings }
 export type MilestoneStatus = "open" | "pending-payout" | "passed" | "to-charity" | string;
 export interface Milestone { index: number; startPage: number; endPage: number; deadline: string; shareMicro: number; status: MilestoneStatus; passedAt?: string; payoutCheckinId?: string; payoutPendingSince?: string; payoutDigest?: string; payoutAttempts?: number; payoutError?: string }
@@ -103,6 +103,9 @@ export function createKanjiClient(opts: KanjiClientOptions = {}) {
     history: () => call<HistoryResponse>("/api/history"),
     badges: () => call<{ earned: string[]; catalog: { id: string; how: string; earned: boolean }[]; streak: number }>("/api/badges"),
     settings: () => call<{ name: string; settings: UserSettings; demo: boolean }>("/api/settings"),
+    telegram: () => call<{ configured: boolean; connected: boolean }>("/api/telegram"),
+    connectTelegram: () => call<{ link: string; note: string }>("/api/telegram", { method: "POST" }),
+    disconnectTelegram: () => call<{ connected: boolean; note: string }>("/api/telegram", { method: "DELETE" }),
     updateSettings: (patch: { name?: string; settings?: Partial<UserSettings> }) => call<{ name: string; settings: UserSettings }>("/api/settings", { method: "PATCH", body: JSON.stringify(patch) }),
     goals: () => call<{ tagline: string; disclosure: PledgeDisclosure; goals: Goal[] }>("/api/goals"),
     createGoal: (input: CreateGoalInput) => post<CreateGoalResponse>("/api/goals", input),
