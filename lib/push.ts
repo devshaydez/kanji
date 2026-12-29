@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import { env } from "./config";
 import type { PushSubscriptionRecord, User } from "./store";
 
@@ -33,8 +33,8 @@ type Sender = (sub: PushSubscriptionRecord, payload: string) => Promise<unknown>
 export async function sendPush(user: User, payload: PushPayload, sender?: Sender): Promise<boolean> {
   if (!pushConfigured() || !user.pushSubscriptions?.length) return false;
   const send: Sender = sender ?? (async (sub, body) => {
-    webpush.setVapidDetails(env("VAPID_SUBJECT") || "https://kanji-yeti.vercel.app", vapidPublicKey(), env("VAPID_PRIVATE_KEY"));
-    return webpush.sendNotification(sub, body);
+    setVapidDetails(env("VAPID_SUBJECT") || "https://kanji-yeti.vercel.app", vapidPublicKey(), env("VAPID_PRIVATE_KEY"));
+    return sendNotification(sub, body);
   });
   let accepted = false;
   const keep: PushSubscriptionRecord[] = [];
