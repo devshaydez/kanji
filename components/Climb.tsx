@@ -36,6 +36,7 @@ export default function Climb({
   totalPages,
   animateFromPercent,
   preview = false,
+  autoReplay = false,
   statusLine,
 }: {
   pages: number;
@@ -48,6 +49,7 @@ export default function Climb({
   totalPages?: number;
   animateFromPercent?: number;
   preview?: boolean;
+  autoReplay?: boolean;
   statusLine?: string;
 }) {
   const live = clampPercent(trailPercent ?? heightPercent ?? 0);
@@ -56,6 +58,7 @@ export default function Climb({
   const dirRef = useRef(1);
   const runRef = useRef(0);
   const [watching, setWatching] = useState(false);
+  const [replayed, setReplayed] = useState(false);
   const [resting, setResting] = useState<number | null>(null);
 
   const camps = useMemo(() => {
@@ -236,6 +239,8 @@ export default function Climb({
 
   useEffect(() => () => { runRef.current++; }, []);
 
+  // Replay anytime: base camp, resting at every passed camp, ending at
+  // the current camp. One tap repeats it after it finishes.
   const watch = async () => {
     if (watching) {
       runRef.current++;
@@ -245,21 +250,35 @@ export default function Climb({
       return;
     }
     const run = ++runRef.current;
-    const finalU = percentToU(preview ? 100 : live);
+    const passedPercent = camps.length ? (campsReached / camps.length) * 100 : 0;
+    const finalU = percentToU(preview ? 100 : Math.max(live, passedPercent));
     setWatching(true);
+    setReplayed(false);
     setResting(null);
     sceneRef.current = { u: 0, frame: SHEET.rest };
     if (reducedMotion()) {
       sceneRef.current = { u: finalU, frame: SHEET.rest };
       const reached = campDistances.filter((u) => u <= finalU + 1).length - 2;
       setResting(reached >= 0 ? reached : null);
+      setWatching(false);
+      setReplayed(true);
       return;
     }
     if (await climbToU(run, finalU)) {
       const reached = campDistances.findIndex((u) => Math.abs(u - finalU) < 1);
       if (reached > 0) setResting(reached - 1);
+      setWatching(false);
+      setReplayed(true);
     }
   };
+
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!autoReplay || autoRan.current) return;
+    autoRan.current = true;
+    void watch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoReplay]);
 
   const restingCamp = resting !== null ? camps[resting] : null;
   const defaultStatus = preview
@@ -308,7 +327,7 @@ export default function Climb({
       <p className="climb-status" aria-live="polite">{shownStatus}</p>
       <div className="acts walkbar">
         <button type="button" onClick={() => void watch()}>
-          {watching ? (preview ? "Back to base camp" : "Back to Lofi's place") : "▶ Watch Yeti climb"}
+          {watching ? "■ Stop replay" : replayed ? "↻ Watch Yeti climb again" : "▶ Watch Yeti climb"}
         </button>
       </div>
     </>

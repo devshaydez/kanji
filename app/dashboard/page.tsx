@@ -14,7 +14,7 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const [view, setView] = useState<"main" | "goal" | "cancel">("main");
+  const [view, setView] = useState<"main" | "climb" | "goal" | "cancel">("main");
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
@@ -79,7 +79,7 @@ export default function Dashboard() {
     <AppShell>
       {view === "main" && (<>
         <h3>Hi {data.user.name}, your climb</h3><Guide>{goal.mountain.lofiLine}</Guide>
-        <div className="pick"><img src={coverFor(goal.bookId)} alt="" /><span><b>{goal.bookTitle}</b>{goal.demo ? "Demo goal. Test money is fake." : "Test money is fake."}</span></div>
+        <button type="button" className="pick" onClick={() => setView("climb")} aria-label={`See Yeti climb for ${goal.bookTitle}`}><img src={coverFor(goal.bookId)} alt="" /><span><b>{goal.bookTitle}</b>{goal.demo ? "Demo goal. Test money is fake." : "Test money is fake."}</span><i>See climb →</i></button>
         {data.goals.length > 1 && (
           <div className="chips">{data.goals.map((g) => (
             <button key={g.id} aria-pressed={g.id === goal.id} onClick={() => setSelected(g.id)}>{g.bookTitle} · {g.status}</button>
@@ -107,6 +107,12 @@ export default function Dashboard() {
           <Link href="/leaderboard">Leaderboard</Link>
         </div>
       </>)}
+      {view === "climb" && (<>
+        <button onClick={() => setView("main")}>← My climb</button><h3>{goal.bookTitle}</h3>
+        <Guide>{goal.mountain.label}</Guide>
+        <Climb key={goal.id} autoReplay pages={goal.totalPages} end={goal.goalEnd.slice(0, 10)} milestones={goal.milestones} trailPercent={goal.mountain.trailPercent} pagesCounted={goal.mountain.pagesCounted} totalPages={goal.mountain.totalPages} />
+        <div className="acts"><Link className="go" href={readHref}>Continue reading <i>→</i></Link><button onClick={() => setView("goal")}>Open goal</button></div>
+      </>)}
       {view === "goal" && (<>
         <button onClick={() => setView("main")}>← My climb</button><h3>Your goal</h3><p>{goal.bookTitle}</p>
         <ul className="results">{goal.milestones.map((m) => (
@@ -115,7 +121,6 @@ export default function Dashboard() {
             <b>{m.status === "pending-payout" ? "Passed, payout pending" : m.status}</b>
           </li>
         ))}</ul>
-        <Climb pages={goal.totalPages} end={goal.goalEnd.slice(0, 10)} milestones={goal.milestones} trailPercent={goal.mountain.trailPercent} pagesCounted={goal.mountain.pagesCounted} totalPages={goal.mountain.totalPages} />
         <p>{goal.onChain.note}</p>
         {goal.onChain.explorer && <p><a href={goal.onChain.explorer} target="_blank" rel="noreferrer">See the pledge transaction</a></p>}
         {goal.skimmedPages.length > 0 && <p>Pages to revisit: {goal.skimmedPages.join(", ")}</p>}

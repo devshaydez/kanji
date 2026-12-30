@@ -32,3 +32,19 @@ describe("Shay final climb engine", () => {
     expect(pointAt(TOTAL_U)).toEqual([655, 368]);
   });
 });
+
+describe("climb replay", () => {
+  it("dashboard mountain replay is repeatable in one tap", async () => {
+    const { readFileSync } = await import("fs");
+    const climb = readFileSync("components/Climb.tsx", "utf8");
+    expect(climb).toContain("Watch Yeti climb again");
+    expect(climb).toContain("setReplayed(true)");
+    expect(climb).toContain("sceneRef.current = { u: 0, frame: SHEET.rest }");
+    const dashboard = readFileSync("app/dashboard/page.tsx", "utf8");
+    expect(dashboard).toContain('onClick={() => setView("climb")}');
+    expect(dashboard).toContain("autoReplay");
+    expect(dashboard).toContain("See climb");
+    const checkin = readFileSync("components/CheckIn.tsx", "utf8");
+    expect(checkin).toContain("<Climb");
+  });
+});

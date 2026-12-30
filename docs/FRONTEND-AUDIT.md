@@ -1,6 +1,6 @@
 # Kanji frontend audit: prototype, supplied zip, backend
 
-Date: 27 Dec 2026, updated 29 Dec 2026 (onboarding name step, wallet claim/withdraw, Ask Lofi, blur motion, Telegram reminders, 174 tests). Visual truth: Shay's prototype HTML (title "Kanji,
+Date: 27 Dec 2026, updated 29 Dec 2026 (onboarding name step, wallet claim/withdraw, Ask Lofi, blur motion, Telegram reminders, 175 tests). Visual truth: Shay's prototype HTML (title "Kanji,
 lock a pledge and finish the book", h1 the exact tagline) and the
 supplied Next.js zip. The zip's markup, classes, colours, fonts and
 assets are preserved as given; every demo data path behind them was
@@ -109,7 +109,7 @@ every capture). The landing matches the prototype hero at both sizes.
 
 ## Verification
 
-- `npm run typecheck`, `npm test` (174 tests across 25 files), `npm run build`: green.
+- `npm run typecheck`, `npm test` (175 tests across 25 files), `npm run build`: green.
 - Bundle secret scan: no private env names or secret values in
   `.next/static`; the only hit is the bech32 prefix string inside the
   Sui SDK.
