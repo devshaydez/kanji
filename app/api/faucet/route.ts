@@ -65,6 +65,21 @@ export async function POST(req: Request) {
 
   // Instant operator transfer when the pool can cover it.
   const pool = keypairFromEnv("DEMO_ACCOUNT_SECRET_KEY");
+  // Judge preview and demo readers share the pool account itself, so
+  // there is nobody to transfer to: the test funds are already in
+  // the account the wallet shows. Say that plainly instead of
+  // reporting a refill error while the balance is ready to pledge.
+  if (pool && pool.toSuiAddress().toLowerCase() === address.toLowerCase()) {
+    if (balance < POOL_ABUNDANT_MIST) refillPoolInBackground(pool.toSuiAddress());
+    if (balance > POOL_RESERVE_MIST) {
+      return json({
+        ok: true, address, attempts: 0, instant: true, demoShared: true,
+        balanceMist: balance.toString(), digest: null, explorer: null,
+        partial: false,
+        note: `Test funds are already in the shared demo account: ${sui(balance)} test SUI is ready, so no transfer was needed. Test money is fake and has no real value.`,
+      });
+    }
+  }
   if (pool && pool.toSuiAddress().toLowerCase() !== address.toLowerCase()) {
     const poolBalance = await balanceMist(pool.toSuiAddress());
     // Full claim when the pool covers it, otherwise whatever is above

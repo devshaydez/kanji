@@ -15,6 +15,20 @@ describe("claim floor, no ceiling", () => {
     expect(faucet).not.toContain("FAUCET_FALLBACK_MS");
     expect(faucet).toContain("refilling right now");
   });
+  it("judge and demo claim does not report a refill error when the shared pool is funded", () => {
+    const faucet = read("app/api/faucet/route.ts");
+    // Demo readers share the pool account, so a self-transfer is
+    // skipped; the funded branch must answer before the 503 refill
+    // error, or Judge preview claim fails with a full balance.
+    const shared = faucet.indexOf("demoShared: true");
+    const refillError = faucet.indexOf("refilling right now");
+    expect(shared).toBeGreaterThan(-1);
+    expect(refillError).toBeGreaterThan(shared);
+    expect(faucet).toContain("pool.toSuiAddress().toLowerCase() === address.toLowerCase()");
+    expect(faucet).toContain("balance > POOL_RESERVE_MIST");
+    expect(faucet).toContain("already in the shared demo account");
+    expect(faucet).toContain("no transfer was needed");
+  });
   it("pledge amounts have no artificial cap", () => {
     for (const p of ["app/api/goals/route.ts", "app/api/expeditions/route.ts"]) {
       const src = read(p);
