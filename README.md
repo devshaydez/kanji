@@ -61,4 +61,4 @@ Check-ins make faking harder, not impossible. One operator key each records pass
 
 `npm ci && npm test && npm start`, contract tests with `cd move && sui move test`. See [setup](ENV.md), [architecture](docs/ARCHITECTURE.md) and [full evidence](docs/EVIDENCE.md).
 
-Built for CLAY III (Lofi x Sui), AI Product track. Fan-made artwork of Lofi, created for this hackathon.
+Built for CLAY III (Lofi x Sui)
